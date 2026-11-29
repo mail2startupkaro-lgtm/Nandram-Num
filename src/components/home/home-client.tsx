@@ -300,7 +300,7 @@ export function HomeClient() {
             <Reveal delay={0.2}><p className="font-cormorant mx-auto mt-5 max-w-xl text-xl text-muted-foreground sm:text-2xl lg:mx-0">{c.sub} <Typer key={lang} words={c.words} /></p></Reveal>
             <Reveal delay={0.3} className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
               <Link href="#quick" className="cz-btn cz-btn-primary"><Sparkles className="h-4 w-4" />{c.cta1}</Link>
-              <Link href="/pricing" className="cz-btn cz-btn-ghost">{c.cta2}</Link>
+              <Link href="/services" className="cz-btn cz-btn-ghost">{c.cta2}</Link>
             </Reveal>
             <Reveal delay={0.4} className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[13px] text-muted-foreground lg:justify-start">
               {c.trust.map((x) => <span key={x}><span className="text-gold">✦</span> {x}</span>)}

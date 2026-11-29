@@ -1,9 +1,12 @@
 'use client';
 import * as React from 'react';
+import { useApp } from '@/components/layout/providers';
 import { planetOf } from '@/lib/numerology/data/planets';
 
 /** Rotating numerology yantra: number ring, lotus petals, shatkona, orbiting planets and a cycling core number. */
-export function YantraWheel({ lang }: { lang: 'en' | 'hi' }) {
+export function YantraWheel({ lang: langProp, compact = false }: { lang?: 'en' | 'hi'; compact?: boolean }) {
+  const { lang: ctxLang } = useApp();
+  const lang = langProp ?? ctxLang;
   const [n, setN] = React.useState(9);
   const [show, setShow] = React.useState(true);
   React.useEffect(() => {
@@ -13,7 +16,10 @@ export function YantraWheel({ lang }: { lang: 'en' | 'hi' }) {
   }, []);
   const p = planetOf(n);
   return (
-    <div className="cz-wheel" aria-hidden>
+    <div
+      className={compact ? 'cz-wheel !max-w-[140px] sm:!max-w-[168px] lg:!max-w-[188px]' : 'cz-wheel'}
+      aria-hidden
+    >
       <svg viewBox="-200 -200 400 400">
         <defs>
           <linearGradient id="czg" x1="0" x2="1"><stop offset="0" stopColor="#ffe39a" /><stop offset="1" stopColor="#e3b54f" /></linearGradient>
@@ -37,12 +43,12 @@ export function YantraWheel({ lang }: { lang: 'en' | 'hi' }) {
           <circle r="110" strokeDasharray="1 4" />
         </g>
       </svg>
-      <div className="cz-orbit"><i /></div>
-      <div className="cz-orbit o2"><i /></div>
+      <div className={compact ? 'cz-orbit [&>i]:!h-2.5 [&>i]:!w-2.5 [&>i]:!-top-1 [&>i]:!-ml-1' : 'cz-orbit'}><i /></div>
+      <div className={compact ? 'cz-orbit o2 [&>i]:!h-2 [&>i]:!w-2 [&>i]:!-top-1 [&>i]:!-ml-1' : 'cz-orbit o2'}><i /></div>
       <div className="cz-core">
         <div>
-          <b style={{ opacity: show ? 1 : 0, transform: show ? 'none' : 'scale(.6)' }}>{n}</b>
-          <small>{lang === 'hi' ? p.devanagari : p.name}</small>
+          <b className={compact ? '!text-2xl sm:!text-3xl' : undefined} style={{ opacity: show ? 1 : 0, transform: show ? 'none' : 'scale(.6)' }}>{n}</b>
+          <small className={compact ? '!text-[7px] !tracking-[0.14em]' : undefined}>{lang === 'hi' ? p.devanagari : p.name}</small>
         </div>
       </div>
     </div>

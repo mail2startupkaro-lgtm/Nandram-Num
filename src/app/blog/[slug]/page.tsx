@@ -15,8 +15,9 @@ import { NUMBER_POSTS, NUMBER_POST_PUBLISHED, buildNumberPost, numberPostBySlug 
 import { TOPIC_POSTS, TOPIC_PUBLISHED, buildTopic, topicBySlug } from '@/lib/blog/topics';
 import { TopicPostView } from '@/components/blog/topic-post';
 
-export const dynamicParams = false;
-export function generateStaticParams() { return [...TOPIC_POSTS.map((p) => ({ slug: p.slug })), ...NUMBER_POSTS.map((p) => ({ slug: p.slug })), ...CITIES.map((c) => ({ slug: postSlug(c) }))]; }
+export const dynamicParams = true;
+export const revalidate = 86400;
+export function generateStaticParams() { return []; }
 
 const PUBLISHED = '2026-11-09';
 

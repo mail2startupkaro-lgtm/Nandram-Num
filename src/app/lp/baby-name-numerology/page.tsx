@@ -16,6 +16,7 @@ import { Bi, BiBlock } from '@/components/i18n/bi';
 import { AcharyaProfile } from '@/components/blog/blog-parts';
 import { DisclaimerNote } from '@/components/legal/disclaimer-note';
 import { HeroArt } from '@/components/services/hero-art';
+import { YantraWheel } from '@/components/home/yantra-wheel';
 import { InsideReportSection } from '@/components/services/inside-report';
 import { LeadForm, OfferCountdown, StickyCta } from '@/components/services/funnel';
 import { LpLink, LpViewContent } from '@/components/services/lp-track';
@@ -126,7 +127,7 @@ export default async function BabyNameLanding() {
       <section aria-labelledby="lp-h1" className="sh-hero relative -mx-4 overflow-hidden px-4 py-7 sm:mx-0 sm:rounded-3xl sm:px-8 sm:py-10">
         <div className="relative grid items-start gap-7 lg:grid-cols-[1fr_380px] lg:gap-10">
           <header className="space-y-4">
-            <div aria-hidden className="pointer-events-none absolute right-0 top-0 h-24 w-28 sm:h-32 sm:w-40 lg:hidden"><HeroArt kind="baby" /></div>
+            <div aria-hidden className="pointer-events-none absolute right-0 top-0 w-24 sm:w-32 lg:hidden"><YantraWheel compact /></div>
             <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-semibold text-gold"><Baby className="h-3.5 w-3.5" /><Bi en={NAME.en} hi={NAME.hi} /></span>
             <h1 id="lp-h1" className="pr-24 font-cinzel text-3xl font-bold leading-tight sm:pr-36 sm:text-5xl lg:pr-0">
               <span className="gold-text"><Bi en="7 Lucky, Meaningful Names Chosen for Your Baby’s Date of Birth" hi="शिशु की जन्म तिथि के अनुसार चुने गए 7 शुभ, अर्थपूर्ण नाम" /></span>
@@ -149,7 +150,7 @@ export default async function BabyNameLanding() {
             </ul>
           </header>
           <div id="book" className="scroll-mt-24 space-y-3">
-            <div aria-hidden className="hidden lg:mx-auto lg:-mb-6 lg:block lg:h-40 lg:w-52"><HeroArt kind="baby" /></div>
+            <div aria-hidden className="hidden lg:mx-auto lg:mb-2 lg:block lg:w-44"><YantraWheel compact /></div>
             {priceCard}
           </div>
         </div>

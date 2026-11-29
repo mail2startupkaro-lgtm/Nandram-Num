@@ -12,9 +12,10 @@ import { DIGITS_HI } from '@/lib/angel/digits-hi';
 import { buildAngelHi } from '@/lib/angel/generate-hi';
 import { Bi, BiBlock } from '@/components/i18n/bi';
 
-/** The 300 most-searched numbers are pre-built; any other 1–5 digit number is rendered on first visit and cached. */
+/** Rendered on first visit and cached for 24h to keep production builds fast. */
 export const dynamicParams = true;
-export function generateStaticParams() { return TOP_ANGEL.slice(0, 300).map((n) => ({ n })); }
+export const revalidate = 86400;
+export function generateStaticParams() { return []; }
 
 const UPDATED = '2026-11-09';
 

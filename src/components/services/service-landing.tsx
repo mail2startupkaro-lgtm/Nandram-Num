@@ -20,6 +20,7 @@ import { formatOfferEnd, funnelWhatsapp, getLiveOffer } from '@/lib/funnel/offer
 import { InsideReportSection } from '@/components/services/inside-report';
 import { HeroActionCard } from '@/components/services/hero-action-card';
 import { HeroArt } from '@/components/services/hero-art';
+import { YantraWheel } from '@/components/home/yantra-wheel';
 import { heroFor, type HeroIcon } from '@/lib/service-hero';
 import { getPublishedTestimonials } from '@/lib/testimonials-server';
 import type { Testimonial } from '@/lib/testimonials';
@@ -322,7 +323,7 @@ export async function ServiceLanding({ slug, children }: { slug: string; childre
           </header>
           <div id="book" className="scroll-mt-24 lg:relative lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
             <span id="free" className="sr-only" />
-            <div aria-hidden className="pointer-events-none absolute right-0 top-0 h-24 w-28 sm:h-32 sm:w-40 lg:static lg:mx-auto lg:-mb-4 lg:h-44 lg:w-56"><HeroArt kind={hero.icon} /></div>
+            <div aria-hidden className="pointer-events-none absolute right-1 top-0 w-28 sm:w-36 lg:static lg:mx-auto lg:mb-3 lg:w-44"><YantraWheel compact /></div>
             <HeroActionCard
               freeTitle={hero.freeTitle}
               free={<LeadForm services={funnelServices} defaultService={svc?.code ?? ''} whatsapp={wa} compact bookHref="#book" labels={hero.leadLabels} />}
