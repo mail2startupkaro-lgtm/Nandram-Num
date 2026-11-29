@@ -54,26 +54,33 @@ export function ReadingPicker({ onPick, initialServices }: { onPick: (code: stri
       </div>
       <StepBar step={0} />
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <article className="glass group relative flex flex-col rounded-xl border border-success/40 p-5 transition hover:border-success/80 hover:shadow-lg">
+        <article
+          style={{ '--d': '0s' } as React.CSSProperties}
+          className="cz-card cz-mod cz-ex group relative flex flex-col !rounded-xl border !border-success/40 !p-5 transition-all duration-300 hover:-translate-y-1.5 hover:!border-success/80"
+        >
           <button type="button" onClick={() => onPick('free')} className="absolute inset-0 z-0 rounded-xl focus:outline-none" aria-label={t.free} tabIndex={-1} />
           <span className="pointer-events-none absolute right-4 top-4 z-10 rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success">{t.freeTag}</span>
-          <Gift className="relative z-10 h-8 w-8 text-gold transition-transform group-hover:scale-105" aria-hidden />
-          <h2 className="relative z-10 mt-3 font-serif text-lg font-semibold transition-colors group-hover:text-success">{t.free}</h2>
+          <span className="cz-ic cz-ex-ic relative z-10 !mb-3 !border-success/40 !text-success"><Gift className="h-6 w-6" aria-hidden /></span>
+          <h2 className="relative z-10 font-serif text-lg font-semibold transition-colors group-hover:text-success">{t.free}</h2>
           <p className="relative z-10 mt-1 flex-1 text-sm text-muted-foreground">{t.freeShort}</p>
           <p className="relative z-10 mt-3 font-serif text-2xl font-bold text-success">{lang === 'hi' ? '₹0' : 'Free'}</p>
           <button type="button" onClick={() => onPick('free')} className={buttonVariants({ variant: 'outline', className: 'relative z-10 mt-4 w-full' })}>{t.freeCta}</button>
         </article>
         {list === null && Array.from({ length: 5 }, (_, i) => <div key={i} className="h-64 animate-pulse rounded-xl bg-muted/40" />)}
-        {list?.map((s) => {
+        {list?.map((s, i) => {
           const Icon = SERVICE_ICON[s.code] ?? Sparkles;
           const p = priceOf(s, usd);
           const text = s[lang];
           return (
-            <article key={s.code} className="glass group relative flex flex-col rounded-xl border border-gold/30 p-5 transition hover:border-gold/70 hover:shadow-lg">
+            <article
+              key={s.code}
+              style={{ '--d': `${((i + 1) % 6) * 0.75}s` } as React.CSSProperties}
+              className="cz-card cz-mod cz-ex group relative flex flex-col !rounded-xl border !border-gold/30 !p-5 transition-all duration-300 hover:-translate-y-1.5 hover:!border-gold/70"
+            >
               <button type="button" onClick={() => onPick(s.code)} className="absolute inset-0 z-0 rounded-xl focus:outline-none" aria-label={text.name} tabIndex={-1} />
               {p?.off ? <span className="pointer-events-none absolute right-4 top-4 z-10 rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-black">{p.off}% {t.off}</span> : null}
-              <Icon className="relative z-10 h-8 w-8 text-gold transition-transform group-hover:scale-105" aria-hidden />
-              <h2 className="relative z-10 mt-3 pr-14 font-serif text-lg font-semibold leading-snug transition-colors group-hover:text-gold">{text.name}</h2>
+              <span className="cz-ic cz-ex-ic relative z-10 !mb-3"><Icon className="h-6 w-6" aria-hidden /></span>
+              <h2 className="relative z-10 pr-14 font-serif text-lg font-semibold leading-snug transition-colors group-hover:text-gold">{text.name}</h2>
               <p className="relative z-10 mt-1 flex-1 text-sm text-muted-foreground">{text.short}</p>
               <p className="relative z-10 mt-3 text-xs text-muted-foreground"><b className="text-foreground/80">{t.needs}:</b> {asks(s, lang).join(' · ')}</p>
               <p className="relative z-10 mt-1 text-xs text-muted-foreground"><b className="text-foreground/80">{t.delivery}:</b> {text.delivery}</p>
