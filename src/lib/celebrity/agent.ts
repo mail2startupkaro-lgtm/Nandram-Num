@@ -12,17 +12,16 @@ type Env = Record<string, string | undefined>;
 export interface CelebAgentOpts { env?: Env; fetchImpl?: typeof fetch }
 
 const CANDIDATE_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-flash-latest',
+  'gemini-3.5-flash',
   'gemini-2.5-flash',
-  'gemini-2.0-flash',
-  'gemini-1.5-flash',
-  'gemini-1.5-pro',
 ];
 
 export function geminiConfig(env: Env = process.env) {
   const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';
   const configured = env.CELEBRITY_LLM_MODEL?.trim() || ((env.LLM_PROVIDER ?? 'gemini') === 'gemini' && env.LLM_MODEL?.trim()) || '';
-  // Avoid unreleased/invalid gemini-3 placeholder names, prefer gemini-2.5-flash or gemini-1.5-flash
-  const model = (configured && !configured.startsWith('gemini-3')) ? configured : 'gemini-2.5-flash';
+  const model = configured || 'gemini-3.8-flash';
   return { apiKey, model, grounding: !/^(off|0|false|no)$/i.test(env.CELEBRITY_GROUNDING ?? ''), baseUrl: env.LLM_BASE_URL?.trim() || 'https://generativelanguage.googleapis.com', timeoutMs: Number(env.CELEBRITY_TIMEOUT_MS ?? 100_000) };
 }
 
