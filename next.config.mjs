@@ -21,8 +21,15 @@ const CSP = [
   ...(isProd ? ['upgrade-insecure-requests'] : []),
 ].join('; ');
 
-/** Production only: send mynumerologist.com and *.vercel.app visitors to the single canonical host (APP_URL). */
-const canonical = (() => { try { return process.env.VERCEL_ENV === 'production' ? new URL(process.env.APP_URL || '') : null; } catch { return null; } })();
+/** Production only: send mynumerologist.com, www/non-www and *.vercel.app visitors to the single canonical host (APP_URL). */
+/** Vercel production, or an own server (Oracle / VPS) running `next start` with an https APP_URL. */
+const canonical = (() => {
+  try {
+    const u = new URL((process.env.APP_URL || '').trim());
+    const live = process.env.VERCEL ? process.env.VERCEL_ENV === 'production' : isProd && u.protocol === 'https:' && !/localhost|127\.0\.0\.1/.test(u.host);
+    return live ? u : null;
+  } catch { return null; }
+})();
 const hostRedirects = () => {
   if (!canonical) return [];
   const others = [canonical.host.startsWith('www.') ? canonical.host.slice(4) : `www.${canonical.host}`, process.env.VERCEL_PROJECT_PRODUCTION_URL, 'numerology-saas.vercel.app']

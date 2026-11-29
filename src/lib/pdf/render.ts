@@ -99,10 +99,17 @@ async function getBrowser(): Promise<Browser> {
   if (!browserPromise) {
     browserPromise = (async () => {
       const { chromium } = await import('playwright-core');
-      let executablePath = process.env.PDF_CHROMIUM_PATH;
+      // PDF_CHROMIUM_PATH copied from a Windows .env (C:/Program Files/...) does not exist on a Linux server – ignore it.
+      const configured = process.env.PDF_CHROMIUM_PATH?.replace(/\r/g, '').trim();
+      let executablePath = configured && existsSync(configured) ? configured : undefined;
+      if (configured && !executablePath) console.warn(`[pdf] PDF_CHROMIUM_PATH not found on this server (${configured}) – looking for a system browser`);
       let args = ['--font-render-hinting=none', '--disable-dev-shm-usage', '--no-sandbox', '--disable-gpu'];
 
-      const isServerless = !!(process.env.VERCEL || process.env.AWS_EXECUTION_ENV || (process.env.NODE_ENV === 'production' && process.platform === 'linux'));
+      const realServerless = !!(process.env.VERCEL || process.env.AWS_EXECUTION_ENV);
+      // Own Linux server (Oracle Cloud / VPS): use the installed Chrome / Chromium first; the portable serverless
+      // Chromium is only a fallback (it is built for Amazon Linux and needs extra libraries elsewhere).
+      if (!executablePath && !realServerless) executablePath = resolveLocalChrome();
+      const isServerless = realServerless || (process.env.NODE_ENV === 'production' && process.platform === 'linux');
       console.log(`[pdf] getBrowser start (isServerless=${isServerless}, arch=${process.arch})`);
       const t0 = Date.now();
 

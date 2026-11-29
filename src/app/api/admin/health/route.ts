@@ -33,7 +33,7 @@ export const GET = withAdmin(async (req) => {
   const [summary, problems, db, ai] = await Promise.all([
     errorSummary().catch(() => null),
     problemChecks().catch((e) => [{ id: 'problems', label: 'Problem checks', status: 'fail' as const, count: 0, detail: e instanceof Error ? e.message : 'failed' }]),
-    databaseChecks(),
+    databaseChecks().catch((e) => [{ id: 'db', group: 'Database', label: 'Database connection', status: 'fail' as const, detail: e instanceof Error ? e.message.slice(0, 200) : 'failed', fix: 'Check DATABASE_URL on the server.' }]),
     aiEngineStatus().catch(() => null),
   ]);
   const requirements = [...db, ...configChecks()];

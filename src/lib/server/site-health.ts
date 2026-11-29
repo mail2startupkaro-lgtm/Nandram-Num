@@ -8,6 +8,7 @@ import { appSettings, payments, serviceOrders } from '@/lib/db/schema';
 import { configFromEnv, providerFromConfig } from '@/lib/narrative/providers/llm';
 import { SERVICE_TURNAROUND_MIN } from '@/lib/service-delivery';
 import { ensureDeliveryColumns } from '@/lib/billing/services';
+import { existsSync } from 'node:fs';
 
 /** Number of migrations in drizzle/meta/_journal.json (kept in step by tests/site-health.test.ts). */
 export const EXPECTED_MIGRATIONS = 17;
@@ -18,17 +19,19 @@ export interface Check { id: string; group: string; label: string; status: Check
 
 /** Settings the website needs, from the environment (no secrets are returned – only whether they are set). */
 export function configChecks(env: Record<string, string | undefined> = process.env): Check[] {
-  const e = (k: string) => !!env[k]?.trim();
+  const e = (k: string) => !!env[k]?.replace(/\r/g, '').trim().replace(/^['"]|['"]$/g, '');
+  /** A switch is on only for 1 / true / on / yes – "0", "false" or "off" mean off (AUTH_DEV_SHOW_OTP=0 used to show as ON). */
+  const on = (k: string) => /^(1|true|on|yes)$/i.test(env[k]?.replace(/\r/g, '').trim() ?? '');
   const prod = () => env.NODE_ENV === 'production';
   const c: Check[] = [];
   const appUrl = env.APP_URL?.trim() ?? '';
-  c.push({ id: 'app-url', group: 'Website', label: 'Website address (APP_URL)', status: !appUrl ? 'fail' : /^https:\/\//.test(appUrl) || !prod() ? 'ok' : 'warn',
+  c.push({ id: 'app-url', group: 'Website', label: 'Website address (APP_URL)', status: !appUrl ? 'fail' : prod() && /localhost|127\.0\.0\.1/.test(appUrl) ? 'fail' : /^https:\/\//.test(appUrl) || !prod() ? 'ok' : 'warn',
     detail: appUrl || 'Not set', fix: 'Set APP_URL=https://www.mynumerologist.com – used in emails, SMS links, payment returns and sitemaps.' });
   c.push({ id: 'encryption', group: 'Security', label: 'Encryption key (client details)', status: e('ENCRYPTION_KEY') ? 'ok' : prod() ? 'fail' : 'warn',
     detail: e('ENCRYPTION_KEY') ? `Set${e('ENCRYPTION_KEY_PREVIOUS') ? ' (with a previous key for rotation)' : ''}` : 'Not set', fix: 'Set ENCRYPTION_KEY (32 random bytes, base64). Never change it without moving the old one to ENCRYPTION_KEY_PREVIOUS.' });
   c.push({ id: 'admins', group: 'Security', label: 'Super admin accounts', status: e('SUPER_ADMIN_EMAILS') || e('SUPER_ADMIN_MOBILES') ? 'ok' : 'warn',
     detail: e('SUPER_ADMIN_EMAILS') || e('SUPER_ADMIN_MOBILES') ? 'Configured' : 'Not set', fix: 'Set SUPER_ADMIN_EMAILS (comma-separated).' });
-  if (e('AUTH_DEV_BYPASS_EMAIL') || e('AUTH_DEV_SHOW_OTP')) c.push({ id: 'dev-auth', group: 'Security', label: 'Developer login shortcuts', status: prod() ? 'fail' : 'warn', detail: 'AUTH_DEV_BYPASS_EMAIL / AUTH_DEV_SHOW_OTP is set', fix: 'Remove these on the live website.' });
+  if (e('AUTH_DEV_BYPASS_EMAIL') || on('AUTH_DEV_SHOW_OTP')) c.push({ id: 'dev-auth', group: 'Security', label: 'Developer login shortcuts', status: prod() ? 'fail' : 'warn', detail: 'AUTH_DEV_BYPASS_EMAIL / AUTH_DEV_SHOW_OTP is set', fix: 'Remove these on the live website.' });
   const cashfree = e('CASHFREE_APP_ID') && e('CASHFREE_SECRET_KEY'), razor = e('RAZORPAY_KEY_ID') && e('RAZORPAY_KEY_SECRET');
   const mock = env.ALLOW_MOCK_PAYMENTS === '1' || env.ALLOW_MOCK_PAYMENTS === 'true';
   c.push({ id: 'payments', group: 'Payments', label: 'Payment gateway', status: mock && prod() ? 'fail' : cashfree || razor ? 'ok' : mock ? 'warn' : 'fail',
@@ -45,17 +48,26 @@ export function configChecks(env: Record<string, string | undefined> = process.e
   c.push({ id: 'ai', group: 'Reports', label: 'AI writer (report text, question answers, signature vision)', status: llm.provider !== 'template' && llm.apiKey ? 'ok' : 'warn',
     detail: llm.provider !== 'template' && llm.apiKey ? `${llm.provider} · ${llm.model || 'default model'}` : 'Not configured – reports use the built-in writer (still complete)', fix: 'Set GEMINI_API_KEY (or ANTHROPIC_API_KEY / OPENAI_API_KEY) and LLM_PROVIDER.' });
   const serverless = !!(env.VERCEL || env.AWS_EXECUTION_ENV);
-  c.push({ id: 'pdf', group: 'Reports', label: 'PDF engine (Chromium)', status: serverless || e('PDF_CHROMIUM_PATH') || e('LOCAL_CHROME_PATH') || !prod() ? 'ok' : 'warn',
-    detail: e('PDF_CHROMIUM_PATH') ? `Custom path ${env.PDF_CHROMIUM_PATH}` : serverless ? 'Serverless Chromium (downloaded on first use)' : 'Local Chrome / Edge', fix: 'Use "Test PDF engine" below to make sure PDFs can be created.' });
-  c.push({ id: 'cron', group: 'Automation', label: 'Automatic report delivery – scheduler key', status: e('CRON_SECRET') ? 'ok' : 'warn', detail: e('CRON_SECRET') ? 'CRON_SECRET set' : 'Not set – the delivery endpoint is open (rate-limited)', fix: 'Set CRON_SECRET in Vercel and in the GitHub Actions secrets.' });
+  const customPath = env.PDF_CHROMIUM_PATH?.trim() || env.LOCAL_CHROME_PATH?.trim() || '';
+  const customOk = !!customPath && existsSync(customPath);
+  const systemChrome = ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium'].find((p) => { try { return existsSync(p); } catch { return false; } });
+  const pdfStatus: CheckStatus = serverless || customOk || systemChrome || !prod() ? (customPath && !customOk ? 'warn' : 'ok') : 'warn';
+  c.push({ id: 'pdf', group: 'Reports', label: 'PDF engine (Chromium)', status: pdfStatus,
+    detail: customOk ? `Custom path ${customPath}` : customPath ? `PDF_CHROMIUM_PATH points to a file that does not exist on this server (${customPath})${systemChrome ? ` – using ${systemChrome} instead` : ''}` : serverless ? 'Serverless Chromium (downloaded on first use)' : systemChrome ? `System browser ${systemChrome}` : process.platform === 'linux' ? 'No Chrome / Chromium installed – a portable Chromium is downloaded on first use' : 'Local Chrome / Edge',
+    fix: customPath && !customOk ? 'Remove PDF_CHROMIUM_PATH (it is a Windows path from your computer) or point it to the server\'s Chromium, e.g. /usr/bin/chromium-browser. Then use "Test PDF engine".' : 'On Oracle / Ubuntu install Chromium (sudo apt install -y chromium-browser fonts-noto) and use "Test PDF engine" below.' });
+  c.push({ id: 'cron', group: 'Automation', label: 'Automatic report delivery – scheduler key', status: e('CRON_SECRET') ? 'ok' : 'warn', detail: e('CRON_SECRET') ? 'CRON_SECRET set' : 'Not set – the delivery endpoint is open (rate-limited)', fix: 'Set CRON_SECRET in the server .env file (and in any external scheduler). On your own server the built-in 5-minute timer delivers reports; keep AUTO_DELIVERY_TIMER=on.' });
   c.push({ id: 'google', group: 'Website', label: 'Google sign-in', status: e('GOOGLE_CLIENT_ID') && e('GOOGLE_CLIENT_SECRET') ? 'ok' : 'info', detail: e('GOOGLE_CLIENT_ID') ? 'Enabled' : 'Off (email / mobile + password works)' });
   c.push({ id: 'analytics', group: 'Website', label: 'Google Analytics / Tag Manager', status: e('NEXT_PUBLIC_GA_ID') || e('GA_MEASUREMENT_ID') || e('NEXT_PUBLIC_GTM_ID') ? 'ok' : 'info', detail: e('NEXT_PUBLIC_GA_ID') || e('GA_MEASUREMENT_ID') || e('NEXT_PUBLIC_GTM_ID') ? 'Set' : 'Not set' });
   return c;
 }
 
 /** Database reachable, how fast, and all migrations applied. */
-export async function databaseChecks(db: Db = getDb()): Promise<Check[]> {
+export async function databaseChecks(dbArg?: Db): Promise<Check[]> {
   const out: Check[] = [];
+  let db: Db;
+  try { db = dbArg ?? getDb(); } catch (e) {
+    return [{ id: 'db', group: 'Database', label: 'Database connection', status: 'fail', detail: e instanceof Error ? e.message : 'Not configured', fix: 'Set DATABASE_URL in the server .env file (the same value you had in Vercel → Settings → Environment Variables) and restart the app.' }];
+  }
   const t0 = Date.now();
   try {
     await db.execute(sql`select 1`);
@@ -124,7 +136,7 @@ export function runtimeInfo() {
   const m = process.memoryUsage();
   return {
     node: process.version, platform: `${process.platform} ${process.arch}`, environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? 'development',
-    host: process.env.VERCEL ? `Vercel${process.env.VERCEL_REGION ? ` · ${process.env.VERCEL_REGION}` : ''}` : 'Own server / computer',
+    host: process.env.VERCEL ? `Vercel${process.env.VERCEL_REGION ? ` · ${process.env.VERCEL_REGION}` : ''}` : `Own server${process.env.pm_id !== undefined ? ' · PM2' : ''} (${process.env.HOSTNAME || 'server'})`,
     commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null, commitMessage: process.env.VERCEL_GIT_COMMIT_MESSAGE?.slice(0, 120) ?? null,
     uptimeMin: Math.round(process.uptime() / 60), memoryMb: Math.round(m.rss / 1048576), heapMb: Math.round(m.heapUsed / 1048576),
     serverTime: new Date().toISOString(),
@@ -144,16 +156,17 @@ export interface AiEngineStatus {
 }
 
 /** Current AI engine configuration + last live test outcome. */
-export async function aiEngineStatus(db: Db = getDb(), env: Record<string, string | undefined> = process.env): Promise<AiEngineStatus> {
+export async function aiEngineStatus(dbArg?: Db, env: Record<string, string | undefined> = process.env): Promise<AiEngineStatus> {
   const cfg = configFromEnv(env);
   const configured = cfg.provider !== 'template' && !!cfg.apiKey;
   if (!configured) {
     return { configured: false, provider: cfg.provider, model: cfg.model || 'template', status: 'warn', stateLabel: 'Template fallback', detail: 'No AI key configured – built-in writer active' };
   }
   try {
+    const db = dbArg ?? getDb();
     const [row] = await db.select({ value: appSettings.value }).from(appSettings).where(eq(appSettings.key, 'ai_last_test')).limit(1);
     const last = row?.value as { ok?: boolean; provider?: string; model?: string; ms?: number; error?: string; at?: string } | undefined;
-    if (last && typeof last.ok === 'boolean') {
+    if (last && typeof last.ok === 'boolean' && (!last.provider || last.provider === cfg.provider)) {
       if (last.ok) {
         return {
           configured: true,
@@ -203,7 +216,7 @@ export async function testAiEngine(db: Db = getDb(), env: Record<string, string 
     const text = await provider.complete({
       system: 'Health check.',
       messages: [{ role: 'user', content: 'Reply with OK.' }],
-      maxTokens: 16,
+      maxTokens: 256,
     });
     const ms = Date.now() - t0;
     if (!text.trim()) throw new Error('Empty response from AI provider');
