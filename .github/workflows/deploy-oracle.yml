@@ -1,0 +1,67 @@
+# Automatic deploy: every push to main is built here on GitHub (fast, free runner) and only the finished site is
+# copied to the Oracle server. The server never builds, so it stays fast and online.
+#
+# One-time setup – GitHub repo → Settings → Secrets and variables → Actions → New repository secret:
+#   ORACLE_HOST      server public IP, e.g. 140.238.x.x
+#   ORACLE_USER      ubuntu
+#   ORACLE_SSH_KEY   the full private key (the .key file you use for SSH), including the BEGIN/END lines
+#   ENV_PRODUCTION   the full content of the server's .env.production file
+name: Deploy to Oracle
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-oracle
+  cancel-in-progress: true # a newer push replaces an older one still building
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Reuses the previous build's cache → later builds are much faster.
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: nextjs-${{ hashFiles('package-lock.json') }}-
+
+      - name: Write production settings
+        env:
+          ENV_PRODUCTION: ${{ secrets.ENV_PRODUCTION }}
+        run: printf '%s\n' "$ENV_PRODUCTION" | sed 's/\r$//' > .env.production
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
+      - name: Database migrations
+        run: npx tsx --env-file=.env.production scripts/migrate.ts
+
+      - name: Package the built site
+        run: |
+          tar --exclude='.next/cache' -czf release.tgz .next public drizzle package.json package-lock.json next.config.mjs ecosystem.config.cjs
+          ls -lh release.tgz
+
+      - name: Copy to Oracle and restart
+        env:
+          HOST: ${{ secrets.ORACLE_HOST }}
+          USER: ${{ secrets.ORACLE_USER }}
+          SSH_KEY: ${{ secrets.ORACLE_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/oracle && chmod 600 ~/.ssh/oracle
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          scp -i ~/.ssh/oracle release.tgz "$USER@$HOST:/tmp/release.tgz"
+          ssh -i ~/.ssh/oracle "$USER@$HOST" 'bash -s' < deploy/server-release.sh

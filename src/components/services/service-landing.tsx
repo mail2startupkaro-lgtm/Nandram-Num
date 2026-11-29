@@ -20,6 +20,8 @@ import { formatOfferEnd, funnelWhatsapp, getLiveOffer } from '@/lib/funnel/offer
 import { InsideReportSection } from '@/components/services/inside-report';
 import { HeroActionCard } from '@/components/services/hero-action-card';
 import { HeroArt } from '@/components/services/hero-art';
+import { DeliveredReportsBanner } from '@/components/services/delivered-reports-banner';
+import { RecentPurchasePopup } from '@/components/services/recent-purchase-popup';
 import { YantraWheel } from '@/components/home/yantra-wheel';
 import { heroFor, type HeroIcon } from '@/lib/service-hero';
 import { getPublishedTestimonials } from '@/lib/testimonials-server';
@@ -314,6 +316,7 @@ export async function ServiceLanding({ slug, children }: { slug: string; childre
             <h1 id="sh-h1" className="font-cinzel text-4xl font-bold leading-tight sm:text-5xl"><span className="gold-text"><Bi en={page.h1.en} hi={page.h1.hi} /></span></h1>
             </div>
             <p className="max-w-xl text-lg leading-relaxed text-foreground/90 sm:text-xl"><Bi en={hero.hook.en} hi={hero.hook.hi} /></p>
+            <DeliveredReportsBanner />
             {svc && svc.en.includes.length > 0 && (
               <BiBlock en={<HeroPoints items={svc.en.includes} />} hi={<HeroPoints items={svc.hi.includes} />} />
             )}
@@ -424,12 +427,13 @@ export async function ServiceLanding({ slug, children }: { slug: string; childre
       </section>
       <DisclaimerNote />
       <StickyCta whatsapp={wa} bookHref="#book" />
+      <RecentPurchasePopup bookHref="#book" />
     </div>
   );
 }
 
 function HeroPoints({ items }: { items: string[] }) {
-  return <ul className="grid gap-2 sm:grid-cols-2">{items.slice(0, 4).map((x) => <li key={x} className="flex gap-2 text-sm sm:text-[15px]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />{x}</li>)}</ul>;
+  return <ul className="grid gap-2.5 sm:grid-cols-2">{items.map((x) => <li key={x} className="flex gap-2 text-sm sm:text-[15px]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />{x}</li>)}</ul>;
 }
 
 function OfferText({ t }: { t: { name: string; includes: string[]; delivery: string } }) {

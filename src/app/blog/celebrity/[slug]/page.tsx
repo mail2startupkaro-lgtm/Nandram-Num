@@ -6,7 +6,7 @@ import { publishedCelebPost, publishedCelebPosts } from '@/lib/celebrity/public'
 // Posts are published from Admin → Celebrity numerology; pages render on first visit and are cached (cleared on publish/edit).
 export const revalidate = 3600;
 export const dynamicParams = true;
-export async function generateStaticParams() { return (await publishedCelebPosts()).slice(0, 200).map((p) => ({ slug: p.slug })); }
+export function generateStaticParams() { return []; }
 
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await props.params;
