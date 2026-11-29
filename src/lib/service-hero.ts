@@ -66,7 +66,10 @@ export const SERVICE_HERO: Record<string, ServiceHero> = {
   },
   'signature-analysis': {
     icon: 'pen', tag: { en: 'Graphology × Numerology', hi: 'हस्तलेख विज्ञान × अंक ज्योतिष' },
-    hook: { en: 'You sign your name on cheques, contracts and forms all your life. Find out what your signature reveals – and how to make it work for you.', hi: 'आप जीवन भर चेक, अनुबंध और फ़ॉर्म पर हस्ताक्षर करते हैं। जानिए आपका हस्ताक्षर क्या बताता है – और उसे अपने पक्ष में कैसे करें।' },
+    hook: {
+      en: 'Every time you sign your name, your subconscious puts your self-worth, ambition, and hidden fears on paper. Discover the unseen blocks holding your money and authority back – and rewire your signature for confidence, trust, and breakthrough growth.',
+      hi: 'हर बार जब आप हस्ताक्षर करते हैं, आपका अवचेतन मन आपका आत्म-विश्वास, महत्वाकांक्षा और छिपी हुई रुकावटें कागज़ पर उतार देता है। जानिए कौन-सा अनदेखा संकेत आपके धन और सफलता को रोक रहा है – और अपने हस्ताक्षर को आत्मविश्वास व प्रगति का माध्यम बनाएँ।',
+    },
     freeTitle: FREE_DOB,
   },
   'destiny-matrix-analysis': {

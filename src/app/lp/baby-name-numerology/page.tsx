@@ -112,9 +112,6 @@ export default async function BabyNameLanding() {
       </div>
       <div className="mt-4 grid gap-2">
         {bookBtn('price_card')}
-        <LpLink href={waHref} where="price_card" code={CODE} kind="whatsapp" external className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-success/50 font-semibold text-success hover:bg-success/10">
-          <MessageCircle className="h-4 w-4" /><Bi en="Ask a question on WhatsApp" hi="WhatsApp पर प्रश्न पूछें" />
-        </LpLink>
       </div>
       <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground"><Clock className="h-3.5 w-3.5 text-gold" /><Bi en="PDF in English & Hindi within 3 hours" hi="3 घंटे में अंग्रेज़ी और हिंदी PDF" /></p>
     </div>

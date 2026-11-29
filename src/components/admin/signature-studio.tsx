@@ -90,7 +90,10 @@ export function SignatureStudio({ preloadedOrder, onClearPreloadedOrder }: { pre
     const dob = /^\d{4}-\d{2}-\d{2}$/.test(d.dob ?? '') ? d.dob : /^(\d{2})[-/.](\d{2})[-/.](\d{4})$/.test(d.dob ?? '') ? d.dob.replace(/^(\d{2})[-/.](\d{2})[-/.](\d{4})$/, '$3-$2-$1') : '';
     const q = d.questions ?? '';
     const lang = /hinglish/i.test(q) ? 'hinglish' : /hindi|हिंदी/i.test(q) ? 'hi' : 'en';
-    setF((x) => ({ ...x, fullName: d.clientName ?? '', signatureName: d.currentName ?? '', dob: dob ?? '', gender: ['male', 'female', 'other'].includes(d.gender ?? '') ? d.gender : '', concerns: q.slice(0, 1000), language: lang }));
+    const profText = [d.professionType, d.profession].filter(Boolean).join(' – ');
+    const profId = d.professionType === 'business' ? 'business' : d.professionType === 'student' ? 'student' : d.professionType === 'job' ? 'it' : d.professionType === 'professional' ? 'finance' : 'other';
+    setF((x) => ({ ...x, fullName: d.clientName ?? '', signatureName: d.currentName ?? '', dob: dob ?? '', gender: ['male', 'female', 'other'].includes(d.gender ?? '') ? d.gender : '', professionId: d.professionType ? profId : x.professionId, professionText: profText || x.professionText, concerns: q.slice(0, 1000), language: lang }));
+    setGoals(d.concerns ? d.concerns.split(',').map((s) => s.trim()).filter(Boolean) : []);
     setSamples([]); setObs({}); setRes(null); setCq(orderQuestions(d));
     const when = `${d.clientName ?? 'Client'} · ordered ${new Date(preloadedOrder.createdAt).toLocaleDateString('en-IN')}`;
     setFromOrder(preloadedOrder.hasSignatureImage ? `${when} – loading the signature photo the client uploaded…` : `${when} – add the signature photos the client sent on WhatsApp`);

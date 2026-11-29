@@ -90,7 +90,7 @@ export const DEFAULT_SERVICES: (typeof services.$inferInsert)[] = [
       ['जन्मदिन से जन्मदिन तक आपके व्यक्तिगत वर्ष का विषय', 'अगले 12 महीनों के लिए माह-दर-माह मार्गदर्शन', 'आपके बताए महत्वपूर्ण निर्णयों के लिए शुभ तिथियाँ', 'वर्ष को सहारा देने वाले उपाय', 'कॉल या WhatsApp पर आपके प्रश्नों के व्यक्तिगत उत्तर'], '3 घंटे के भीतर समय तय'),
   },
   {
-    code: 'SVC_SIGNATURE', sort: 10, featured: false, pricePaise: 475_00, mrpPaise: 2_475_00, priceConfirmed: true, intake: ['clientName', 'dob', 'gender', 'currentName', 'questions'],
+    code: 'SVC_SIGNATURE', sort: 10, featured: false, pricePaise: 475_00, mrpPaise: 2_475_00, priceConfirmed: true, intake: ['clientName', 'dob', 'gender', 'currentName', 'profession', 'concerns', 'questions'],
     en: t('Signature Analysis & Correction', 'Your signature read with graphology and numerology – what it reveals, what may be holding you back, and a corrected signature to practise.',
       ['11 signature features checked: baseline, slant, size, first letter, cutting strokes, ending, dots and more', 'Numerology of your signed name and first letter with your Moolank and Bhagyank', 'The best way to sign your name – ranked options', 'Personality, career and money indications from your signature', 'Step-by-step ideal signature with do\'s and don\'ts', 'Start dates, ink colour and a 21-day practice chart', 'Designed PDF report prepared by Acharya Nandram'], 'PDF within 3 hours of receiving your signature photos'),
     hi: t('हस्ताक्षर विश्लेषण और सुधार', 'हस्तलेख विज्ञान और अंक ज्योतिष से आपके हस्ताक्षर की रीडिंग – यह क्या दर्शाता है, क्या आपको रोक रहा हो सकता है, और अभ्यास के लिए सुधारा हुआ हस्ताक्षर।',
@@ -209,7 +209,7 @@ const FIELD: Record<ServiceIntakeField, z.ZodTypeAny> = {
 };
 const OPTIONAL: ServiceIntakeField[] = ['maritalStatus', 'partnerName', 'partnerDob', 'tob', 'pob', 'city', 'state', 'country', 'mobile', 'email', 'profession', 'education', 'concerns', 'language', 'currentName', 'parents', 'letters', 'businesses', 'launchDate', 'partners', 'brand', 'challenges', 'questions'];
 /** Booking details; `forProfileId` / `forRelation` link the order to the saved person (self or a family member). */
-export type IntakeDetails = Partial<Record<ServiceIntakeField | 'forProfileId' | 'forRelation' | 'signatureImage' | 'babyName' | 'nameType' | 'nameStyle' | 'surname' | 'fatherName' | 'motherName' | 'consideredNames', string>>;
+export type IntakeDetails = Partial<Record<ServiceIntakeField | 'forProfileId' | 'forRelation' | 'signatureImage' | 'babyName' | 'nameType' | 'nameStyle' | 'surname' | 'fatherName' | 'motherName' | 'consideredNames' | 'professionType', string>>;
 
 /** One signature photo sent with a Signature Analysis booking: a JPEG/PNG/WEBP data URL, at most ~1 MB. */
 export const SIGNATURE_IMAGE_MAX = 1_400_000;
@@ -230,7 +230,10 @@ export function parseIntake(svc: Service, raw: unknown): IntakeDetails {
         consideredNames: z.string().trim().max(500).optional(),
       }
     : {};
-  const parsed = z.object({ ...shape, ...baby, country: z.string().trim().max(100).optional() }).parse(raw ?? {}) as IntakeDetails;
+  const sigExtra: Record<string, z.ZodTypeAny> = svc.code === 'SVC_SIGNATURE'
+    ? { professionType: z.string().trim().max(60).optional() }
+    : {};
+  const parsed = z.object({ ...shape, ...baby, ...sigExtra, country: z.string().trim().max(100).optional() }).parse(raw ?? {}) as IntakeDetails;
   const mask = (s: string) => s.replace(/\b(\d{4})[\s-]?(\d{4})[\s-]?(\d{4})\b/g, (_m, _a, _b, c) => `XXXX-XXXX-${c}`);
   return Object.fromEntries(Object.entries(parsed).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, mask(String(v))]));
 }

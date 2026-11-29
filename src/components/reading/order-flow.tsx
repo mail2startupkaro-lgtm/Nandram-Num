@@ -21,6 +21,7 @@ import type { ServiceIntakeField } from '@/lib/db/schema';
 import { cleanIntake, intakeToPerson, missingIntake, personToIntake, toIsoDate, type PersonLite } from '@/lib/reading/intake';
 import { ALL_COUNTRIES, POPULAR_COUNTRIES, isIndia } from '@/lib/countries';
 import { NAME_STYLES } from '@/lib/baby-name/world-names';
+import { GOALS } from '@/lib/signature/catalogue';
 import type { PublicService } from '@/components/services/book-service';
 import { FIELD_LABEL, FLOW, RELATION_LABEL } from './labels';
 import { priceOf, SERVICE_ICON, StepBar } from './reading-picker';
@@ -44,8 +45,8 @@ const WHATSAPP = '918819999374';
 const SIG_IMAGE_MAX = 1_400_000; // must match SIGNATURE_IMAGE_MAX on the server
 
 const SIG_T = {
-  en: { title: 'Upload your signature (one photo)', hint: 'Sign your normal signature on plain white, unruled paper and take one clear photo from straight above, in good light. JPG, PNG or WEBP.', choose: 'Choose photo', replace: 'Replace photo', remove: 'Remove', only: 'Only one photo can be uploaded – choosing another replaces this one.', optional: 'Optional – if you skip this, send the photo on WhatsApp after payment.', notImage: 'Please choose a JPG, PNG or WEBP image.', tooBig: 'This photo is too large. Please choose a photo under 15 MB.', bad: 'This photo could not be read. Please try another photo (JPG or PNG).', ready: 'Signature photo attached', received: 'Your signature photo has been received with the order.' },
-  hi: { title: 'अपना हस्ताक्षर अपलोड करें (एक फ़ोटो)', hint: 'सादे सफ़ेद, बिना लाइन वाले काग़ज़ पर अपना सामान्य हस्ताक्षर करें और अच्छी रोशनी में ठीक ऊपर से एक साफ़ फ़ोटो लें। JPG, PNG या WEBP।', choose: 'फ़ोटो चुनें', replace: 'फ़ोटो बदलें', remove: 'हटाएँ', only: 'केवल एक फ़ोटो अपलोड हो सकती है – दूसरी चुनने पर यह बदल जाएगी।', optional: 'वैकल्पिक – अभी न जोड़ें तो भुगतान के बाद WhatsApp पर फ़ोटो भेजें।', notImage: 'कृपया JPG, PNG या WEBP फ़ोटो चुनें।', tooBig: 'यह फ़ोटो बहुत बड़ी है। कृपया 15 MB से छोटी फ़ोटो चुनें।', bad: 'यह फ़ोटो पढ़ी नहीं जा सकी। कृपया दूसरी फ़ोटो (JPG या PNG) आज़माएँ।', ready: 'हस्ताक्षर की फ़ोटो जुड़ गई', received: 'आपके हस्ताक्षर की फ़ोटो ऑर्डर के साथ मिल गई है।' },
+  en: { title: 'Upload your signature (one photo)', hint: 'Sign your normal signature on plain white, unruled paper and take one clear photo from straight above, in good light. JPG, PNG or WEBP.', choose: 'Choose photo', replace: 'Replace photo', remove: 'Remove', only: 'Only one photo can be uploaded – choosing another replaces this one.', optional: 'Declaration of Signature Image Use: Your signature photo is encrypted and used strictly by Acharya Nandram solely for graphology & numerology analysis to prepare your personal report. It is never shared, published, or used for any legal or third-party purpose.', notImage: 'Please choose a JPG, PNG or WEBP image.', tooBig: 'This photo is too large. Please choose a photo under 15 MB.', bad: 'This photo could not be read. Please try another photo (JPG or PNG).', ready: 'Signature photo attached', received: 'Your signature photo has been received with the order.' },
+  hi: { title: 'अपना हस्ताक्षर अपलोड करें (एक फ़ोटो)', hint: 'सादे सफ़ेद, बिना लाइन वाले काग़ज़ पर अपना सामान्य हस्ताक्षर करें और अच्छी रोशनी में ठीक ऊपर से एक साफ़ फ़ोटो लें। JPG, PNG या WEBP।', choose: 'फ़ोटो चुनें', replace: 'फ़ोटो बदलें', remove: 'हटाएँ', only: 'केवल एक फ़ोटो अपलोड हो सकती है – दूसरी चुनने पर यह बदल जाएगी।', optional: 'हस्ताक्षर चित्र उपयोग की घोषणा: आपके हस्ताक्षर की फ़ोटो एन्क्रिप्टेड रहती है और इसका उपयोग केवल आचार्य नंदराम द्वारा आपकी व्यक्तिगत हस्तलेख एवं अंक ज्योतिष रिपोर्ट तैयार करने के लिए किया जाता है। इसे कभी साझा, प्रकाशित या किसी कानूनी/तृतीय-पक्ष कार्य में उपयोग नहीं किया जाता।', notImage: 'कृपया JPG, PNG या WEBP फ़ोटो चुनें।', tooBig: 'यह फ़ोटो बहुत बड़ी है। कृपया 15 MB से छोटी फ़ोटो चुनें।', bad: 'यह फ़ोटो पढ़ी नहीं जा सकी। कृपया दूसरी फ़ोटो (JPG या PNG) आज़माएँ।', ready: 'हस्ताक्षर की फ़ोटो जुड़ गई', received: 'आपके हस्ताक्षर की फ़ोटो ऑर्डर के साथ मिल गई है।' },
 };
 
 /** Single signature photo for a Signature Analysis booking: one image only, downsized in the browser before upload. */
@@ -314,6 +315,18 @@ export function OrderFlow({ code, forId, onChangeReading }: { code: string; forI
                 </Field>
               )}
               {has('pob') && <Field label={label('pob')} htmlFor="of-pob" required={svc.code === 'SVC_PERSONAL_REPORT'}><Input id="of-pob" placeholder={!isIndia(d.country) ? (lang === 'hi' ? 'जैसे: New York, London, Dubai' : 'e.g. New York, London, Dubai') : (lang === 'hi' ? 'जैसे: Jaipur, Delhi, Mumbai' : 'e.g. Jaipur, Delhi, Mumbai')} value={d.pob ?? ''} onChange={set('pob')} maxLength={120} /></Field>}
+              {sig && (
+                <Field label={lang === 'hi' ? 'कार्य श्रेणी (Professional / Job / Business)' : 'Work Category (Professional / Job / Business)'} htmlFor="of-proftype">
+                  <Select id="of-proftype" value={d.professionType || ''} onChange={(e) => setD((x) => ({ ...x, professionType: e.target.value }))}>
+                    <option value="">{lang === 'hi' ? 'चुनें…' : 'Select…'}</option>
+                    <option value="professional">{lang === 'hi' ? 'प्रोफेशनल (डॉक्टर, CA, वकील, सलाहकार आदि)' : 'Professional (Doctor, CA, Lawyer, Consultant, etc.)'}</option>
+                    <option value="job">{lang === 'hi' ? 'नौकरी / वेतनभोगी (Job / Salaried)' : 'Job / Salaried'}</option>
+                    <option value="business">{lang === 'hi' ? 'व्यवसाय / उद्यमी (Business / Entrepreneur)' : 'Business Owner / Entrepreneur'}</option>
+                    <option value="student">{lang === 'hi' ? 'छात्र / गृहिणी (Student / Homemaker)' : 'Student / Homemaker'}</option>
+                    <option value="other">{lang === 'hi' ? 'अन्य (Other)' : 'Other'}</option>
+                  </Select>
+                </Field>
+              )}
               {has('profession') && <Field label={L.profession} htmlFor="of-prof"><Input id="of-prof" placeholder={lang === 'hi' ? 'जैसे: सॉफ्टवेयर इंजीनियर, व्यापारी, डॉक्टर' : 'e.g. Software Engineer, Business Owner, Doctor'} value={d.profession ?? ''} onChange={set('profession')} maxLength={100} /></Field>}
               {has('mobile') && <Field label={label('mobile')} htmlFor="of-mob" required={svc.code === 'SVC_PERSONAL_REPORT'}><Input id="of-mob" type="tel" inputMode="tel" placeholder={!isIndia(d.country) ? '+1 555 123 4567' : '98765 43210'} value={d.mobile ?? ''} onChange={set('mobile')} maxLength={25} /></Field>}
               {has('email') && <Field label={L.email} htmlFor="of-em" required={svc.code === 'SVC_PERSONAL_REPORT'}><Input id="of-em" type="email" placeholder="client@example.com" value={d.email ?? ''} onChange={set('email')} maxLength={100} /></Field>}
@@ -344,8 +357,34 @@ export function OrderFlow({ code, forId, onChangeReading }: { code: string; forI
               </div>
             )}
             {has('concerns') && (
-              <Field label={L.concerns}>
-                <ChipGroup multi options={LIFE_CONCERNS.map((c) => ({ value: c, label: CONCERNS_LABEL[c] ? CONCERNS_LABEL[c][lang] : c }))} value={d.concerns ? d.concerns.split(',').filter(Boolean) : []} onChange={(v) => setD((x) => ({ ...x, concerns: v.join(',') }))} />
+              <Field label={sig ? (lang === 'hi' ? 'आपके मुख्य लक्ष्य (जैसे: धन, रिश्ते, करियर)' : 'Your Primary Goals (e.g. Money, Relationship, Career)') : L.concerns}>
+                <ChipGroup
+                  multi
+                  options={
+                    sig
+                      ? GOALS.map((g) => ({
+                          value: g,
+                          label:
+                            lang === 'hi'
+                              ? ({
+                                  'Career growth': 'करियर विकास',
+                                  'Business expansion': 'व्यवसाय विस्तार',
+                                  'Wealth & finance': 'धन और वित्त',
+                                  'Marriage & relationships': 'विवाह और रिश्ते',
+                                  'Confidence & leadership': 'आत्मविश्वास और नेतृत्व',
+                                  'Health & energy': 'स्वास्थ्य और ऊर्जा',
+                                  'Education & exams': 'शिक्षा और परीक्षा',
+                                  'Peace of mind': 'मानसिक शांति',
+                                  'Fame & recognition': 'यश और पहचान',
+                                  'Foreign travel / settlement': 'विदेश यात्रा / निवास',
+                                }[g] ?? g)
+                              : g,
+                        }))
+                      : LIFE_CONCERNS.map((c) => ({ value: c, label: CONCERNS_LABEL[c] ? CONCERNS_LABEL[c][lang] : c }))
+                  }
+                  value={d.concerns ? d.concerns.split(',').filter(Boolean) : []}
+                  onChange={(v) => setD((x) => ({ ...x, concerns: v.join(',') }))}
+                />
               </Field>
             )}
             {has('parents') && (
