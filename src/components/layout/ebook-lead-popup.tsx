@@ -8,6 +8,7 @@
  * records the lead into marketing_leads via /api/leads, and provides direct PDF download.
  */
 import * as React from 'react';
+import { usePathname } from 'next/navigation';
 import {
   BookOpen,
   CheckCircle2,
@@ -76,7 +77,9 @@ export function EbookLeadPopup() {
     downloadUrl?: string;
   } | null>(null);
 
+  const pathname = usePathname() ?? '';
   const hi = lang === 'hi';
+  const hideLauncher = /^\/(admin|login|lp)(\/|$)/.test(pathname);
 
   // Listen for programmatic open trigger
   React.useEffect(() => {
@@ -255,12 +258,12 @@ export function EbookLeadPopup() {
   return (
     <>
       {/* Floating launcher badge at bottom-left */}
-      {!isOpen && (
-        <aside aria-label="Free Numerology eBook">
+      {!isOpen && !hideLauncher && (
+        <aside aria-label="Free Numerology eBook" className="print:hidden">
           <button
             type="button"
             onClick={handleOpenManually}
-            className="group fixed bottom-5 left-4 z-40 flex items-center gap-2.5 rounded-full border border-gold/60 bg-gradient-to-r from-[#20102b]/95 via-[#341630]/95 to-[#20102b]/95 px-4 py-2.5 text-xs font-semibold text-gold shadow-[0_4px_24px_rgba(217,119,6,0.35)] backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-gold hover:shadow-[0_4px_30px_rgba(217,119,6,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:bottom-6 sm:left-6 sm:text-sm"
+            className="group fixed bottom-20 left-3 z-40 flex items-center gap-2 rounded-full border border-gold/60 bg-gradient-to-r from-[#20102b]/95 via-[#341630]/95 to-[#20102b]/95 px-3.5 py-2 text-xs font-semibold text-gold shadow-[0_4px_24px_rgba(217,119,6,0.35)] backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-gold hover:shadow-[0_4px_30px_rgba(217,119,6,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold md:bottom-5 md:left-5 md:gap-2.5 md:px-4 md:py-2.5 md:text-sm"
           >
             <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold/20 text-gold shadow-inner">
               <Gift className="h-3.5 w-3.5 animate-bounce text-amber-300" />

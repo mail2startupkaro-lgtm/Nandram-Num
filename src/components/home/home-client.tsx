@@ -257,7 +257,7 @@ function ServicesSlider({ lang }: { lang: 'en' | 'hi' }) {
                   </div>
                 )}
                 <span className="cz-go inline-block text-[13px] font-medium tracking-wide text-gold">
-                  {hi ? 'सेवा पेज देखें →' : 'View Service Page →'}
+                  {hi ? 'सेवा पेज देखें' : 'View Service Page'}
                 </span>
               </div>
             </Link>
