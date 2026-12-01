@@ -13,9 +13,9 @@ export interface CelebAgentOpts { env?: Env; fetchImpl?: typeof fetch }
 
 const CANDIDATE_MODELS = [
   'gemini-3.8-flash',
-  'gemini-flash-latest',
+  'gemini-3.6-flash',
   'gemini-3.5-flash',
-  'gemini-2.5-flash',
+  'gemini-flash-latest',
 ];
 
 export function geminiConfig(env: Env = process.env) {

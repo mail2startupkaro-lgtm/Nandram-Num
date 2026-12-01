@@ -32,7 +32,7 @@ export interface LlmConfig {
 }
 
 /** Gemini models tried, in order, after the configured one (newest stable first). */
-export const GEMINI_FALLBACK_MODELS = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+export const GEMINI_FALLBACK_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest'];
 const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
 const PROVIDERS = ['gemini', 'anthropic', 'openai', 'template'] as const;
 
@@ -165,8 +165,8 @@ function geminiThinking(model: string): Record<string, unknown> | undefined {
   return undefined;
 }
 
-/** Model is retired, unknown, or not offered to this key → try the next model. */
-const isModelUnavailable = (e: unknown) => e instanceof LlmHttpError && (e.status === 404 || ((e.status === 400 || e.status === 403) && /model|not (found|supported|available)/i.test(e.apiMessage) && !/api key/i.test(e.apiMessage)));
+/** Model is retired, unknown, overloaded (429/503 after retries), or not offered to this key → try the next model. */
+const isModelUnavailable = (e: unknown) => e instanceof LlmHttpError && (e.status === 404 || e.status === 429 || e.status === 503 || ((e.status === 400 || e.status === 403) && /model|not (found|supported|available)/i.test(e.apiMessage) && !/api key/i.test(e.apiMessage)));
 const isThinkingRejected = (e: unknown) => e instanceof LlmHttpError && e.status === 400 && /thinking/i.test(e.apiMessage);
 
 export class GeminiProvider implements LlmProvider {

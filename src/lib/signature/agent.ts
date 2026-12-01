@@ -16,7 +16,7 @@ import { PLAIN_LANGUAGE } from '@/lib/narrative/prompts';
 import { featureHi, hindiParts } from './hindi';
 import { humaniseDeep } from './humanise';
 import { z } from 'zod';
-import { configFromEnv, type LlmConfig } from '@/lib/narrative/providers/llm';
+import { cleanEnv, configFromEnv, GEMINI_FALLBACK_MODELS, type LlmConfig } from '@/lib/narrative/providers/llm';
 import { FEATURE_WEIGHT, FEATURES, featureLabel, type Impact } from './catalogue';
 import type { MeasuredFeatures } from './measure';
 import type { SignatureNumbers } from './numbers';
@@ -299,24 +299,33 @@ async function callVision(cfg: LlmConfig, model: string, system: string, text: s
         })),
         { text },
       ];
-      const url = `${cfg.baseUrl || 'https://generativelanguage.googleapis.com'}/v1beta/models/${model}:generateContent?key=${cfg.apiKey}`;
-      const res = await fetchImpl(url, {
-        method: 'POST',
-        signal: ctrl.signal,
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts }],
-          systemInstruction: { parts: [{ text: system }] },
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 4500,
-            responseMimeType: 'application/json',
-          },
-        }),
-      });
-      if (!res.ok) throw new Error(`LLM HTTP ${res.status}`);
-      const j = await res.json();
-      return (j.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('\n');
+      const candidates = [model, ...GEMINI_FALLBACK_MODELS.filter((m) => m !== model)];
+      let lastStatus = 0;
+      for (const candidate of candidates) {
+        const url = `${cfg.baseUrl || 'https://generativelanguage.googleapis.com'}/v1beta/models/${encodeURIComponent(candidate)}:generateContent?key=${cfg.apiKey}`;
+        const res = await fetchImpl(url, {
+          method: 'POST',
+          signal: ctrl.signal,
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts }],
+            systemInstruction: { parts: [{ text: system }] },
+            generationConfig: {
+              temperature: 0.2,
+              maxOutputTokens: 4500,
+              responseMimeType: 'application/json',
+            },
+          }),
+        });
+        if (!res.ok) {
+          lastStatus = res.status;
+          if (res.status === 404 || res.status === 429 || res.status === 500 || res.status === 503) continue;
+          throw new Error(`LLM HTTP ${res.status}`);
+        }
+        const j = await res.json();
+        return (j.candidates?.[0]?.content?.parts ?? []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? '').join('\n');
+      }
+      throw new Error(`LLM HTTP ${lastStatus || 503}`);
     }
     if (cfg.provider === 'anthropic') {
       const content = [...images.map((im) => ({ type: 'image', source: { type: 'base64', media_type: im.mediaType, data: im.base64 } })), { type: 'text', text }];
@@ -451,7 +460,7 @@ async function inspect(cfg: LlmConfig, model: string, i: SignatureInput, fetchIm
 export async function runSignatureAgent(i: SignatureInput, n: SignatureNumbers, opts: { env?: Record<string, string | undefined>; fetchImpl?: typeof fetch } = {}): Promise<AgentResult> {
   const env = opts.env ?? process.env;
   const cfg = configFromEnv(env);
-  const model = env.SIGNATURE_LLM_MODEL || cfg.model;
+  const model = cleanEnv(env.SIGNATURE_LLM_MODEL) || cfg.model;
   let fs = effectiveFeatures(i);
   const base0 = engineScores(i, n, fs);
   if (cfg.provider === 'template' || !cfg.apiKey || !model) {

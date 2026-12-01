@@ -11,6 +11,8 @@ import { servicePageByCode } from '@/lib/service-pages';
 import type { Service } from '@/lib/db/schema';
 import { abs, EXPERT, jsonLd as toLd } from '@/lib/seo/site';
 import { ServicePrice, serviceReal } from '@/components/services/service-price';
+import { DeliveredReportsBanner } from '@/components/services/delivered-reports-banner';
+import { RecentPurchasePopup } from '@/components/services/recent-purchase-popup';
 import { LeadForm, OfferCountdown, SampleReports, StickyCta, type FunnelService } from '@/components/services/funnel';
 import { formatOfferEnd, funnelWhatsapp, getLiveOffer } from '@/lib/funnel/offer';
 import { SERVICE_SAMPLES } from '@/lib/service-samples';
@@ -90,6 +92,9 @@ export default async function ServicesPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold"><Bi en="Acharya Nandram · 15+ years · 8 services" hi="आचार्य नंदराम · 15+ वर्ष · 8 सेवाएँ" /></p>
           <h1 className="font-cinzel text-4xl font-bold leading-tight sm:text-5xl"><span className="gold-text"><Bi en="Numerology Services by Acharya Nandram" hi="आचार्य नंदराम की अंक ज्योतिष सेवाएँ" /></span></h1>
           <p className="text-lg text-muted-foreground"><Bi en="Your name, date of birth and mobile number decide which doors open easily and which stay stuck. Get a personal analysis – not an automated printout – with remedies you can start today." hi="आपका नाम, जन्म तिथि और मोबाइल नंबर तय करते हैं कि कौन-से द्वार आसानी से खुलेंगे और कौन-से अटके रहेंगे। व्यक्तिगत विश्लेषण पाएँ – स्वचालित प्रिंटआउट नहीं – ऐसे उपायों के साथ जिन्हें आप आज से शुरू कर सकें।" /></p>
+          <div className="text-left">
+            <DeliveredReportsBanner />
+          </div>
           {maxOff > 0 && <p className="inline-flex items-center gap-2 rounded-full bg-danger/15 px-4 py-1.5 text-sm font-bold text-danger"><BadgePercent className="h-4 w-4" /><Bi en={`Save up to ${maxOff}% on every service${offer ? ' – limited time' : ''}`} hi={`हर सेवा पर ${maxOff}% तक बचत${offer ? ' – सीमित समय' : ''}`} /></p>}
           <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
             <a href="#services" className="inline-flex h-12 items-center gap-2 rounded-md bg-gradient-to-r from-gold to-amber-500 px-6 font-semibold text-black shadow-lg hover:brightness-110"><Bi en="See services & offer prices" hi="सेवाएँ और ऑफ़र मूल्य देखें" /> <ArrowRight className="h-4 w-4" /></a>
@@ -195,6 +200,7 @@ export default async function ServicesPage() {
         <p className="text-center text-xs text-muted-foreground"><Bi en={<>See our <Link href="/refund" className="underline">Refund Policy</Link> and <Link href="/terms" className="underline">Terms of Service</Link>. and <Link href="/disclaimer" className="underline">Numerology Disclaimer</Link>. Numerology is guidance, not a substitute for medical, legal or financial advice.</>} hi={<>हमारी <Link href="/refund" className="underline">रिफ़ंड नीति</Link> और <Link href="/terms" className="underline">सेवा की शर्तें</Link> देखें। साथ ही <Link href="/disclaimer" className="underline">अंक ज्योतिष अस्वीकरण</Link> पढ़ें। अंक ज्योतिष मार्गदर्शन है, चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं।</>} /></p>
       </section>
       <StickyCta whatsapp={wa} />
+      <RecentPurchasePopup bookHref="#services" />
     </div>
   );
 }

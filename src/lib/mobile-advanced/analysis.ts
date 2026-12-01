@@ -13,6 +13,7 @@ import { NUMBER_PLANET, planetOf } from '@/lib/numerology/data/planets';
 import { relationOf, type Relation } from '@/lib/numerology/data/relations';
 import { compoundCategory, HARD_MALEFIC_PAIRS, type CompoundCategory } from '@/lib/numerology/data/tables';
 import { compoundMeaning } from '@/lib/signature/numbers';
+import { analyseMobileCombo } from './combo';
 
 export interface MobileAdvancedInput {
   fullName: string;
@@ -180,6 +181,7 @@ export function analyseMobileAdvanced(input: MobileAdvancedInput) {
     months,
     comparison: rows,
     invalidAlternates,
+    combo: analyseMobileCombo(mob.number, m, b),
   };
 
   function row(r: MobileResult, current: boolean): CompareRow {

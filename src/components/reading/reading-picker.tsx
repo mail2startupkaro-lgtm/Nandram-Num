@@ -9,6 +9,8 @@ import { formatMoney } from '@/lib/billing/currency';
 import { useDisplayCurrency } from '@/lib/client/currency';
 import { servicePageByCode } from '@/lib/service-pages';
 import type { PublicService } from '@/components/services/book-service';
+import { DeliveredReportsBanner } from '@/components/services/delivered-reports-banner';
+import { RecentPurchasePopup } from '@/components/services/recent-purchase-popup';
 import { FLOW } from './labels';
 
 export const SERVICE_ICON: Record<string, LucideIcon> = {
@@ -47,13 +49,16 @@ export function ReadingPicker({ onPick, initialServices }: { onPick: (code: stri
 
   return (
     <div className="container max-w-6xl py-8 sm:py-12">
-      <div className="mx-auto mb-8 max-w-2xl text-center">
+      <div className="mx-auto mb-6 max-w-2xl text-center">
         <p className="text-xs uppercase tracking-[0.3em] text-gold">{t.pickKicker}</p>
         <h1 className="mt-2 font-serif text-3xl font-bold sm:text-4xl">{t.pickTitle}</h1>
         <p className="mt-3 text-muted-foreground">{t.pickSub}</p>
       </div>
+      <div className="mx-auto mb-6 max-w-3xl">
+        <DeliveredReportsBanner />
+      </div>
       <StepBar step={0} />
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div id="reading-grid" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <article
           style={{ '--d': '0s' } as React.CSSProperties}
           className="cz-card cz-mod cz-ex group relative flex flex-col !rounded-xl border !border-success/40 !p-5 transition-all duration-300 hover:-translate-y-1.5 hover:!border-success/80"
@@ -92,6 +97,7 @@ export function ReadingPicker({ onPick, initialServices }: { onPick: (code: stri
           );
         })}
       </div>
+      <RecentPurchasePopup bookHref="#reading-grid" />
     </div>
   );
 }

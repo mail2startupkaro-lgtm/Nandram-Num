@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { analyseMobileAdvanced, adviceOf, verdictOf } from '@/lib/mobile-advanced/analysis';
+import { analyseMobileCombo } from '@/lib/mobile-advanced/combo';
+import { R_TXT } from '@/lib/mobile-advanced/content';
 import { buildMobileCoverHtml, buildMobileReportHtml, subScores } from '@/lib/mobile-advanced/report';
 import { checkText, L } from '@/lib/mobile-advanced/text';
 import { DEFAULT_BRANDING, resolveTheme } from '@/lib/pdf/themes';
@@ -55,16 +57,29 @@ describe('Advanced mobile number analysis with DOB', () => {
     expect([adviceOf(80), adviceOf(50), adviceOf(49)]).toEqual(['keep', 'keepRemedies', 'change']);
   });
 
-  it('report HTML: cover + summary + 8 sections, each on a fresh page, ending with profile and CTA', () => {
+  it('house-method combo engine worked example: 9928482841 with 15-08-1990', () => {
+    const c = analyseMobileCombo('9928482841', 6, 6);
+    expect(c.total).toBe(55);
+    expect(c.root).toBe(1);
+    expect(c.score).toBe(5);
+    expect(c.goodCombo).toBe(false);
+    expect(c.advice).toBe('change');
+    expect(c.patterns.length).toBeGreaterThan(0);
+    expect(c.remedyPlanets.length).toBeGreaterThan(0);
+  });
+
+  it('report HTML: cover + summary + 9 sections, each on a fresh page, ending with profile and CTA', () => {
     const r = analyseMobileAdvanced({ ...base, alternates: ['9123456789'] });
     const t = resolveTheme('royal-gold-maroon');
     for (const lang of ['en', 'hi'] as const) {
       const html = buildMobileReportHtml(r, t, DEFAULT_BRANDING, { lang, preparedBy: 'Acharya Nandram' }, { qrWhatsapp: '<svg></svg>', qrWebsite: '<svg></svg>' });
-      expect(html.match(/<section class="page">/g)).toHaveLength(8);
+      expect(html.match(/<section class="page">/g)).toHaveLength(9);
       expect(html).toContain('class="prof"');
       expect(html).toContain('class="cta"');
-      expect(html).toContain(L[lang].s8);
-      expect(html).toContain(L[lang].compareH);
+      expect(html).toContain('class="pmap"');
+      expect(html).toContain('class="ladder"');
+      expect(html).toContain(R_TXT[lang].secs[8]);
+      expect(html).toContain(R_TXT[lang].compareH);
       const cover = buildMobileCoverHtml(r, t, DEFAULT_BRANDING, { lang, preparedBy: 'Acharya Nandram' });
       expect(cover).toContain('class="sc"');
       expect(cover).toContain('Rahul Sharma');

@@ -4,19 +4,19 @@ import { useEffect, useState } from 'react';
 import { Award, CheckCircle2, Sparkles } from 'lucide-react';
 import { Bi } from '@/components/i18n/bi';
 
-const TARGET_COUNT = 11275;
+const TARGET_COUNT = 17750;
 
 /**
- * High-focus animated milestone banner highlighting 11,275+ delivered reports.
+ * High-focus animated milestone banner highlighting 17,750+ delivered reports.
  */
 export function DeliveredReportsBanner() {
-  const [count, setCount] = useState(10650);
+  const [count, setCount] = useState(16950);
 
   useEffect(() => {
     let frame = 0;
     const start = performance.now();
-    const duration = 1400;
-    const from = 10650;
+    const duration = 1500;
+    const from = 16950;
 
     const tick = (now: number) => {
       const progress = Math.min(1, (now - start) / duration);
@@ -53,18 +53,18 @@ export function DeliveredReportsBanner() {
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
                 <Bi en="Delivered More Than" hi="डिलीवर की गई" />
               </span>
-              <span className="font-cinzel text-3xl sm:text-4xl font-extrabold tracking-tight gold-text drop-shadow-[0_2px_10px_hsl(var(--gold)/0.45)]">
+              <span className="font-cinzel text-3xl sm:text-5xl font-extrabold tracking-tight gold-text drop-shadow-[0_2px_14px_hsl(var(--gold)/0.55)]">
                 {count.toLocaleString('en-IN')}+
               </span>
-              <span className="font-cinzel text-lg sm:text-xl font-bold text-foreground">
+              <span className="font-cinzel text-xl sm:text-2xl font-bold text-foreground">
                 <Bi en="Reports" hi="रिपोर्ट्स" />
               </span>
             </div>
             <p className="mt-1 flex items-center gap-1.5 text-xs sm:text-sm text-foreground/85">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" />
               <Bi
-                en="Trusted by 11,275+ clients across India & 28+ countries · 100% personalized"
-                hi="भारत और 28+ देशों में 11,275+ संतुष्ट ग्राहक · 100% व्यक्तिगत विश्लेषण"
+                en="Trusted by 17,750+ clients across India & 28+ countries · 100% personalized"
+                hi="भारत और 28+ देशों में 17,750+ संतुष्ट ग्राहक · 100% व्यक्तिगत विश्लेषण"
               />
             </p>
           </div>
