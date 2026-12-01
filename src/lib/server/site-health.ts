@@ -11,7 +11,7 @@ import { ensureDeliveryColumns } from '@/lib/billing/services';
 import { existsSync } from 'node:fs';
 
 /** Number of migrations in drizzle/meta/_journal.json (kept in step by tests/site-health.test.ts). */
-export const EXPECTED_MIGRATIONS = 17;
+export const EXPECTED_MIGRATIONS = 18;
 
 export type CheckStatus = 'ok' | 'warn' | 'fail' | 'info';
 export interface Check { id: string; group: string; label: string; status: CheckStatus; detail: string; fix?: string }
@@ -111,7 +111,7 @@ export async function problemChecks(db: Db = getDb(), now = new Date()): Promise
   const unNotified = await db.select({ id: serviceOrders.id, code: serviceOrders.serviceCode, at: serviceOrders.deliveredAt, err: serviceOrders.deliveryError }).from(serviceOrders)
     .where(and(eq(serviceOrders.status, 'delivered'), isNull(serviceOrders.notifiedAt), isNotNull(serviceOrders.deliveredAt), lt(serviceOrders.deliveredAt, new Date(now.getTime() - 20 * 60_000)), gte(serviceOrders.deliveredAt, new Date(now.getTime() - 7 * 86_400_000)))).limit(50);
   out.push({ id: 'notify', label: 'Delivered reports whose SMS / email did not go out', status: unNotified.length ? 'warn' : 'ok', count: unNotified.length, tab: 'services',
-    detail: unNotified.length ? 'Use "Send SMS + email again" on the order, and check the email / SMS settings below.' : 'All clients were notified.',
+    detail: unNotified.length ? 'Use "Send notifications again" on the order, and check the email / SMS settings below.' : 'All clients were notified.',
     items: unNotified.slice(0, 10).map((o) => ({ id: o.id, text: `${o.code}${o.err ? ` – ${o.err.slice(0, 140)}` : ''}`, at: o.at?.toISOString() })) });
   const failedPay = await db.select({ n: sql<number>`count(*)::int` }).from(payments).where(and(eq(payments.status, 'failed'), gte(payments.createdAt, new Date(now.getTime() - 86_400_000))));
   const pendingPay = await db.select({ n: sql<number>`count(*)::int` }).from(payments).where(and(eq(payments.status, 'created'), lt(payments.createdAt, new Date(now.getTime() - 30 * 60_000)), gte(payments.createdAt, new Date(now.getTime() - 86_400_000))));

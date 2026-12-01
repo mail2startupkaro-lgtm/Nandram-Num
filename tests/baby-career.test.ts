@@ -35,8 +35,8 @@ describe('baby career path', () => {
     const r = analyseBabyName({ dob: '2026-10-01', gender: 'girl', surname: 'Gupta' });
     expect(r.career.primary).toBe(r.core.bhagyank.value);
     const theme = resolveTheme('royal-gold-maroon', DEFAULT_BRANDING as Branding);
-    const en = buildBabyReportHtml(r, theme, DEFAULT_BRANDING as Branding, { lang: 'en' });
-    const hi = buildBabyReportHtml(r, theme, DEFAULT_BRANDING as Branding, { lang: 'hi' });
+    const en = buildBabyReportHtml(r, theme, DEFAULT_BRANDING as Branding, { lang: 'en', preparedBy: 'Acharya Nandram' });
+    const hi = buildBabyReportHtml(r, theme, DEFAULT_BRANDING as Branding, { lang: 'hi', preparedBy: 'Acharya Nandram' });
     expect(en).toContain('Best career path for your child'); expect(en).toContain(r.career.fields[0].label.en.replace(/&/g, '&amp;'));
     expect(hi).toContain('बच्चे के लिए सर्वश्रेष्ठ करियर पथ'); expect(hi).toContain(r.career.fields[0].label.hi.replace(/&/g, '&amp;'));
   });

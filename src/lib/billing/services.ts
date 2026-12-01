@@ -108,9 +108,9 @@ export const DEFAULT_SERVICES: (typeof services.$inferInsert)[] = [
   {
     code: 'SVC_PERSONAL_YEAR', sort: 8, featured: false, pricePaise: 1_500_00, mrpPaise: 3_000_00, intake: ['clientName', 'dob', 'gender', 'mobile', 'questions'],
     en: t('Personal Year Consultancy', 'Plan the year ahead with your personal year, month and day numbers – when to start, when to wait and when to act on big decisions.',
-      ['Your personal year theme from birthday to birthday', 'Month-by-month guidance for the next 12 months', 'Best dates for important decisions you name', 'Remedies to support the year', 'Personal answers to your questions on call or WhatsApp'], 'Scheduled within 3 hours'),
+      ['Your personal year theme from birthday to birthday', 'Month-by-month guidance for the next 12 months', 'Best dates for important decisions you name', 'Remedies to support the year', 'Personal answers to your questions on call or Telegram'], 'Scheduled within 3 hours'),
     hi: t('व्यक्तिगत वर्ष परामर्श', 'अपने व्यक्तिगत वर्ष, माह और दिन के अंकों से आने वाले वर्ष की योजना बनाएँ – कब शुरुआत करें, कब प्रतीक्षा करें और कब बड़े निर्णय लें।',
-      ['जन्मदिन से जन्मदिन तक आपके व्यक्तिगत वर्ष का विषय', 'अगले 12 महीनों के लिए माह-दर-माह मार्गदर्शन', 'आपके बताए महत्वपूर्ण निर्णयों के लिए शुभ तिथियाँ', 'वर्ष को सहारा देने वाले उपाय', 'कॉल या WhatsApp पर आपके प्रश्नों के व्यक्तिगत उत्तर'], '3 घंटे के भीतर समय तय'),
+      ['जन्मदिन से जन्मदिन तक आपके व्यक्तिगत वर्ष का विषय', 'अगले 12 महीनों के लिए माह-दर-माह मार्गदर्शन', 'आपके बताए महत्वपूर्ण निर्णयों के लिए शुभ तिथियाँ', 'वर्ष को सहारा देने वाले उपाय', 'कॉल या Telegram पर आपके प्रश्नों के व्यक्तिगत उत्तर'], '3 घंटे के भीतर समय तय'),
   },
   {
     code: 'SVC_SIGNATURE', sort: 10, featured: false, pricePaise: 475_00, mrpPaise: 2_475_00, priceConfirmed: true, intake: ['clientName', 'dob', 'gender', 'currentName', 'profession', 'concerns', 'questions'],

@@ -5,7 +5,7 @@ import { NUMBER_POSTS } from '@/lib/blog/numbers';
 import { CITIES, postSlug } from '@/lib/blog/cities';
 
 /** Words allowed in Hindi text: PDF, and all-caps Latin used for Chaldean letters / example names. */
-const ALLOW = /^(PDF|DD-MM-YYYY|[A-Z]{1,12}-?)$/;
+const ALLOW = /^(PDF|DD-MM-YYYY|MYNUMEROLOGIST|[A-Z]{1,12}-?)$/;
 
 describe('Topic articles (100+)', () => {
   it('has 100+ unique slugs that do not clash with other blog posts', () => {

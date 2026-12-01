@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/services' },
   openGraph: { title: 'Numerology Services & Fees – Acharya Nandram', description: 'Personal report, name correction, lucky mobile number and baby name by Acharya Nandram.', url: '/services', type: 'website', images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Numerology services by Acharya Nandram' }] },
 };
-export const revalidate = 300; // prices edited in Admin appear within 5 minutes
+export const dynamic = 'force-dynamic'; // always reflect live confirmed prices & offers from the database
 
 async function load(): Promise<PublicService[]> {
   let rows: Service[];
@@ -88,7 +88,7 @@ export default async function ServicesPage() {
 
       <header className="mk-rise grid items-center gap-8 lg:grid-cols-[1.1fr_1fr]">
         <div className="space-y-5 text-center lg:text-left">
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold"><Bi en="Acharya Nandram · 15+ years · 8 services" hi="आचार्य नंदराम · 15+ वर्ष · 8 सेवाएँ" /></p>
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold"><Bi en={`Acharya Nandram · 15+ years · ${list.length} services`} hi={`आचार्य नंदराम · 15+ वर्ष · ${list.length} सेवाएँ`} /></p>
           <h1 className="font-cinzel text-4xl font-bold leading-tight sm:text-5xl"><span className="gold-text"><Bi en="Numerology Services by Acharya Nandram" hi="आचार्य नंदराम की अंक ज्योतिष सेवाएँ" /></span></h1>
           <p className="text-lg text-muted-foreground"><Bi en="Your name, date of birth and mobile number decide which doors open easily and which stay stuck. Get a personal analysis – not an automated printout – with remedies you can start today." hi="आपका नाम, जन्म तिथि और मोबाइल नंबर तय करते हैं कि कौन-से द्वार आसानी से खुलेंगे और कौन-से अटके रहेंगे। व्यक्तिगत विश्लेषण पाएँ – स्वचालित प्रिंटआउट नहीं – ऐसे उपायों के साथ जिन्हें आप आज से शुरू कर सकें।" /></p>
           <div className="text-left">
