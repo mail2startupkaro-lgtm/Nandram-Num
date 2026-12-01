@@ -196,39 +196,7 @@ function OrderCard({ o, onReload }: { o: MyServiceOrder; onReload: () => void })
   );
 }
 
-/**
- * Self-loading section (used in My reports and My account). Hidden when the customer has no paid services.
- * Also confirms a Cashfree payment when the bank redirects back with ?cf_order=…
- */
-export function PurchasedServices({ className, compact = false }: { className?: string; compact?: boolean }) {
-  const { lang, me } = useApp(); const t = T[lang];
-  const [orders, setOrders] = React.useState<MyServiceOrder[] | null>(null);
-  const [banner, setBanner] = React.useState<'paid' | 'pending' | 'failed' | null>(null);
-  const load = React.useCallback(async () => {
-    try { const r = await api<{ serviceOrders?: MyServiceOrder[] }>('/api/account'); setOrders(r.serviceOrders ?? []); } catch { setOrders((x) => x ?? []); }
-  }, []);
-  React.useEffect(() => { if (me?.user) load(); }, [me?.user, load]);
-  // Bank / UPI redirect back from Cashfree.
-  React.useEffect(() => {
-    if (!me?.user) return;
-    const id = new URLSearchParams(window.location.search).get('cf_order');
-    if (!id || !id.startsWith('cf_')) return;
-    setBanner('pending');
-    confirmCashfreeOrder(id).then((st) => { setBanner(st); load(); }).catch(() => setBanner('pending'))
-      .finally(() => { const u = new URL(window.location.href); u.searchParams.delete('cf_order'); window.history.replaceState(null, '', u.pathname + u.search + u.hash); });
-  }, [me?.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Live updates: every 30 s while something is being prepared, and right when a countdown reaches zero.
-  const preparing = orders?.filter((o) => o.delivery.state === 'preparing') ?? [];
-  React.useEffect(() => {
-    if (!preparing.length && banner !== 'pending') return;
-    const id = setInterval(load, 30_000);
-    const next = Math.min(...preparing.map((o) => (o.delivery.state === 'preparing' ? new Date(o.delivery.readyAt).getTime() : Infinity)));
-    const wait = next - Date.now();
-    const at = Number.isFinite(next) && wait > 0 && wait < 2 ** 31 - 1 ? setTimeout(load, wait + 1500) : undefined;
-    return () => { clearInterval(id); if (at) clearTimeout(at); };
-  }, [preparing.length, preparing.map((o) => o.id + o.delivery.state).join(), banner, load]); // eslint-disable-line react-hooks/exhaustive-deps
-
-function TelegramConnectBox() {
+export function TelegramConnectBox({ className }: { className?: string } = {}) {
   const [state, setState] = React.useState<{
     enabled: boolean;
     connected: boolean;
@@ -266,7 +234,7 @@ function TelegramConnectBox() {
   if (!state?.enabled) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#229ED9]/35 bg-[#229ED9]/10 px-3 py-2 text-xs">
+    <div className={cn('flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#229ED9]/35 bg-[#229ED9]/10 px-3 py-2 text-xs', className)}>
       <div className="flex items-center gap-2">
         <Send className="h-4 w-4 shrink-0 text-[#229ED9]" />
         {state.connected ? (
@@ -304,6 +272,38 @@ function TelegramConnectBox() {
     </div>
   );
 }
+
+/**
+ * Self-loading section (used in My reports and My account). Hidden when the customer has no paid services.
+ * Also confirms a Cashfree payment when the bank redirects back with ?cf_order=…
+ */
+export function PurchasedServices({ className, compact = false }: { className?: string; compact?: boolean }) {
+  const { lang, me } = useApp(); const t = T[lang];
+  const [orders, setOrders] = React.useState<MyServiceOrder[] | null>(null);
+  const [banner, setBanner] = React.useState<'paid' | 'pending' | 'failed' | null>(null);
+  const load = React.useCallback(async () => {
+    try { const r = await api<{ serviceOrders?: MyServiceOrder[] }>('/api/account'); setOrders(r.serviceOrders ?? []); } catch { setOrders((x) => x ?? []); }
+  }, []);
+  React.useEffect(() => { if (me?.user) load(); }, [me?.user, load]);
+  // Bank / UPI redirect back from Cashfree.
+  React.useEffect(() => {
+    if (!me?.user) return;
+    const id = new URLSearchParams(window.location.search).get('cf_order');
+    if (!id || !id.startsWith('cf_')) return;
+    setBanner('pending');
+    confirmCashfreeOrder(id).then((st) => { setBanner(st); load(); }).catch(() => setBanner('pending'))
+      .finally(() => { const u = new URL(window.location.href); u.searchParams.delete('cf_order'); window.history.replaceState(null, '', u.pathname + u.search + u.hash); });
+  }, [me?.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Live updates: every 30 s while something is being prepared, and right when a countdown reaches zero.
+  const preparing = orders?.filter((o) => o.delivery.state === 'preparing') ?? [];
+  React.useEffect(() => {
+    if (!preparing.length && banner !== 'pending') return;
+    const id = setInterval(load, 30_000);
+    const next = Math.min(...preparing.map((o) => (o.delivery.state === 'preparing' ? new Date(o.delivery.readyAt).getTime() : Infinity)));
+    const wait = next - Date.now();
+    const at = Number.isFinite(next) && wait > 0 && wait < 2 ** 31 - 1 ? setTimeout(load, wait + 1500) : undefined;
+    return () => { clearInterval(id); if (at) clearTimeout(at); };
+  }, [preparing.length, preparing.map((o) => o.id + o.delivery.state).join(), banner, load]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!orders || (!orders.length && !banner)) return null;
   const shown = compact ? orders.slice(0, 3) : orders;

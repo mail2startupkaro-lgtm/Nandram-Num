@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { PurchasedServices } from '@/components/account/purchased-services';
+import { PurchasedServices, TelegramConnectBox } from '@/components/account/purchased-services';
 import Link from 'next/link';
 import { Download, Palette } from 'lucide-react';
 import { useApp } from '@/components/layout/providers';
@@ -95,6 +95,7 @@ export default function AccountPage() {
           <ul className="space-y-1 text-sm">{d.ledger.map((l) => <li key={l.id} className="flex justify-between border-b border-border/40 py-1"><span>{new Date(l.createdAt).toLocaleDateString('en-IN')} · {W(l.reason)}</span><span className={l.delta > 0 ? 'text-success' : 'text-muted-foreground'}>{l.delta > 0 ? '+' : ''}{l.delta}</span></li>)}</ul>
         </section>
       )}
+      <TelegramConnectBox />
       <PurchasedServices compact />
       <SecurityPanel hasPassword={d.user.hasPassword !== false} isAdmin={d.user.role === 'super_admin'} />
     </div>
