@@ -41,7 +41,7 @@ export function MobileAdvancedStudio({ preloadedOrder, onClearPreloadedOrder }: 
   const [showFull, setShowFull] = React.useState(true);
   const [res, setRes] = React.useState<MobileAdvancedResult | null>(null);
   const [err, setErr] = React.useState('');
-  const [busy, setBusy] = React.useState(false);
+  const [busyLang, setBusyLang] = React.useState<'en' | 'hi' | null>(null);
   const [fromOrder, setFromOrder] = React.useState<string | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
   const l = L[f.language];
@@ -68,20 +68,20 @@ export function MobileAdvancedStudio({ preloadedOrder, onClearPreloadedOrder }: 
     } catch (x) { setRes(null); setErr(x instanceof Error ? x.message : 'Please check the details.'); }
   }
 
-  async function downloadPdf() {
-    setBusy(true); setErr('');
+  async function downloadPdf(lang: 'en' | 'hi' = f.language) {
+    setBusyLang(lang); setErr('');
     try {
-      const body = { ...payload(), language: f.language, theme: f.theme, preparedBy: f.preparedBy || 'Acharya Nandram', showFullNumber: showFull, expertNote: f.expertNote.trim() || undefined, clientQuestions: cq.trim() || undefined };
+      const body = { ...payload(), language: lang, theme: f.theme, preparedBy: f.preparedBy || 'Acharya Nandram', showFullNumber: showFull, expertNote: f.expertNote.trim() || undefined, clientQuestions: cq.trim() || undefined };
       const r = await fetch('/api/admin/mobile-advanced/pdf', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       if (!r.ok) {
         const j = await r.json().catch(() => null) as { issues?: { message: string }[] } | null;
         throw new Error(r.status === 503 ? 'PDF engine is not available on this server.' : r.status === 422 ? j?.issues?.[0]?.message ?? 'Some details are invalid.' : r.status === 429 ? 'Too many PDFs in a short time – wait a few minutes.' : `PDF failed (${r.status})`);
       }
       const url = URL.createObjectURL(await r.blob());
-      const a = document.createElement('a'); a.href = url; a.download = `mobile-number-analysis-${(f.fullName.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()) || 'client'}.pdf`; a.click();
+      const a = document.createElement('a'); a.href = url; a.download = `mobile-number-analysis-${(f.fullName.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()) || 'client'}-${lang}.pdf`; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     } catch (x) { setErr(x instanceof Error ? x.message : 'PDF failed'); }
-    finally { setBusy(false); }
+    finally { setBusyLang(null); }
   }
 
   const mo = res?.mobile;
@@ -130,7 +130,16 @@ export function MobileAdvancedStudio({ preloadedOrder, onClearPreloadedOrder }: 
         {err && <p className="text-sm text-danger" role="alert">{err}</p>}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" variant="gold" disabled={!f.fullName.trim() || !f.dob || !f.mobile.trim()}><Smartphone className="mr-1 h-4 w-4" />Analyse</Button>
-          {res && <Button type="button" onClick={downloadPdf} disabled={busy}>{busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />}Download PDF report</Button>}
+          {res && (
+            <>
+              <Button type="button" onClick={() => downloadPdf('en')} disabled={!!busyLang}>
+                {busyLang === 'en' ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />}Download English PDF
+              </Button>
+              <Button type="button" variant="outline" onClick={() => downloadPdf('hi')} disabled={!!busyLang} className="border-gold/60 text-gold hover:bg-gold/10">
+                {busyLang === 'hi' ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />}Download Hindi PDF
+              </Button>
+            </>
+          )}
         </div>
       </form>
 

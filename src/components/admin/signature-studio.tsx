@@ -77,11 +77,12 @@ export function SignatureStudio({ preloadedOrder, onClearPreloadedOrder }: { pre
   const [mode, setMode] = React.useState<'upload' | 'draw'>('upload');
   const [showMarks, setShowMarks] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
-  const [pdfBusy, setPdfBusy] = React.useState(false);
+  const [pdfBusyLang, setPdfBusyLang] = React.useState<'en' | 'hi' | 'hinglish' | null>(null);
   const [err, setErr] = React.useState('');
   const [res, setRes] = React.useState<Result | null>(null);
   // Client details exactly as they were when the analysis ran – the PDF must match the numbers, even if the form is edited afterwards.
-  const analysedWith = React.useRef<{ f: typeof f; goals: string[] } | null>(null);
+  const analysedWith = React.useRef<{ f: typeof f; goals: string[]; samples: Sample[]; measured: MeasuredFeatures; consistency: number | null; obs: Record<string, string> } | null>(null);
+  const resByLangRef = React.useRef<Partial<Record<'en' | 'hi' | 'hinglish', Result>>>({});
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   // Opened from Admin → Services & orders → "Generate Report": fill in the client's booking details.
   React.useEffect(() => {
@@ -94,7 +95,7 @@ export function SignatureStudio({ preloadedOrder, onClearPreloadedOrder }: { pre
     const profId = d.professionType === 'business' ? 'business' : d.professionType === 'student' ? 'student' : d.professionType === 'job' ? 'it' : d.professionType === 'professional' ? 'finance' : 'other';
     setF((x) => ({ ...x, fullName: d.clientName ?? '', signatureName: d.currentName ?? '', dob: dob ?? '', gender: ['male', 'female', 'other'].includes(d.gender ?? '') ? d.gender : '', professionId: d.professionType ? profId : x.professionId, professionText: profText || x.professionText, concerns: q.slice(0, 1000), language: lang }));
     setGoals(d.concerns ? d.concerns.split(',').map((s) => s.trim()).filter(Boolean) : []);
-    setSamples([]); setObs({}); setRes(null); setCq(orderQuestions(d));
+    setSamples([]); setObs({}); setRes(null); resByLangRef.current = {}; setCq(orderQuestions(d));
     const when = `${d.clientName ?? 'Client'} · ordered ${new Date(preloadedOrder.createdAt).toLocaleDateString('en-IN')}`;
     setFromOrder(preloadedOrder.hasSignatureImage ? `${when} – loading the signature photo the client uploaded…` : `${when} – add the signature photos the client sent on Telegram`);
     // The client's uploaded signature photo is added as the first sample and measured like any other.
@@ -141,7 +142,8 @@ export function SignatureStudio({ preloadedOrder, onClearPreloadedOrder }: { pre
         // Close-ups for the AI inspector: all three for the first sample, the cleaned copy for the others.
         views: samples.flatMap((s, k) => (s.views ?? []).filter((v) => k === 0 || v.kind === 'clean').map((v) => ({ sample: k, kind: v.kind, image: v.dataUrl }))).slice(0, 6),
         quality: samples.map((s) => s.metrics?.quality?.score).filter((q): q is number => typeof q === 'number').map(Math.round) } });
-      analysedWith.current = { f: { ...f }, goals: [...goals] };
+      analysedWith.current = { f: { ...f }, goals: [...goals], samples: [...samples], measured, consistency, obs: { ...obs } };
+      resByLangRef.current = { [f.language]: r };
       setRes(r);
       setTimeout(() => document.getElementById('sig-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     } catch (x) {
@@ -149,25 +151,39 @@ export function SignatureStudio({ preloadedOrder, onClearPreloadedOrder }: { pre
     } finally { setBusy(false); }
   }
 
-  async function downloadPdf() {
+  async function downloadPdf(targetLang: 'en' | 'hi' | 'hinglish' = analysedWith.current?.f.language ?? f.language) {
     if (!res) return;
-    setPdfBusy(true); setErr('');
+    setPdfBusyLang(targetLang); setErr('');
     try {
-      const c = analysedWith.current?.f ?? f, g = analysedWith.current?.goals ?? goals;
+      const snap = analysedWith.current;
+      const c = snap?.f ?? f, g = snap?.goals ?? goals;
+      let targetRes = resByLangRef.current[targetLang];
+      if (!targetRes) {
+        const snapSamples = snap?.samples ?? samples;
+        targetRes = await api<Result>('/api/admin/signature', { method: 'POST', json: {
+          fullName: c.fullName, signatureName: c.signatureName || undefined, dob: c.dob, gender: c.gender || undefined, hand: c.hand || undefined,
+          professionId: c.professionId, professionText: c.professionText || undefined, experienceYears: c.experienceYears ? Number(c.experienceYears) : undefined,
+          goals: g, concerns: c.concerns || undefined, language: targetLang, images: snapSamples.map((s) => s.dataUrl),
+          measured: snap?.measured ?? measured, consistency: snap?.consistency ?? consistency, observations: snap?.obs ?? obs,
+          views: snapSamples.flatMap((s, k) => (s.views ?? []).filter((v) => k === 0 || v.kind === 'clean').map((v) => ({ sample: k, kind: v.kind, image: v.dataUrl }))).slice(0, 6),
+          quality: snapSamples.map((s) => s.metrics?.quality?.score).filter((q): q is number => typeof q === 'number').map(Math.round),
+        } });
+        resByLangRef.current[targetLang] = targetRes;
+      }
       const prof = PROFESSIONS.find((p) => p.id === c.professionId) ?? PROFESSIONS[PROFESSIONS.length - 1];
       const body = {
-        client: { fullName: c.fullName, signatureName: c.signatureName || undefined, dob: c.dob, gender: c.gender || undefined, profession: prof.id === 'other' ? c.professionText || 'Other' : `${prof.label}${c.professionText ? `, ${c.professionText}` : ''}`, goals: g, language: c.language },
-        preparedBy: f.preparedBy || 'Acharya Nandram', theme: f.theme, expertNote: f.expertNote || undefined, clientQuestions: cq.trim() || undefined, generatedAt: res.generatedAt, numbers: res.numbers,
-        result: { analysis: res.analysis, source: res.source, scores: res.scores, features: res.features },
+        client: { fullName: c.fullName, signatureName: c.signatureName || undefined, dob: c.dob, gender: c.gender || undefined, profession: prof.id === 'other' ? c.professionText || 'Other' : `${prof.label}${c.professionText ? `, ${c.professionText}` : ''}`, goals: g, language: targetLang },
+        preparedBy: f.preparedBy || 'Acharya Nandram', theme: f.theme, expertNote: f.expertNote || undefined, clientQuestions: cq.trim() || undefined, generatedAt: targetRes.generatedAt, numbers: targetRes.numbers,
+        result: { analysis: targetRes.analysis, source: targetRes.source, scores: targetRes.scores, features: targetRes.features },
         annotated: samples[0]?.annotated ?? samples[0]?.dataUrl, samples: samples.length > 1 ? samples.map((s) => s.dataUrl) : undefined,
       };
       const r = await fetch('/api/admin/signature/pdf', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       if (!r.ok) throw new Error(r.status === 503 ? 'PDF engine is not available on this server.' : r.status === 413 ? 'The signature images are too large for the PDF. Remove one sample and try again.' : r.status === 400 ? 'Some report details are invalid. Run the analysis again, then download.' : `PDF failed (${r.status})`);
       const url = URL.createObjectURL(await r.blob());
-      const a = document.createElement('a'); a.href = url; a.download = `signature-analysis-${(c.fullName.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()) || 'client'}.pdf`; a.click();
+      const a = document.createElement('a'); a.href = url; a.download = `signature-analysis-${(c.fullName.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()) || 'client'}-${targetLang}.pdf`; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     } catch (x) { setErr(x instanceof Error ? x.message : 'PDF failed'); }
-    finally { setPdfBusy(false); }
+    finally { setPdfBusyLang(null); }
   }
 
   const a: SignatureAnalysis | undefined = res?.analysis, n = res?.numbers;
@@ -282,9 +298,13 @@ export function SignatureStudio({ preloadedOrder, onClearPreloadedOrder }: { pre
             <Field label="PDF theme"><Select value={f.theme} onChange={set('theme')} className="w-44"><option value="royal-gold-maroon">Royal Gold &amp; Maroon</option><option value="cosmic-blue">Cosmic Blue</option><option value="saffron-cream">Saffron &amp; Cream</option><option value="minimal-white">Minimal White</option></Select></Field>
             <div className="w-full"><ClientQuestionsField id="sg-cq" value={cq} onChange={setCq} /></div>
             <Field label="Personal note in the PDF (optional)" className="min-w-[220px] flex-1"><Input value={f.expertNote} onChange={set('expertNote')} maxLength={1200} placeholder="e.g. Start the new signature on Sunday after Surya arghya" /></Field>
-            <div className="mb-0.5 flex gap-2">
+            <div className="mb-0.5 flex flex-wrap gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => navigator.clipboard.writeText(reportText(f.fullName, res))}><Copy className="mr-1 h-4 w-4" />Copy text</Button>
-              <Button type="button" size="sm" disabled={pdfBusy} onClick={downloadPdf}>{pdfBusy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />}Download PDF report</Button>
+              <Button type="button" size="sm" disabled={!!pdfBusyLang} onClick={() => downloadPdf('en')}>{pdfBusyLang === 'en' ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />}English PDF</Button>
+              <Button type="button" variant="outline" size="sm" disabled={!!pdfBusyLang} onClick={() => downloadPdf('hi')} className="border-gold/60 text-gold hover:bg-gold/10">{pdfBusyLang === 'hi' ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />}Hindi PDF</Button>
+              {f.language === 'hinglish' && (
+                <Button type="button" variant="outline" size="sm" disabled={!!pdfBusyLang} onClick={() => downloadPdf('hinglish')}>{pdfBusyLang === 'hinglish' ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />}Hinglish PDF</Button>
+              )}
             </div>
             {res.note && <p className="w-full text-xs text-muted-foreground">{res.note}</p>}
           </div>

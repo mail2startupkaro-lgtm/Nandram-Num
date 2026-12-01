@@ -86,7 +86,7 @@ export const POST = withAdmin(async (req, user) => {
   });
   const filePrefix = b.reportTitle ? slug(b.reportTitle) : 'numerology-report';
   const clientName = result.client.commonName || result.client.fullName || 'Client';
-  const fileName = `${slug(clientName)}-${filePrefix}.pdf`;
+  const fileName = `${slug(clientName)}-${filePrefix}-${b.language}.pdf`;
 
   let emailSentTo: string | undefined;
   if (b.action === 'email' || (b.action === 'pdf' && b.sendEmailIfProvided)) {

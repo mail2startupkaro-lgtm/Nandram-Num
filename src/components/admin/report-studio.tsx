@@ -92,7 +92,7 @@ export function ReportStudio({
   /** The client's questions / problems from the booking – answered in the report. */
   const [cq, setCq] = React.useState('');
   const [edits, setEdits] = React.useState<Record<string, string>>({});
-  const [busy, setBusy] = React.useState<'' | 'preview' | 'pdf' | 'email'>('');
+  const [busy, setBusy] = React.useState<'' | 'preview' | 'pdf-en' | 'pdf-hi' | 'pdf-hinglish' | 'email'>('');
   const [err, setErr] = React.useState<string | null>(null);
   const [confirmed, setConfirmed] = React.useState(false);
   const [emailSuccess, setEmailSuccess] = React.useState<string | null>(null);
@@ -201,16 +201,16 @@ export function ReportStudio({
     onClearPreloadedOrder?.();
   }
 
-  function payload(action: 'preview' | 'pdf' | 'email') {
+  function payload(action: 'preview' | 'pdf' | 'email', targetLang = o.language) {
     const input: Record<string, unknown> = {
-      fullName: c.fullName, gender: c.gender, dob: c.dob, concerns: c.concerns, language: o.language,
+      fullName: c.fullName, gender: c.gender, dob: c.dob, concerns: c.concerns, language: targetLang,
       ...Object.fromEntries((['commonName', 'hindiName', 'timeOfBirth', 'placeOfBirth', 'mobile', 'email', 'maritalStatus', 'profession', 'city', 'state', 'kuaBasis'] as const).filter((k) => c[k].trim()).map((k) => [k, c[k].trim()])),
     };
     if (c.partnerName.trim() && c.partnerDob.trim()) input.partner = { name: c.partnerName.trim(), gender: c.partnerGender, dob: c.partnerDob.trim() };
     const branding = Object.fromEntries((['brandName', 'expertName', 'expertTitle', 'contactLine', 'bookingUrl'] as const).filter((k) => o[k].trim()).map((k) => [k, o[k].trim()]));
     return {
-      action, email: c.email.trim() || undefined, sendEmailIfProvided: action === 'pdf' ? sendEmailWithPdf : false, input, modules: o.modules, language: o.language, theme: o.theme, asOf: o.asOf || undefined, reportDate: o.reportDate || undefined, useAi: o.useAi,
-      hiddenChapters: o.hidden, expertNote: o.note || undefined, clientQuestions: cq.trim() || undefined, watermark: o.watermark || undefined, branding, sectionEdits: (action === 'pdf' || action === 'email') ? edits : {},
+      action, email: c.email.trim() || undefined, sendEmailIfProvided: action === 'pdf' ? sendEmailWithPdf : false, input, modules: o.modules, language: targetLang, theme: o.theme, asOf: o.asOf || undefined, reportDate: o.reportDate || undefined, useAi: o.useAi,
+      hiddenChapters: o.hidden, expertNote: o.note || undefined, clientQuestions: cq.trim() || undefined, watermark: o.watermark || undefined, branding, sectionEdits: (action === 'pdf' || action === 'email') && targetLang === o.language ? edits : {},
       reportTitle: o.reportTitle || undefined, serviceCode: o.serviceCode || undefined,
     };
   }
@@ -223,12 +223,12 @@ export function ReportStudio({
     catch (e) { setErr(errText(e)); } finally { setBusy(''); }
   }
 
-  async function pdf() {
-    setBusy('pdf'); setErr(null); setEmailSuccess(null);
+  async function pdf(targetLang: 'en' | 'hi' | 'hinglish' = 'en') {
+    setBusy(`pdf-${targetLang}`); setErr(null); setEmailSuccess(null);
     try {
-      await download('/api/admin/report-studio', { method: 'POST', json: payload('pdf') });
+      await download('/api/admin/report-studio', { method: 'POST', json: payload('pdf', targetLang) });
       if (sendEmailWithPdf && c.email.trim()) {
-        setEmailSuccess(`Report PDF generated, downloaded, and delivered to ${c.email.trim()}!`);
+        setEmailSuccess(`${targetLang === 'hi' ? 'Hindi' : targetLang === 'hinglish' ? 'Hinglish' : 'English'} PDF generated, downloaded, and delivered to ${c.email.trim()}!`);
       }
     }
     catch (e) { setErr(errText(e)); } finally { setBusy(''); }
@@ -519,9 +519,17 @@ export function ReportStudio({
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <Button variant="gold" onClick={pdf} disabled={!!busy || !confirmed || errors > 0}>
-                {busy === 'pdf' ? <RefreshCw className="animate-spin" /> : <FileDown />} Generate PDF
+              <Button variant="gold" onClick={() => pdf('en')} disabled={!!busy || !confirmed || errors > 0}>
+                {busy === 'pdf-en' ? <RefreshCw className="animate-spin" /> : <FileDown />} Download English PDF
               </Button>
+              <Button variant="outline" onClick={() => pdf('hi')} disabled={!!busy || !confirmed || errors > 0} className="border-gold/60 text-gold hover:bg-gold/10">
+                {busy === 'pdf-hi' ? <RefreshCw className="animate-spin" /> : <FileDown />} Download Hindi PDF
+              </Button>
+              {o.language === 'hinglish' && (
+                <Button variant="outline" onClick={() => pdf('hinglish')} disabled={!!busy || !confirmed || errors > 0}>
+                  {busy === 'pdf-hinglish' ? <RefreshCw className="animate-spin" /> : <FileDown />} Download Hinglish PDF
+                </Button>
+              )}
               {c.email.trim() && (
                 <Button variant="outline" onClick={sendEmail} disabled={!!busy || !confirmed || errors > 0}>
                   {busy === 'email' ? <RefreshCw className="animate-spin" /> : <Mail className="h-4 w-4" />} Send to {c.email.trim()}

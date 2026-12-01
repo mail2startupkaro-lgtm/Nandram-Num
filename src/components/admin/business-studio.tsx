@@ -47,15 +47,7 @@ function asText(name: string, r: Result) {
 
 
 
-async function printReport(name: string, r: Result, opts: { by: string; appendix: boolean; lang?: 'en' | 'hi'; meta: { dob: string; place: string; business?: string }; questions?: string; dob?: string; gender?: string }) {
-  // Open the window first (inside the click) so the browser does not block it, then fetch the branded cover page.
-  const w = window.open('', '_blank'); if (!w) return;
-  w.document.write(`<p style="font-family:Georgia,serif;padding:40px;color:#7a1f2b">${PL[opts.lang === 'hi' ? 'hi' : 'en'].preparing}</p>`);
-  const [coverPage, qa] = await Promise.all([api<CoverWithExtras>('/api/admin/report-cover', { method: 'POST', json: compatCoverRequest(name, r, opts) }).catch(() => null),
-    fetchAnswers({ questions: opts.questions ?? '', name, dob: opts.dob ?? '', gender: opts.gender, lang: opts.lang === 'hi' ? 'hi' : 'en' })]);
-  const html = compatReportHtml(name, r, opts, coverPage, qa);
-  w.document.open(); w.document.write(withTitleCase(html)); w.document.close(); setTimeout(() => w.print(), 800);
-}
+
 
 /** Search across all 1000+ categories and pick the ones the client is considering. */
 function ShortlistPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
@@ -130,9 +122,12 @@ export function BusinessStudio({ preloadedOrder, onClearPreloadedOrder }: { prel
     setRes(null); onClearPreloadedOrder?.();
   }, [preloadedOrder]); // eslint-disable-line react-hooks/exhaustive-deps
   const [busy, setBusy] = React.useState(false);
+  const [printBusyLang, setPrintBusyLang] = React.useState<'en' | 'hi' | 'hinglish' | null>(null);
   const [err, setErr] = React.useState('');
   const [res, setRes] = React.useState<Result | null>(null);
   const [sel, setSel] = React.useState<string | null>(null);
+  const resByLangRef = React.useRef<Partial<Record<'en' | 'hi' | 'hinglish', Result>>>({});
+  const analysedFormRef = React.useRef<{ f: typeof f; interests: string[]; shortlist: string[] } | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
   async function run(e: React.FormEvent) {
@@ -140,9 +135,50 @@ export function BusinessStudio({ preloadedOrder, onClearPreloadedOrder }: { prel
     try {
       const r = await api<Result>('/api/admin/business', { method: 'POST', json: { ...f, preparedBy: undefined, capital: Number(f.capital), interests, shortlist,
         commonName: f.commonName || undefined, currentCity: f.currentCity || undefined, businessName: f.businessName || undefined, education: f.education || undefined, currentWork: f.currentWork || undefined, goals: f.goals || undefined } });
+      analysedFormRef.current = { f: { ...f }, interests: [...interests], shortlist: [...shortlist] };
+      resByLangRef.current = { [f.language as 'en' | 'hi' | 'hinglish']: r };
       setRes(r); setTimeout(() => document.getElementById('biz-result')?.scrollIntoView({ behavior: 'smooth' }), 50);
     } catch (x) { setErr(x instanceof ApiError ? (x.body.error === 'RATE_LIMITED' ? 'Too many reports – please wait a few minutes.' : x.message) : 'Something went wrong. Please try again.'); }
     finally { setBusy(false); }
+  }
+
+  async function printInLang(targetLang: 'en' | 'hi' | 'hinglish') {
+    const snap = analysedFormRef.current;
+    const sf = snap?.f ?? f;
+    const w = window.open('', '_blank'); if (!w) return;
+    w.document.write(`<p style="font-family:Georgia,serif;padding:40px;color:#7a1f2b">${PL[targetLang === 'hi' ? 'hi' : 'en'].preparing}</p>`);
+    setPrintBusyLang(targetLang); setErr('');
+    try {
+      let targetRes = resByLangRef.current[targetLang];
+      if (!targetRes) {
+        targetRes = await api<Result>('/api/admin/business', { method: 'POST', json: {
+          ...sf, language: targetLang, preparedBy: undefined, capital: Number(sf.capital), interests: snap?.interests ?? interests, shortlist: snap?.shortlist ?? shortlist,
+          commonName: sf.commonName || undefined, currentCity: sf.currentCity || undefined, businessName: sf.businessName || undefined, education: sf.education || undefined, currentWork: sf.currentWork || undefined, goals: sf.goals || undefined,
+        } });
+        resByLangRef.current[targetLang] = targetRes;
+      }
+      const printLang: 'en' | 'hi' = targetLang === 'hi' ? 'hi' : 'en';
+      const opts = {
+        by: f.preparedBy || 'Acharya Nandram',
+        appendix,
+        lang: printLang,
+        meta: { dob: sf.dob ? new Date(`${sf.dob}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '', place: sf.birthPlace, business: sf.businessName || undefined },
+        questions: cq,
+        dob: sf.dob,
+        gender: sf.gender,
+      };
+      const [coverPage, qa] = await Promise.all([
+        api<CoverWithExtras>('/api/admin/report-cover', { method: 'POST', json: compatCoverRequest(sf.fullName, targetRes, opts) }).catch(() => null),
+        fetchAnswers({ questions: cq, name: sf.fullName, dob: sf.dob, gender: sf.gender, lang: printLang }),
+      ]);
+      const html = compatReportHtml(sf.fullName, targetRes, opts, coverPage, qa);
+      w.document.open(); w.document.write(withTitleCase(html)); w.document.close(); setTimeout(() => w.print(), 800);
+    } catch (x) {
+      w.close();
+      setErr(x instanceof ApiError ? x.message : 'Could not prepare report PDF.');
+    } finally {
+      setPrintBusyLang(null);
+    }
   }
 
   const d = res?.data, p = res?.report;
@@ -195,8 +231,14 @@ export function BusinessStudio({ preloadedOrder, onClearPreloadedOrder }: { prel
           <div className="glass flex flex-wrap items-center gap-2 rounded-lg p-4 text-xs">
             <Badge tone={res.source === 'ai' ? 'gold' : 'default'}><Bot className="mr-1 inline h-3 w-3" />{res.source === 'ai' ? `AI agent${res.model ? ` · ${res.model}` : ''}` : 'Built-in analyst'}</Badge>
             {res.note && <span className="text-muted-foreground">{res.note}</span>}
-            <div className="ml-auto flex gap-2"><Button type="button" variant="outline" size="sm" onClick={() => navigator.clipboard.writeText(asText(f.fullName, res))}><Copy className="mr-1 h-4 w-4" />Copy text</Button>
-              <Button type="button" size="sm" onClick={() => printReport(f.fullName, res, { by: f.preparedBy || 'Acharya Nandram', appendix, lang: f.language === 'hi' ? 'hi' : 'en', meta: { dob: f.dob ? new Date(`${f.dob}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '', place: f.birthPlace, business: f.businessName || undefined }, questions: cq, dob: f.dob, gender: f.gender })}><Printer className="mr-1 h-4 w-4" />Print / Save PDF</Button></div>
+            <div className="ml-auto flex flex-wrap gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => navigator.clipboard.writeText(asText(f.fullName, res))}><Copy className="mr-1 h-4 w-4" />Copy text</Button>
+              <Button type="button" size="sm" disabled={!!printBusyLang} onClick={() => printInLang('en')}>{printBusyLang === 'en' ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Printer className="mr-1 h-4 w-4" />}English PDF</Button>
+              <Button type="button" variant="outline" size="sm" disabled={!!printBusyLang} onClick={() => printInLang('hi')} className="border-gold/60 text-gold hover:bg-gold/10">{printBusyLang === 'hi' ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Printer className="mr-1 h-4 w-4" />}Hindi PDF</Button>
+              {f.language === 'hinglish' && (
+                <Button type="button" variant="outline" size="sm" disabled={!!printBusyLang} onClick={() => printInLang('hinglish')}>{printBusyLang === 'hinglish' ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Printer className="mr-1 h-4 w-4" />}Hinglish PDF</Button>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

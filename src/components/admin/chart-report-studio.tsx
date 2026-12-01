@@ -103,9 +103,10 @@ export function ChartReportStudio({ kind, preloadedOrder, onClearPreloadedOrder 
         <div id={`cr-result-${kind}`} className="glass space-y-6 rounded-lg p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div><h3 className="font-serif text-2xl font-semibold">{R.title}</h3><p className="text-sm text-muted-foreground">{res.name} · {R.subtitle}</p></div>
-            <div className="flex gap-2">
-              <Select aria-label="Report language" value={f.lang} onChange={(e) => setF({ ...f, lang: e.target.value as 'en' | 'hi' })} className="w-32"><option value="en">English</option><option value="hi">हिंदी</option></Select>
-              <Button type="button" size="sm" onClick={() => printReport(res, f.lang, f.preparedBy || 'Acharya Nandram', cq)}><Printer className="mr-1 h-4 w-4" />Print / Save PDF</Button>
+            <div className="flex flex-wrap gap-2">
+              <Select aria-label="Preview language" value={f.lang} onChange={(e) => setF({ ...f, lang: e.target.value as 'en' | 'hi' })} className="w-32"><option value="en">English</option><option value="hi">हिंदी</option></Select>
+              <Button type="button" size="sm" onClick={() => printReport(res, 'en', f.preparedBy || 'Acharya Nandram', cq)}><Printer className="mr-1 h-4 w-4" />English PDF</Button>
+              <Button type="button" size="sm" variant="outline" onClick={() => printReport(res, 'hi', f.preparedBy || 'Acharya Nandram', cq)} className="border-gold/60 text-gold hover:bg-gold/10"><Printer className="mr-1 h-4 w-4" />Hindi PDF</Button>
             </div>
           </div>
           {R.sections.map((s, i) => (

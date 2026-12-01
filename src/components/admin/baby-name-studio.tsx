@@ -44,7 +44,7 @@ export function BabyNameStudio({ preloadedOrder, onClearPreloadedOrder }: { prel
   const [suggest, setSuggest] = React.useState(true);
   const [res, setRes] = React.useState<BabyNameResult | null>(null);
   const [err, setErr] = React.useState('');
-  const [busy, setBusy] = React.useState(false);
+  const [busyLang, setBusyLang] = React.useState<'en' | 'hi' | null>(null);
   const [fromOrder, setFromOrder] = React.useState<string | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
 
@@ -84,20 +84,20 @@ export function BabyNameStudio({ preloadedOrder, onClearPreloadedOrder }: { prel
     } catch (x) { setRes(null); setErr(x instanceof Error ? x.message : 'Please check the details.'); }
   }
 
-  async function downloadPdf() {
-    setBusy(true); setErr('');
+  async function downloadPdf(lang: 'en' | 'hi' = f.language) {
+    setBusyLang(lang); setErr('');
     try {
-      const body = { ...payload(), language: f.language, theme: f.theme, preparedBy: f.preparedBy || 'Acharya Nandram', expertNote: f.expertNote.trim() || undefined, clientQuestions: cq.trim() || undefined };
+      const body = { ...payload(), language: lang, theme: f.theme, preparedBy: f.preparedBy || 'Acharya Nandram', expertNote: f.expertNote.trim() || undefined, clientQuestions: cq.trim() || undefined };
       const r = await fetch('/api/admin/baby-name/pdf', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       if (!r.ok) {
         const j = await r.json().catch(() => null) as { issues?: { message: string }[] } | null;
         throw new Error(r.status === 503 ? 'PDF engine is not available on this server.' : r.status === 422 ? j?.issues?.[0]?.message ?? 'Some details are invalid.' : r.status === 429 ? 'Too many PDFs in a short time – wait a few minutes.' : `PDF failed (${r.status})`);
       }
       const url = URL.createObjectURL(await r.blob());
-      const a = document.createElement('a'); a.href = url; a.download = `baby-name-report-${(f.surname || res?.top[0]?.first || 'baby').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}.pdf`; a.click();
+      const a = document.createElement('a'); a.href = url; a.download = `baby-name-report-${(f.surname || res?.top[0]?.first || 'baby').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}-${lang}.pdf`; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     } catch (x) { setErr(x instanceof Error ? x.message : 'PDF failed'); }
-    finally { setBusy(false); }
+    finally { setBusyLang(null); }
   }
 
   const best = res?.top[0];
@@ -169,7 +169,16 @@ export function BabyNameStudio({ preloadedOrder, onClearPreloadedOrder }: { prel
         {err && <p className="text-sm text-danger" role="alert">{err}</p>}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" variant="gold" disabled={!f.dob || (!suggest && !names.some((n) => n.trim()) && !f.currentName.trim())}><Baby className="mr-1 h-4 w-4" />Analyse names</Button>
-          {res && <Button type="button" onClick={downloadPdf} disabled={busy}>{busy ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />}Download PDF report</Button>}
+          {res && (
+            <>
+              <Button type="button" onClick={() => downloadPdf('en')} disabled={!!busyLang}>
+                {busyLang === 'en' ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />}Download English PDF
+              </Button>
+              <Button type="button" variant="outline" onClick={() => downloadPdf('hi')} disabled={!!busyLang} className="border-gold/60 text-gold hover:bg-gold/10">
+                {busyLang === 'hi' ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />}Download Hindi PDF
+              </Button>
+            </>
+          )}
         </div>
       </form>
 
