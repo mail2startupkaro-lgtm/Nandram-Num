@@ -69,12 +69,15 @@ jobs:
 
       - name: Copy to Oracle and restart
         env:
-          HOST: ${{ secrets.ORACLE_HOST }}
-          USER: ${{ secrets.ORACLE_USER }}
+          HOST: ${{ secrets.ORACLE_HOST || vars.ORACLE_HOST }}
+          USER: ${{ secrets.ORACLE_USER || vars.ORACLE_USER || 'ubuntu' }}
           SSH_KEY: ${{ secrets.ORACLE_SSH_KEY }}
         run: |
-          if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$SSH_KEY" ]; then
-            echo "::error::Missing required GitHub Actions secret(s): ORACLE_HOST, ORACLE_USER, or ORACLE_SSH_KEY. Add them in GitHub Repo -> Settings -> Secrets and variables -> Actions."
+          missing=""
+          [ -z "$HOST" ] && missing="$missing ORACLE_HOST"
+          [ -z "$SSH_KEY" ] && missing="$missing ORACLE_SSH_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required GitHub Actions secret(s):$missing. Add them under GitHub Repo -> Settings -> Secrets and variables -> Actions -> Secrets."
             exit 1
           fi
           mkdir -p ~/.ssh
