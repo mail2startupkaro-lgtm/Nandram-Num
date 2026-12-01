@@ -1,21 +1,22 @@
 'use client';
 /** Services funnel: limited-time offer countdown, free mini-reading lead form, sample report previews (blur + unlock). */
 import * as React from 'react';
-import { CheckCircle2, Gift, Lock, MessageCircle, Sparkles, Timer, X } from 'lucide-react';
+import { CheckCircle2, Gift, Lock, Send, Sparkles, Timer, X } from 'lucide-react';
 import { useApp } from '@/components/layout/providers';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/form';
 import { api, ApiError } from '@/lib/client/api';
 import { trackEvent } from '@/lib/client/analytics';
 import { todayIST, toIso } from '@/lib/numerology';
+import { TELEGRAM_ID, telegramUrl } from '@/lib/seo/site';
 import type { ServiceSample } from '@/lib/service-samples';
 import { ALL_COUNTRIES, POPULAR_COUNTRIES, isIndia } from '@/lib/countries';
 import { cn } from '@/lib/utils';
 
 type Lang = 'en' | 'hi';
 const CONSENT = {
-  en: 'I agree that Acharya Nandram / myNumerologist.com may contact me on WhatsApp or phone about my reading and services. I can opt out any time by replying STOP.',
-  hi: 'मैं सहमत हूँ कि आचार्य नंदराम / myNumerologist.com मेरी रीडिंग और सेवाओं के बारे में मुझसे WhatsApp या फ़ोन पर संपर्क कर सकते हैं। मैं कभी भी STOP लिखकर मना कर सकता/सकती हूँ।',
+  en: 'I agree that Acharya Nandram / myNumerologist.com may contact me via Telegram, SMS or phone about my reading and services. I can opt out any time by replying STOP.',
+  hi: 'मैं सहमत हूँ कि आचार्य नंदराम / myNumerologist.com मेरी रीडिंग और सेवाओं के बारे में मुझसे Telegram, SMS या फ़ोन पर संपर्क कर सकते हैं। मैं कभी भी STOP लिखकर मना कर सकता/सकती हूँ।',
 };
 
 /* ---------------- offer countdown ---------------- */
@@ -100,7 +101,7 @@ export interface LeadFormLabels {
   dob?: { en: string; hi: string };
 }
 
-export function LeadForm({ services, defaultService = '', magnet = 'mini-reading', whatsapp, onDone, compact, bookHref = '#services', labels }: { services: FunnelService[]; defaultService?: string; magnet?: 'mini-reading' | 'sample-report'; whatsapp: string; onDone?: () => void; compact?: boolean; bookHref?: string; labels?: LeadFormLabels }) {
+export function LeadForm({ services, defaultService = '', magnet = 'mini-reading', onDone, compact, bookHref = '#services', labels }: { services: FunnelService[]; defaultService?: string; magnet?: 'mini-reading' | 'sample-report'; whatsapp?: string; onDone?: () => void; compact?: boolean; bookHref?: string; labels?: LeadFormLabels }) {
   const { lang } = useApp();
   const [, unlock] = useUnlocked();
   const [f, setF] = React.useState({ name: '', gender: 'male' as 'male' | 'female', nameType: 'formal' as 'formal' | 'nickname' | 'both', phone: '', dob: '', country: 'India', service: defaultService, consent: false, website: '' });
@@ -128,10 +129,10 @@ export function LeadForm({ services, defaultService = '', magnet = 'mini-reading
       onDone?.();
     } catch (e2) {
       const issue = e2 instanceof ApiError ? e2.body.issues?.[0] : undefined;
-      setErr(issue?.path === 'phone' ? (hi ? 'कृपया सही मोबाइल/WhatsApp नंबर लिखें।' : 'Please enter a valid mobile / WhatsApp number.')
+      setErr(issue?.path === 'phone' ? (hi ? 'कृपया सही मोबाइल नंबर लिखें।' : 'Please enter a valid mobile number.')
         : issue?.path === 'dob' ? (hi ? 'कृपया सही जन्म तिथि चुनें।' : 'Please choose a valid date of birth.')
         : e2 instanceof ApiError && e2.status === 429 ? (hi ? 'बहुत अधिक प्रयास। कुछ मिनट बाद पुनः प्रयास करें।' : 'Too many tries. Please try again in a few minutes.')
-        : (hi ? 'कुछ गड़बड़ हुई। कृपया पुनः प्रयास करें या WhatsApp करें।' : 'Something went wrong. Please try again or message us on WhatsApp.'));
+        : (hi ? `कुछ गड़बड़ हुई। कृपया पुनः प्रयास करें या Telegram (${TELEGRAM_ID}) पर संदेश भेजें।` : `Something went wrong. Please try again or message us on Telegram (${TELEGRAM_ID}).`));
     } finally { setBusy(false); }
   }
 
@@ -147,8 +148,8 @@ export function LeadForm({ services, defaultService = '', magnet = 'mini-reading
             <div key={k} className="rounded-xl border border-gold/40 bg-gold/5 p-3"><p className="text-xs uppercase tracking-widest text-muted-foreground">{k}</p><p className="gold-text font-cinzel text-4xl font-bold">{v}</p><p className="mt-1 text-xs text-muted-foreground">{ONE_LINE[v]?.[lang]}</p></div>
           ))}
         </div>
-        <p className="text-sm text-muted-foreground">{hi ? 'नमूना रिपोर्ट अब पूरी खुल गई है। अपने अंकों पर व्यक्तिगत सलाह के लिए आचार्य नंदराम को WhatsApp करें।' : 'The sample reports are now fully unlocked. For personal guidance on your numbers, message Acharya Nandram on WhatsApp.'}</p>
-        <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('whatsapp_click', { source: 'lead_result' })} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-success px-5 font-semibold text-white hover:brightness-110"><MessageCircle className="h-5 w-5" />{hi ? 'WhatsApp पर बात करें' : 'Chat on WhatsApp'}</a>
+        <p className="text-sm text-muted-foreground">{hi ? `नमूना रिपोर्ट अब पूरी खुल गई है। अपने अंकों पर व्यक्तिगत सलाह के लिए आचार्य नंदराम को Telegram (${TELEGRAM_ID}) पर संदेश भेजें।` : `The sample reports are now fully unlocked. For personal guidance on your numbers, message Acharya Nandram on Telegram (${TELEGRAM_ID}).`}</p>
+        <a href={telegramUrl(text)} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('telegram_click', { source: 'lead_result' })} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#229ED9] px-5 font-semibold text-white hover:brightness-110"><Send className="h-5 w-5" />{hi ? `Telegram (${TELEGRAM_ID}) पर बात करें` : `Chat on Telegram (${TELEGRAM_ID})`}</a>
         <a href={bookHref} className="block text-sm text-gold hover:underline">{hi ? 'ऑफ़र मूल्य पर सेवा बुक करें →' : 'Book a service at the offer price →'}</a>
       </div>
     );
@@ -183,7 +184,7 @@ export function LeadForm({ services, defaultService = '', magnet = 'mini-reading
             </optgroup>
           </Select>
         </Field>
-        <Field label={hi ? 'WhatsApp नंबर' : 'WhatsApp number'} htmlFor="ld-ph" required><Input id="ld-ph" type="tel" inputMode="tel" autoComplete="tel" placeholder={isIndia(f.country) ? '98765 43210' : '+1 555 123 4567'} maxLength={22} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
+        <Field label={hi ? 'मोबाइल नंबर' : 'Mobile number'} htmlFor="ld-ph" required><Input id="ld-ph" type="tel" inputMode="tel" autoComplete="tel" placeholder={isIndia(f.country) ? '98765 43210' : '+1 555 123 4567'} maxLength={22} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
         <Field label={dobLabel} htmlFor="ld-dob" required><Input id="ld-dob" type="date" min="1900-01-01" max={toIso(todayIST())} value={f.dob} onChange={(e) => setF({ ...f, dob: e.target.value })} /></Field>
         <Field label={hi ? 'किस सेवा में रुचि है?' : 'Interested in'} htmlFor="ld-svc" className={!compact ? 'sm:col-span-2' : ''}><Select id="ld-svc" value={f.service} onChange={(e) => setF({ ...f, service: e.target.value })}><option value="">{hi ? 'अभी तय नहीं' : 'Not sure yet'}</option>{services.map((s) => <option key={s.code} value={s.code}>{s.name[lang]}</option>)}</Select></Field>
       </div>
@@ -262,7 +263,7 @@ function SamplePaper({ s, lang, unlocked, onUnlock }: { s: ServiceSample; lang: 
 }
 
 /** One sample (service pages) or a tabbed set (all services page). */
-export function SampleReports({ samples, services, whatsapp, initial, bookHref }: { samples: ServiceSample[]; services: FunnelService[]; whatsapp: string; initial?: string; bookHref?: string }) {
+export function SampleReports({ samples, services, initial, bookHref }: { samples: ServiceSample[]; services: FunnelService[]; whatsapp?: string; initial?: string; bookHref?: string }) {
   const { lang } = useApp();
   const [unlocked] = useUnlocked();
   const [code, setCode] = React.useState(initial ?? samples[0]?.code);
@@ -282,18 +283,18 @@ export function SampleReports({ samples, services, whatsapp, initial, bookHref }
         </div>
       )}
       <div className="mx-auto max-w-3xl"><SamplePaper s={s} lang={lang} unlocked={unlocked} onUnlock={() => setDialog(true)} /></div>
-      {dialog && <LeadDialog services={services} defaultService={s.code} magnet="sample-report" whatsapp={whatsapp} bookHref={bookHref} onClose={() => setDialog(false)} />}
+      {dialog && <LeadDialog services={services} defaultService={s.code} magnet="sample-report" bookHref={bookHref} onClose={() => setDialog(false)} />}
     </div>
   );
 }
 
-/** Mobile bottom bar: book + WhatsApp, always within thumb reach. */
-export function StickyCta({ whatsapp, bookHref = '#services' }: { whatsapp: string; bookHref?: string }) {
+/** Mobile bottom bar: book + Telegram, always within thumb reach. */
+export function StickyCta({ bookHref = '#services' }: { whatsapp?: string; bookHref?: string }) {
   const { lang } = useApp();
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-gold/30 bg-background/95 p-2 backdrop-blur md:hidden">
       <a href={bookHref} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-gradient-to-r from-gold to-amber-500 font-semibold text-black"><Sparkles className="h-4 w-4" />{lang === 'hi' ? 'अभी बुक करें' : 'Book now'}</a>
-      <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('whatsapp_click', { source: 'sticky' })} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-success font-semibold text-white"><MessageCircle className="h-4 w-4" />WhatsApp</a>
+      <a href={telegramUrl()} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('telegram_click', { source: 'sticky' })} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-[#229ED9] font-semibold text-white"><Send className="h-4 w-4" />Telegram</a>
     </div>
   );
 }

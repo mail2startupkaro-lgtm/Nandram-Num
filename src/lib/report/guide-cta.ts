@@ -15,7 +15,6 @@ export type GuideKind = 'personal' | 'mobile' | 'signature' | 'baby' | 'business
 
 export interface ExtrasContact { whatsapp?: string; telegram?: string; website?: string; bio?: string }
 export const EXTRAS_CONTACT: ExtrasContact = {
-  whatsapp: process.env.EXPERT_WHATSAPP ?? '+91 88199 99374',
   telegram: process.env.EXPERT_TELEGRAM ?? '@MYNUMEROLOGIST8',
   website: process.env.BRAND_WEBSITE || (process.env.APP_URL || 'https://www.mynumerologist.com').replace(/\/$/, ''),
   bio: process.env.EXPERT_BIO,
@@ -127,14 +126,14 @@ const C = {
   en: {
     about: 'About your numerologist', services: 'All my services', servicesD: (n: string) => `Every service is prepared and checked personally by ${n}. Choose the one that fits what you want to know next.`,
     rec: 'Recommended for you', ctaH: 'Book your next reading', ctaD: 'Message me on Telegram, or scan a code to chat or see every service with prices.',
-    whatsapp: 'WhatsApp', telegram: 'Telegram', website: 'Website', scanTg: 'Scan to chat on Telegram', scanWeb: 'Scan to see all services',
+    telegram: 'Telegram', website: 'Website', scanTg: 'Scan to chat on Telegram', scanWeb: 'Scan to see all services',
     bioDefault: (name: string) => `${name} has practised numerology for more than 15 years, working with the Vedic, Chaldean and Lo Shu systems. He reads names, dates of birth, mobile numbers and signatures for individuals, families and business owners, and every report is checked by him before it is sent. He also holds regular live sessions on YouTube where viewers can have their mobile numbers read.`,
     bioOther: (name: string) => `This report was prepared and checked by ${name}.`,
   },
   hi: {
     about: 'आपके अंक ज्योतिषी', services: 'मेरी सभी सेवाएँ', servicesD: (n: string) => `हर सेवा ${n} द्वारा स्वयं तैयार और जाँची जाती है। आगे जो जानना चाहते हैं, उसके अनुसार सेवा चुनें।`,
     rec: 'आपके लिए सुझाई गई', ctaH: 'अपनी अगली रीडिंग बुक करें', ctaD: 'मुझे टेलीग्राम पर संदेश भेजें, या बात करने अथवा सभी सेवाएँ कीमत सहित देखने के लिए कोड स्कैन करें।',
-    whatsapp: 'व्हाट्सऐप', telegram: 'टेलीग्राम', website: 'वेबसाइट', scanTg: 'टेलीग्राम पर बात करने के लिए स्कैन करें', scanWeb: 'सभी सेवाएँ देखने के लिए स्कैन करें',
+    telegram: 'टेलीग्राम', website: 'वेबसाइट', scanTg: 'टेलीग्राम पर बात करने के लिए स्कैन करें', scanWeb: 'सभी सेवाएँ देखने के लिए स्कैन करें',
     bioDefault: (name: string) => `${name} 15 वर्षों से अधिक समय से अंक ज्योतिष का अभ्यास कर रहे हैं और वैदिक, कैल्डियन तथा लो शू पद्धतियों से काम करते हैं। वे व्यक्तियों, परिवारों और व्यापारियों के लिए नाम, जन्म तिथि, मोबाइल नंबर और हस्ताक्षर का विश्लेषण करते हैं, और हर रिपोर्ट भेजने से पहले स्वयं जाँचते हैं। वे यूट्यूब पर नियमित लाइव सत्र भी करते हैं, जहाँ दर्शक अपने मोबाइल नंबर की जाँच करवा सकते हैं।`,
     bioOther: (name: string) => `यह रिपोर्ट ${name} द्वारा तैयार और जाँची गई है।`,
   },

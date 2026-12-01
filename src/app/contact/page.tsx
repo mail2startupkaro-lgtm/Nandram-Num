@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { ContactForm } from '@/components/contact/contact-form';
 import { Bi } from '@/components/i18n/bi';
-import { LEGAL, jsonLd as toLd, abs } from '@/lib/seo/site';
+import { LEGAL, TELEGRAM_ID, jsonLd as toLd, abs } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'Contact Us – Numerology Enquiry & Support',
@@ -9,11 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/contact' },
 };
 
-/** WhatsApp number for the contact page (digits with country code), e.g. CONTACT_WHATSAPP=91XXXXXXXXXX. */
-const whatsapp = () => (process.env.CONTACT_WHATSAPP || '').replace(/\D/g, '') || null;
-
 export default function ContactPage() {
-  const wa = whatsapp();
   const ld = { '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Contact myNumerologist.com', url: abs('/contact'),
     mainEntity: { '@type': 'Organization', name: 'myNumerologist.com', url: abs('/'), contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', availableLanguage: ['English', 'Hindi'], ...(LEGAL.email ? { email: LEGAL.email } : {}), ...(LEGAL.phone ? { telephone: LEGAL.phone } : {}) }] } };
   return (
@@ -24,7 +20,7 @@ export default function ContactPage() {
         <h1 className="font-cinzel text-4xl font-bold sm:text-5xl"><span className="gold-text"><Bi en="How Can We Help You?" hi="हम आपकी कैसे सहायता करें?" /></span></h1>
         <p className="mx-auto max-w-2xl text-lg text-muted-foreground"><Bi en="Ask about a numerology report or a personal consultation with Acharya Nandram, or tell us about any problem with a payment, report or your account." hi="अंक ज्योतिष रिपोर्ट या आचार्य नंदराम से व्यक्तिगत परामर्श के बारे में पूछें, या भुगतान, रिपोर्ट अथवा खाते से जुड़ी किसी भी समस्या के बारे में बताएँ।" /></p>
       </header>
-      <ContactForm whatsapp={wa} email={LEGAL.email || null} phone={LEGAL.phone || null} />
+      <ContactForm telegram={TELEGRAM_ID} email={LEGAL.email || null} phone={LEGAL.phone || null} />
     </div>
   );
 }

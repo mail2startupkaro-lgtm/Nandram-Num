@@ -3,8 +3,9 @@
  * Shared parts of the free instant charts (Destiny Matrix, Pythagorean birth chart) on the service pages.
  */
 import * as React from 'react';
-import { ArrowRight, Lock, MessageCircle, Sparkles } from 'lucide-react';
+import { ArrowRight, Lock, Send, Sparkles } from 'lucide-react';
 import { trackEvent } from '@/lib/client/analytics';
+import { telegramUrl } from '@/lib/seo/site';
 
 export function useDob() {
   const [dob, setDob] = React.useState('');
@@ -24,7 +25,7 @@ export function DobForm({ id, dob, setDob, onSubmit, label, hi }: { id: string; 
   );
 }
 
-export function Upsell({ hi, whatsapp, text, service, blur }: { hi: boolean; whatsapp: string; text: string; service: string; blur: string }) {
+export function Upsell({ hi, text, service, blur }: { hi: boolean; whatsapp?: string; text: string; service: string; blur: string }) {
   return (
     <div className="relative overflow-hidden rounded-xl border border-gold/40 p-5">
       <div aria-hidden className="pointer-events-none absolute inset-0 select-none p-5 text-sm leading-7 text-muted-foreground blur-[5px]">{blur}</div>
@@ -33,7 +34,7 @@ export function Upsell({ hi, whatsapp, text, service, blur }: { hi: boolean; wha
         <p className="max-w-md font-semibold">{text}</p>
         <div className="flex flex-wrap justify-center gap-2">
           <a href="#book" onClick={() => trackEvent('chart_tool_book', { service })} className="cz-btn cz-btn-primary h-11 px-5"><Sparkles className="h-4 w-4" />{hi ? 'पूरा विश्लेषण बुक करें' : 'Book the full analysis'}<ArrowRight className="h-4 w-4" /></a>
-          <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Namaste Acharya ji, I want my full ${service} report.`)}`} target="_blank" rel="noopener noreferrer" className="cz-btn cz-btn-ghost h-11 px-5"><MessageCircle className="h-4 w-4 text-success" />WhatsApp</a>
+          <a href={telegramUrl(`Namaste Acharya ji, I want my full ${service} report.`)} target="_blank" rel="noopener noreferrer" className="cz-btn cz-btn-ghost h-11 px-5"><Send className="h-4 w-4 text-[#229ED9]" />Telegram</a>
         </div>
       </div>
     </div>

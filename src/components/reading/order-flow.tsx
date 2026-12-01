@@ -1,7 +1,8 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { CheckCircle2, ChevronLeft, Heart, ImageUp, Loader2, LogIn, MessageCircle, RefreshCw, ShieldCheck, Sparkles, UserPlus, Users, X } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, Heart, ImageUp, Loader2, LogIn, RefreshCw, Send, ShieldCheck, Sparkles, UserPlus, Users, X } from 'lucide-react';
+import { telegramUrl } from '@/lib/seo/site';
 import { shrink } from '@/lib/client/signature-image';
 import { useApp } from '@/components/layout/providers';
 import { INDIAN_STATES } from '@/components/wizard/state';
@@ -41,7 +42,6 @@ type Person = PersonLite & { id: string };
 interface Order { gateway: 'cashfree' | 'razorpay' | 'mock'; keyId?: string; mode: string; paymentSessionId: string; mock: boolean; orderId: string; amountPaise: number; currency?: string }
 type Step = 'details' | 'account' | 'pay' | 'done';
 
-const WHATSAPP = '918819999374';
 const SIG_IMAGE_MAX = 1_400_000; // must match SIGNATURE_IMAGE_MAX on the server
 
 const SIG_T = {
@@ -473,7 +473,7 @@ export function OrderFlow({ code, forId, onChangeReading }: { code: string; forI
 
           {sig && sigImage && <p className="text-sm text-success">{SIG_T[lang].received}</p>}
           <div className="flex flex-wrap justify-center gap-2 pt-2">
-            {sig && !sigImage && <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lang === 'hi' ? `नमस्ते, मैंने हस्ताक्षर विश्लेषण बुक किया है (${forName})। मेरे हस्ताक्षर की फ़ोटो भेज रहा/रही हूँ।` : `Hello, I have booked Signature Analysis (${forName}). Sending my signature photos.`)}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline' })}><MessageCircle className="h-4 w-4" />{t.sigPhotos}</a>}
+            {sig && !sigImage && <a href={telegramUrl(lang === 'hi' ? `नमस्ते, मैंने हस्ताक्षर विश्लेषण बुक किया है (${forName})। मेरे हस्ताक्षर की फ़ोटो भेज रहा/रही हूँ।` : `Hello, I have booked Signature Analysis (${forName}). Sending my signature photos.`)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline' })}><Send className="h-4 w-4 text-[#229ED9]" />{t.sigPhotos}</a>}
             <Link href="/dashboard" className={buttonVariants({ variant: 'gold' })}>{t.myReports}</Link>
             <Link href="/account" className={buttonVariants({ variant: 'outline' })}>{t.account}</Link>
             <Link href="/reading" onClick={onChangeReading} className={buttonVariants({ variant: 'outline' })}>{t.another}</Link>

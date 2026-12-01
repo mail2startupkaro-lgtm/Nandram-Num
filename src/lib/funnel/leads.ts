@@ -11,8 +11,8 @@ import { bhagyank, moolank, parseDate, todayIST, toIso } from '@/lib/numerology'
 
 export const LEAD_SOURCE = 'services-funnel';
 export const CONSENT_TEXT = {
-  en: 'I agree that Acharya Nandram / myNumerologist.com may contact me on WhatsApp or phone about my reading and services. I can opt out any time by replying STOP.',
-  hi: 'मैं सहमत हूँ कि आचार्य नंदराम / myNumerologist.com मेरी रीडिंग और सेवाओं के बारे में मुझसे WhatsApp या फ़ोन पर संपर्क कर सकते हैं। मैं कभी भी STOP लिखकर मना कर सकता/सकती हूँ।',
+  en: 'I agree that Acharya Nandram / myNumerologist.com may contact me via Telegram, SMS or phone about my reading and services. I can opt out any time by replying STOP.',
+  hi: 'मैं सहमत हूँ कि आचार्य नंदराम / myNumerologist.com मेरी रीडिंग और सेवाओं के बारे में मुझसे Telegram, SMS या फ़ोन पर संपर्क कर सकते हैं। मैं कभी भी STOP लिखकर मना कर सकता/सकती हूँ।',
 };
 
 const utm = z.string().trim().max(100).optional();

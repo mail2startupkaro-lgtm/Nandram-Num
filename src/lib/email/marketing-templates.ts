@@ -36,7 +36,7 @@ export const EMAIL_VARIABLES = [
   { key: 'phone', label: 'Mobile Number', sample: '+91 98765 43210' },
   { key: 'discountCode', label: 'Offer Promo Code', sample: 'LUCKY500' },
   { key: 'consultUrl', label: 'Booking URL', sample: 'https://www.mynumerologist.com/services' },
-  { key: 'whatsappUrl', label: 'WhatsApp Chat URL', sample: 'https://wa.me/918819999374' },
+  { key: 'whatsappUrl', label: 'Telegram Chat URL', sample: 'https://t.me/MYNUMEROLOGIST8' },
 ];
 
 /**
@@ -47,7 +47,7 @@ function wrapHtml(content: string, preheader: string, ctaText: string, ctaUrl: s
     ? 'यह ईमेल आपको myNumerologist.com पर आपकी रुचि के आधार पर भेजा गया है। आचार्य नंदराम - 15+ वर्षों का वैदिक व कैल्डियन अंक ज्योतिष अनुभव।'
     : 'You received this email because of your inquiry or consultation request at myNumerologist.com. Acharya Nandram — 15+ years of Vedic & Chaldean Numerology expertise.';
 
-  const waBtnText = isHindi ? '💬 व्हाट्सएप पर आचार्य जी से बात करें' : '💬 Chat with Acharya Ji on WhatsApp';
+  const waBtnText = isHindi ? '✈️ टेलीग्राम (@MYNUMEROLOGIST8) पर आचार्य जी से बात करें' : '✈️ Chat with Acharya Ji on Telegram (@MYNUMEROLOGIST8)';
 
   return `<!DOCTYPE html>
 <html lang="${isHindi ? 'hi' : 'en'}">
@@ -131,7 +131,7 @@ function wrapHtml(content: string, preheader: string, ctaText: string, ctaUrl: s
                   <td style="font-size: 13px; color: #94a3b8; line-height: 1.5;">
                     <strong style="color: #f5eedc; font-size: 14px; font-family: Georgia, serif;">Acharya Nandram</strong><br>
                     <span>${isHindi ? 'वरिष्ठ अंक ज्योतिषी एवं वास्तु सलाहकार (15+ वर्ष अनुभव)' : 'Lead Numerologist & Life Guide (15+ Years Experience)'}</span><br>
-                    <span style="font-size: 12px; color: #d4af37;">📞 +91 8819999374 &nbsp;|&nbsp; 🌐 mynumerologist.com</span>
+                    <span style="font-size: 12px; color: #d4af37;">✈️ Telegram: @MYNUMEROLOGIST8 &nbsp;|&nbsp; 🌐 mynumerologist.com</span>
                   </td>
                 </tr>
               </table>
@@ -222,7 +222,7 @@ Each report is personally prepared by Acharya Nandram and answers up to 3 of you
 
 Special Offer: Use code {{discountCode}} for ₹500 OFF.
 Book your report: {{consultUrl}}
-WhatsApp Acharya Ji: {{whatsappUrl}}`
+Telegram Acharya Ji (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     },
     hi: {
       subjectLines: [
@@ -274,7 +274,7 @@ WhatsApp Acharya Ji: {{whatsappUrl}}`
 
 विशेष छूट: कूपन कोड {{discountCode}} से ₹500 की छूट प्राप्त करें।
 रिपोर्ट बुक करें: {{consultUrl}}
-व्हाट्सएप परामर्श: {{whatsappUrl}}`
+टेलीग्राम परामर्श (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     }
   },
 
@@ -326,7 +326,7 @@ With Acharya Nandram's Name Correction:
 - Signature stroke & angle alignment
 
 Align your name with your destiny: {{consultUrl}}
-WhatsApp Acharya Ji: {{whatsappUrl}}`
+Telegram Acharya Ji (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     },
     hi: {
       subjectLines: [
@@ -361,7 +361,7 @@ WhatsApp Acharya Ji: {{whatsappUrl}}`
 - हस्ताक्षर का सही कोण और दिशा
 
 अपने नाम को भाग्यशाली बनाएं: {{consultUrl}}
-व्हाट्सएप पर बात करें: {{whatsappUrl}}`
+टेलीग्राम पर बात करें (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     }
   },
 
@@ -413,7 +413,7 @@ Audit includes:
 - Guidelines for selecting a lucky VIP SIM
 
 Audit your mobile number: {{consultUrl}}
-WhatsApp Acharya Ji: {{whatsappUrl}}`
+Telegram Acharya Ji (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     },
     hi: {
       subjectLines: [
@@ -448,7 +448,7 @@ WhatsApp Acharya Ji: {{whatsappUrl}}`
 - व्यापार बढ़ाने वाले नए लकी नंबर का सुझाव
 
 जांच करवाएं: {{consultUrl}}
-व्हाट्सएप: {{whatsappUrl}}`
+टेलीग्राम (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     }
   },
 
@@ -502,7 +502,7 @@ Audit includes:
 - Lucky logo colors & launch timing
 
 Consult Acharya Ji for your business: {{consultUrl}}
-WhatsApp: {{whatsappUrl}}`
+Telegram (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     },
     hi: {
       subjectLines: [
@@ -540,7 +540,7 @@ WhatsApp: {{whatsappUrl}}`
 - नए सौदों के लिए शुभ तिथियां
 
 परामर्श बुक करें: {{consultUrl}}
-व्हाट्सएप: {{whatsappUrl}}`
+टेलीग्राम (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     }
   },
 
@@ -596,7 +596,7 @@ Acharya Nandram's Signature Analysis gives you:
 - Practice sheet for quick mastery
 
 Fix your signature: {{consultUrl}}
-WhatsApp: {{whatsappUrl}}`
+Telegram (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     },
     hi: {
       subjectLines: [
@@ -634,7 +634,7 @@ WhatsApp: {{whatsappUrl}}`
 - धन और सम्मान बढ़ाने वाली अंडरलाइन का सही नियम
 
 हस्ताक्षर सुधारें: {{consultUrl}}
-व्हाट्सएप: {{whatsappUrl}}`
+टेलीग्राम (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     }
   },
 
@@ -684,7 +684,7 @@ Numerology Compatibility reveals:
 - Simple lifestyle remedies for peace and prosperity
 
 Check compatibility: {{consultUrl}}
-WhatsApp Acharya Ji: {{whatsappUrl}}`
+Telegram Acharya Ji (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     },
     hi: {
       subjectLines: [
@@ -717,7 +717,7 @@ WhatsApp Acharya Ji: {{whatsappUrl}}`
 - दांपत्य सुख व शांति के सरल उपाय
 
 रिपोर्ट बुक करें: {{consultUrl}}
-व्हाट्सएप: {{whatsappUrl}}`
+टेलीग्राम (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     }
   },
 
@@ -773,7 +773,7 @@ Now take the next step: Get your personalized numerology report crafted directly
 
 As an e-book reader, use code {{discountCode}} for ₹500 OFF.
 Book now: {{consultUrl}}
-WhatsApp: {{whatsappUrl}}`
+Telegram (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     },
     hi: {
       subjectLines: [
@@ -813,7 +813,7 @@ WhatsApp: {{whatsappUrl}}`
 
 ई-बुक पाठकों के लिए कूपन कोड {{discountCode}} से ₹500 की छूट।
 बुक करें: {{consultUrl}}
-व्हाट्सएप: {{whatsappUrl}}`
+टेलीग्राम (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     }
   },
 
@@ -867,7 +867,7 @@ Get your Complete 15-Page Personal Report by Acharya Nandram:
 
 Use promo code {{discountCode}} for ₹500 OFF.
 Book here: {{consultUrl}}
-WhatsApp: {{whatsappUrl}}`
+Telegram (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     },
     hi: {
       subjectLines: [
@@ -905,7 +905,7 @@ WhatsApp: {{whatsappUrl}}`
 
 कोड {{discountCode}} से पाएं ₹500 की विशेष छूट।
 बुक करें: {{consultUrl}}
-व्हाट्सएप: {{whatsappUrl}}`
+टेलीग्राम (@MYNUMEROLOGIST8): {{whatsappUrl}}`
     }
   }
 ];

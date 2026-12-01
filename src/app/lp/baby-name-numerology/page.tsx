@@ -11,7 +11,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Baby, CalendarHeart, CheckCircle2, Clock, FileText, Languages, LockKeyhole, MessageCircle, PenLine, Quote, Send, ShieldCheck, Sparkles, Star, Type } from 'lucide-react';
+import { Baby, CalendarHeart, CheckCircle2, Clock, FileText, Languages, LockKeyhole, PenLine, Quote, Send, ShieldCheck, Sparkles, Star, Type } from 'lucide-react';
 import { Bi, BiBlock } from '@/components/i18n/bi';
 import { AcharyaProfile } from '@/components/blog/blog-parts';
 import { DisclaimerNote } from '@/components/legal/disclaimer-note';
@@ -25,7 +25,7 @@ import type { PublicService } from '@/components/services/book-service';
 import { serviceUsd } from '@/lib/billing/currency';
 import { DEFAULT_SERVICES, getService, isPayable } from '@/lib/billing/services';
 import type { Service } from '@/lib/db/schema';
-import { formatOfferEnd, funnelWhatsapp, getLiveOffer } from '@/lib/funnel/offer';
+import { formatOfferEnd, getLiveOffer } from '@/lib/funnel/offer';
 import { servicePageBySlug } from '@/lib/service-pages';
 import { EXPERT } from '@/lib/seo/site';
 import { getPublishedTestimonials } from '@/lib/testimonials-server';
@@ -89,10 +89,7 @@ const EXTRA_FAQ: { en: [string, string]; hi: [string, string] }[] = [
 export default async function BabyNameLanding() {
   const page = servicePageBySlug(SLUG)!;
   const [svc, liveOffer, rv] = await Promise.all([loadService(), getLiveOffer(), review()]);
-  const wa = funnelWhatsapp();
   const bookHref = svc?.payable ? `/reading?type=${CODE}` : '/contact?topic=service';
-  const waText = encodeURIComponent('Namaste Acharya ji, I saw your ad and want lucky name suggestions for my baby.');
-  const waHref = `https://wa.me/${wa}?text=${waText}`;
   const offerOn = liveOffer && svc?.pricePaise ? liveOffer : null;
   const endText = offerOn ? { en: formatOfferEnd(offerOn.endsAt, 'en'), hi: formatOfferEnd(offerOn.endsAt, 'hi') } : null;
   const funnelServices = svc ? [{ code: svc.code, name: NAME }] : [];
@@ -198,7 +195,7 @@ export default async function BabyNameLanding() {
           <p className="mt-2 text-muted-foreground"><Bi en="Enter the date of birth to see the Moolank and Bhagyank instantly – the two numbers every name in the full report is matched to." hi="जन्म तिथि डालें और तुरंत मूलांक व भाग्यांक देखें – वे दो अंक जिनसे पूरी रिपोर्ट का हर नाम मिलाया जाता है।" /></p>
         </div>
         <div className="glass rounded-xl p-5">
-          <LeadForm services={funnelServices} defaultService={CODE} whatsapp={wa} compact bookHref={bookHref} labels={{ name: { en: 'Baby’s name (if already chosen)', hi: 'शिशु का नाम (यदि रखा हो)' }, dob: { en: 'Baby’s date of birth', hi: 'शिशु की जन्म तिथि' } }} />
+          <LeadForm services={funnelServices} defaultService={CODE} compact bookHref={bookHref} labels={{ name: { en: 'Baby’s name (if already chosen)', hi: 'शिशु का नाम (यदि रखा हो)' }, dob: { en: 'Baby’s date of birth', hi: 'शिशु की जन्म तिथि' } }} />
         </div>
       </section>
 
@@ -254,7 +251,7 @@ export default async function BabyNameLanding() {
         </nav>
       </div>
 
-      <StickyCta whatsapp={wa} bookHref={bookHref} />
+      <StickyCta bookHref={bookHref} />
     </div>
   );
 }

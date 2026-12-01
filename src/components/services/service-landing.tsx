@@ -16,7 +16,8 @@ import { abs, EXPERT, jsonLd as toLd } from '@/lib/seo/site';
 import { DisclaimerNote } from '@/components/legal/disclaimer-note';
 import { ServicePrice } from '@/components/services/service-price';
 import { LeadForm, OfferCountdown, StickyCta } from '@/components/services/funnel';
-import { formatOfferEnd, funnelWhatsapp, getLiveOffer } from '@/lib/funnel/offer';
+import { formatOfferEnd, getLiveOffer } from '@/lib/funnel/offer';
+import { TELEGRAM_ID } from '@/lib/seo/site';
 import { InsideReportSection } from '@/components/services/inside-report';
 import { HeroActionCard } from '@/components/services/hero-action-card';
 import { HeroArt } from '@/components/services/hero-art';
@@ -75,7 +76,7 @@ const STEPS = [
     step: 4,
     icon: Send,
     title: { en: 'Download PDF Report', hi: 'PDF रिपोर्ट डाउनलोड करें' },
-    sub: { en: 'High-res designed PDF delivered within 3 hours + instant dashboard download', hi: '3 घंटे के भीतर सुंदर PDF ईमेल, WhatsApp और सीधे डाउनलोड करें' },
+    sub: { en: 'High-res designed PDF delivered within 3 hours + instant dashboard download', hi: '3 घंटे के भीतर सुंदर PDF ईमेल, Telegram और सीधे डाउनलोड करें' },
   },
 ];
 
@@ -83,11 +84,11 @@ const COMMON_FAQS: { en: [string, string]; hi: [string, string] }[] = [
   {
     en: [
       'When and how will I receive my report?',
-      'Your high-resolution PDF report is delivered to your WhatsApp and Email within 3 hours of order confirmation. You can also view and download it directly anytime from your secure account dashboard.',
+      `Your high-resolution PDF report is delivered via Telegram (${TELEGRAM_ID}) and Email within 3 hours of order confirmation. You can also view and download it directly anytime from your secure account dashboard.`,
     ],
     hi: [
       'मुझे मेरी रिपोर्ट कब और कैसे मिलेगी?',
-      'ऑर्डर की पुष्टि के 3 घंटे के भीतर आपकी उच्च-गुणवत्ता वाली PDF रिपोर्ट आपके WhatsApp और ईमेल पर भेज दी जाती है। आप इसे अपने खाते से भी कभी भी सीधे डाउनलोड कर सकते हैं।',
+      `ऑर्डर की पुष्टि के 3 घंटे के भीतर आपकी उच्च-गुणवत्ता वाली PDF रिपोर्ट आपके Telegram (${TELEGRAM_ID}) और ईमेल पर भेज दी जाती है। आप इसे अपने खाते से भी कभी भी सीधे डाउनलोड कर सकते हैं।`,
     ],
   },
   {
@@ -266,7 +267,6 @@ export async function ServiceLanding({ slug, children }: { slug: string; childre
   const HeroIc = HERO_ICONS[hero.icon];
   const offerOn = liveOffer && svc?.pricePaise ? liveOffer : null;
   const endText = offerOn ? { en: formatOfferEnd(offerOn.endsAt, 'en'), hi: formatOfferEnd(offerOn.endsAt, 'hi') } : null;
-  const wa = funnelWhatsapp();
   const funnelServices = svc ? [{ code: svc.code, name: { en: svc.en.name, hi: svc.hi.name } }] : [];
   const others = SERVICE_PAGES.filter((x) => x.slug !== slug);
   const ld = [
@@ -291,7 +291,7 @@ export async function ServiceLanding({ slug, children }: { slug: string; childre
             </div>
           )}
         </div>
-        <BookService svc={svc} whatsapp={wa} className="min-w-[180px]" />
+        <BookService svc={svc} className="min-w-[180px]" />
       </div>
     </div>
   );
@@ -329,7 +329,7 @@ export async function ServiceLanding({ slug, children }: { slug: string; childre
             <div aria-hidden className="pointer-events-none absolute right-1 top-0 w-28 sm:w-36 lg:static lg:mx-auto lg:mb-3 lg:w-44"><YantraWheel compact /></div>
             <HeroActionCard
               freeTitle={hero.freeTitle}
-              free={<LeadForm services={funnelServices} defaultService={svc?.code ?? ''} whatsapp={wa} compact bookHref="#book" labels={hero.leadLabels} />}
+              free={<LeadForm services={funnelServices} defaultService={svc?.code ?? ''} compact bookHref="#book" labels={hero.leadLabels} />}
               book={offer || null}
             />
           </div>
@@ -364,8 +364,62 @@ export async function ServiceLanding({ slug, children }: { slug: string; childre
         </div>
       </section>
 
-      <section aria-label={page.h1.en} className="mx-auto max-w-3xl">
-        <BiBlock className="space-y-3" en={page.intro.en.map((x) => <p key={x} className="text-lg text-muted-foreground">{x}</p>)} hi={page.intro.hi.map((x) => <p key={x} className="text-lg text-muted-foreground">{x}</p>)} />
+      <section aria-label={page.h1.en} className="relative overflow-hidden rounded-3xl border border-gold/35 bg-gradient-to-br from-[#1f102c]/85 via-card/75 to-maroon/25 p-6 sm:p-8 shadow-xl">
+        <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-gold/10 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-12 -left-12 h-48 w-48 rounded-full bg-maroon/25 blur-3xl" />
+        <div className="relative space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-gold">
+                <Bi en="Why This Consultation Matters" hi="यह परामर्श क्यों ख़ास है" />
+              </p>
+              <h2 className="mt-1 font-cinzel text-2xl font-bold sm:text-3xl">
+                <Bi en="Beyond Free Calculators — Personalised Clarity" hi="मुफ़्त टूल से आगे — सटीक व्यक्तिगत मार्गदर्शन" />
+              </h2>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-semibold text-gold">
+              <Sparkles className="h-3.5 w-3.5" />
+              <Bi en="Prepared by Acharya Nandram" hi="आचार्य नंदराम द्वारा तैयार" />
+            </span>
+          </div>
+
+          <ForLang>
+            {(lang) => (
+              <div className="grid gap-4 md:grid-cols-2">
+                {page.intro[lang].map((paragraph, idx) => {
+                  const Icon = idx === 0 ? Compass : FileCheck;
+                  return (
+                    <div
+                      key={paragraph}
+                      className="group relative flex items-start gap-3.5 rounded-2xl border border-gold/20 bg-background/55 p-4 sm:p-5 transition-all duration-300 hover:border-gold/50 hover:bg-gold/5"
+                    >
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-gold/40 bg-gold/15 text-gold shadow-inner transition-transform group-hover:scale-105">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <p className="text-sm sm:text-[15.5px] leading-relaxed text-foreground/90">
+                        {paragraph}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </ForLang>
+
+          <div className="grid grid-cols-2 gap-2.5 border-t border-gold/20 pt-4 sm:grid-cols-4">
+            {[
+              { icon: Target, en: '100% Personalised Chart', hi: '100% व्यक्तिगत चार्ट' },
+              { icon: MessageCircle, en: '3 Personal Questions', hi: '3 व्यक्तिगत प्रश्न' },
+              { icon: ShieldCheck, en: 'Zero-Cost Remedies', hi: 'सरल, बिना ख़र्च उपाय' },
+              { icon: Clock, en: 'PDF in 3 Hours', hi: '3 घंटे में PDF' },
+            ].map((item) => (
+              <div key={item.en} className="flex items-center gap-2 rounded-xl border border-gold/15 bg-background/40 px-3 py-2 text-xs font-semibold text-foreground/90">
+                <item.icon className="h-4 w-4 shrink-0 text-gold" />
+                <Bi en={item.en} hi={item.hi} />
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
       <ServiceReturnBanner />
 
@@ -412,8 +466,8 @@ export async function ServiceLanding({ slug, children }: { slug: string; childre
       <section aria-labelledby="lead-h" className="grid items-center gap-6 rounded-2xl border-2 border-gold/40 bg-gradient-to-br from-gold/10 via-card/70 to-maroon/25 p-6 grid-cols-[minmax(0,1fr)] sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div><p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold"><Bi en="Free · 30 seconds" hi="मुफ़्त · 30 सेकंड" /></p>
           <h2 id="lead-h" className="mt-1 font-cinzel text-2xl font-bold sm:text-3xl"><Bi en="Get Your Free Mini-Reading" hi="अपनी मुफ़्त मिनी-रीडिंग पाएँ" /></h2>
-          <p className="mt-2 text-muted-foreground"><Bi en="See your Moolank and Bhagyank instantly, understand your core numbers, and get a direct WhatsApp line to Acharya Nandram." hi="अपना मूलांक और भाग्यांक तुरंत देखें, अपने मूल अंकों को समझें और आचार्य नंदराम से सीधे WhatsApp पर जुड़ें।" /></p></div>
-        <div className="glass rounded-xl p-5"><LeadForm services={funnelServices} defaultService={svc?.code ?? ''} whatsapp={wa} compact bookHref="#book" labels={hero.leadLabels} /></div>
+          <p className="mt-2 text-muted-foreground"><Bi en={`See your Moolank and Bhagyank instantly, understand your core numbers, and connect with Acharya Nandram directly on Telegram (${TELEGRAM_ID}).`} hi={`अपना मूलांक और भाग्यांक तुरंत देखें, अपने मूल अंकों को समझें और आचार्य नंदराम से सीधे Telegram (${TELEGRAM_ID}) पर जुड़ें।`} /></p></div>
+        <div className="glass rounded-xl p-5"><LeadForm services={funnelServices} defaultService={svc?.code ?? ''} compact bookHref="#book" labels={hero.leadLabels} /></div>
       </section>
 
       {offer && <div className="mx-auto max-w-2xl">{offer}</div>}
@@ -426,7 +480,7 @@ export async function ServiceLanding({ slug, children }: { slug: string; childre
         <div className="flex flex-wrap gap-2">{others.map((o) => <Link key={o.slug} href={`/${o.slug}`} className="rounded-full border border-gold/25 px-3 py-1 text-sm hover:bg-gold/10"><Bi en={o.menu.en} hi={o.menu.hi} /></Link>)}<Link href="/services" className="px-3 py-1 text-sm text-gold hover:underline"><Bi en="All services & fees →" hi="सभी सेवाएँ और शुल्क →" /></Link></div>
       </section>
       <DisclaimerNote />
-      <StickyCta whatsapp={wa} bookHref="#book" />
+      <StickyCta bookHref="#book" />
       <RecentPurchasePopup bookHref="#book" />
     </div>
   );
@@ -436,12 +490,35 @@ function HeroPoints({ items }: { items: string[] }) {
   return <ul className="grid gap-2.5 sm:grid-cols-2">{items.map((x) => <li key={x} className="flex gap-2 text-sm sm:text-[15px]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />{x}</li>)}</ul>;
 }
 
-function OfferText({ t }: { t: { name: string; includes: string[]; delivery: string } }) {
+function OfferText({ t }: { t: { name: string; short: string; includes: string[]; delivery: string } }) {
   return (
-    <>
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">{t.name}</p>
-      <ul className="mt-3 space-y-1.5 text-sm">{t.includes.map((x) => <li key={x} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />{x}</li>)}</ul>
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground"><Clock className="h-3.5 w-3.5 text-gold" />{t.delivery}</p>
-    </>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold">{t.name}</p>
+        <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2.5 py-0.5 text-[11px] font-semibold text-success">
+          <CheckCircle2 className="h-3 w-3" />
+          <Bi en="Fast Delivery" hi="त्वरित डिलीवरी" />
+        </span>
+      </div>
+      <h3 className="font-cinzel text-xl font-bold leading-snug text-foreground">
+        <Bi en="Unlock Your Personalised Report Today" hi="आज ही अपनी व्यक्तिगत रिपोर्ट प्राप्त करें" />
+      </h3>
+      <p className="text-sm leading-relaxed text-muted-foreground">{t.short}</p>
+      <div className="flex flex-wrap gap-1.5 pt-0.5 text-[11px] font-medium text-foreground/90">
+        <span className="rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1">
+          <Bi en="✦ Hand-Checked by Acharya Ji" hi="✦ आचार्य जी द्वारा स्वयं जाँची गई" />
+        </span>
+        <span className="rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1">
+          <Bi en="✦ Your Questions Answered" hi="✦ आपके प्रश्नों के सटीक उत्तर" />
+        </span>
+        <span className="rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1">
+          <Bi en="✦ Email + Telegram PDF" hi="✦ ईमेल + Telegram PDF" />
+        </span>
+      </div>
+      <p className="flex items-center gap-1.5 text-xs font-medium text-gold">
+        <Clock className="h-3.5 w-3.5 shrink-0" />
+        {t.delivery} · <Bi en="Book now to reserve today's slot" hi="आज का स्लॉट बुक करें" />
+      </p>
+    </div>
   );
 }

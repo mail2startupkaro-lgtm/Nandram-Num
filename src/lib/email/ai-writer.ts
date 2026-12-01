@@ -5,6 +5,7 @@
  */
 
 import { geminiConfig } from '@/lib/celebrity/agent';
+import { TELEGRAM_ID, telegramUrl } from '@/lib/seo/site';
 
 export interface ClientProfileInput {
   name: string;
@@ -62,7 +63,7 @@ function wrapHtmlContent(opts: {
     ? 'यह व्यक्तिगत संदेश myNumerologist.com द्वारा आपके अंकों के विश्लेषण के आधार पर भेजा गया है। आचार्य नंदराम (15+ वर्ष अनुभव)।'
     : 'This personalized consultation email was prepared for you by myNumerologist.com. Acharya Nandram (15+ years experience).';
 
-  const waBtnText = isHindi ? '💬 व्हाट्सएप पर आचार्य जी से पूछें' : '💬 Ask Acharya Ji on WhatsApp';
+  const waBtnText = isHindi ? `✈️ टेलीग्राम (${TELEGRAM_ID}) पर आचार्य जी से पूछें` : `✈️ Ask Acharya Ji on Telegram (${TELEGRAM_ID})`;
 
   return `<!DOCTYPE html>
 <html lang="${isHindi ? 'hi' : 'en'}">
@@ -130,7 +131,7 @@ function wrapHtmlContent(opts: {
             <td style="padding: 18px 32px; background-color: rgba(11,15,25,0.6); border-top: 1px solid rgba(212,175,55,0.15);">
               <strong style="color: #f5eedc; font-size: 14px; font-family: Georgia, serif;">Acharya Nandram</strong><br>
               <span style="font-size: 13px; color: #94a3b8;">${isHindi ? 'वरिष्ठ अंक ज्योतिषी एवं जीवन मार्गदर्शक (15+ वर्ष अनुभव)' : 'Lead Numerologist & Astrological Guide (15+ Years)'}</span><br>
-              <span style="font-size: 12px; color: #d4af37;">📞 +91 8819999374 &nbsp;|&nbsp; 🌐 mynumerologist.com</span>
+              <span style="font-size: 12px; color: #d4af37;">✈️ Telegram: ${TELEGRAM_ID} &nbsp;|&nbsp; 🌐 mynumerologist.com</span>
             </td>
           </tr>
 
@@ -161,9 +162,7 @@ function generateOfflineScript(opts: EmailCampaignOptions): GeneratedEmailScript
   const target = opts.targetService || 'Personal Numerology Report';
   const offer = opts.specialOffer || '₹500 OFF with code LUCKY500';
   const ctaUrl = opts.consultUrl || 'https://www.mynumerologist.com/services';
-  const waUrl = `https://wa.me/${opts.whatsappNumber || '918819999374'}?text=${encodeURIComponent(
-    `Hello Acharya Ji, I received your email regarding ${target} for ${name}`
-  )}`;
+  const waUrl = telegramUrl(`Hello Acharya Ji, I received your email regarding ${target} for ${name}`);
 
   if (isHi) {
     const innerHtml = `
@@ -268,10 +267,7 @@ export async function generateAiEmailScript(
   const p = opts.profile;
   const isHi = opts.language === 'hi';
   const ctaUrl = opts.consultUrl || 'https://www.mynumerologist.com/services';
-  const waNumber = opts.whatsappNumber || '918819999374';
-  const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    `Hello Acharya Ji, I received your email regarding ${opts.targetService} for ${p.name}`
-  )}`;
+  const waUrl = telegramUrl(`Hello Acharya Ji, I received your email regarding ${opts.targetService} for ${p.name}`);
 
   const systemPrompt = `You are the Lead Copywriter & Senior Astrologer for Acharya Nandram (myNumerologist.com), a renowned Vedic & Chaldean Numerologist with 15+ years of experience in India.
 Your mission is to write an authentic, respectful, deeply personalized, and high-converting marketing email to a prospective client based on their specific profile.

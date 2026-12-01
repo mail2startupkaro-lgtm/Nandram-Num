@@ -8,7 +8,7 @@ import { ageEnergy, ageRange, destinyMatrix, exactAge, type DestinyMatrix } from
 import { destinySvg } from '@/lib/destiny/svg';
 import { DobForm, Upsell, useDob } from './chart-tool-parts';
 
-export function DestinyMatrixFree({ whatsapp }: { whatsapp: string }) {
+export function DestinyMatrixFree(_props: { whatsapp?: string } = {}) {
   const { lang } = useApp();
   const hi = lang === 'hi';
   const { dob, setDob, valid } = useDob();
@@ -45,7 +45,7 @@ export function DestinyMatrixFree({ whatsapp }: { whatsapp: string }) {
             {now && <p className="rounded-lg bg-gold/10 p-3 text-sm"><b>{hi ? 'अभी आपकी अवधि' : 'Your current period'} ({ageRange(now.age)}):</b> {nm(now.value)} – {arcana(now.value).keys[lang]}</p>}
           </div>
           <div className="lg:col-span-2">
-            <Upsell hi={hi} whatsapp={whatsapp} service="Destiny Matrix" blur={hi ? 'धन चैनल, प्रेम चैनल, कर्म-पूँछ, पारिवारिक रेखाएँ, चार जीवन उद्देश्य, चक्र स्वास्थ्य मानचित्र और 0–80 वर्ष की पूरी समयरेखा। आपकी हर ऊर्जा का प्लस और माइनस, और प्लस में रहने के सरल उपाय।' : 'Money channel, love channel, karmic tail, family lines, four life purposes, chakra health map and the full 0–80 timeline. Every energy in its plus and minus, with simple ways to stay in the plus.'} text={hi ? 'पूरे विश्लेषण में आपकी मैट्रिक्स के सभी बिंदु सरल भाषा में – धन, प्रेम, कर्म-पूँछ, उद्देश्य, स्वास्थ्य और वर्ष-दर-वर्ष समयरेखा।' : 'The full analysis reads every point of your matrix in plain language – money, love, karmic tail, purposes, health and your year-by-year timeline.'} />
+            <Upsell hi={hi} service="Destiny Matrix" blur={hi ? 'धन चैनल, प्रेम चैनल, कर्म-पूँछ, पारिवारिक रेखाएँ, चार जीवन उद्देश्य, चक्र स्वास्थ्य मानचित्र और 0–80 वर्ष की पूरी समयरेखा। आपकी हर ऊर्जा का प्लस और माइनस, और प्लस में रहने के सरल उपाय।' : 'Money channel, love channel, karmic tail, family lines, four life purposes, chakra health map and the full 0–80 timeline. Every energy in its plus and minus, with simple ways to stay in the plus.'} text={hi ? 'पूरे विश्लेषण में आपकी मैट्रिक्स के सभी बिंदु सरल भाषा में – धन, प्रेम, कर्म-पूँछ, उद्देश्य, स्वास्थ्य और वर्ष-दर-वर्ष समयरेखा।' : 'The full analysis reads every point of your matrix in plain language – money, love, karmic tail, purposes, health and your year-by-year timeline.'} />
           </div>
         </div>
       )}

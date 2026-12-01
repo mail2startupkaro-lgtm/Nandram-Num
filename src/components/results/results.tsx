@@ -3,7 +3,8 @@ import * as React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { m } from 'framer-motion';
-import { Check, Compass, Feather, Download, FileJson, Flower2, Gem, Grid3x3, Heart, IdCard, Lock, MessageCircle, Pencil, Printer, RotateCcw, Save, Smartphone, Sparkles, Type } from 'lucide-react';
+import { Check, Compass, Feather, Download, FileJson, Flower2, Gem, Grid3x3, Heart, IdCard, Lock, Pencil, Printer, RotateCcw, Save, Send, Smartphone, Sparkles, Type } from 'lucide-react';
+import { TELEGRAM_ID, telegramUrl } from '@/lib/seo/site';
 import type { NumerologyResult } from '@/lib/numerology';
 import { planetOf } from '@/lib/numerology/data/planets';
 import { useApp } from '@/components/layout/providers';
@@ -127,8 +128,8 @@ export function Results({ result, narrative, onNarrative, onEdit, onNew, onSave,
             <Link href="/reading?type=SVC_PERSONAL_REPORT" className={buttonVariants({ variant: 'gold', size: 'lg' })}>
               <Sparkles className="h-4 w-4" /> {hi ? 'संपूर्ण जीवन रिपोर्ट प्राप्त करें' : 'Get Complete Life Report'} <LifeReportPriceInline className="ml-1 font-bold" struck={false} />
             </Link>
-            <a href="https://wa.me/918819999374?text=Hello%20Acharya%20Nandram,%20I%20would%20like%20to%20know%20more%20about%20the%20Complete%20Life%20Report." target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
-              <MessageCircle className="h-4 w-4" /> {hi ? 'आचार्य नंदराम से WhatsApp पर बात करें' : 'Chat with Acharya Nandram'}
+            <a href={telegramUrl('Hello Acharya Nandram, I would like to know more about the Complete Life Report.')} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+              <Send className="h-4 w-4 text-[#229ED9]" /> {hi ? `आचार्य नंदराम से Telegram (${TELEGRAM_ID}) पर बात करें` : `Chat on Telegram (${TELEGRAM_ID})`}
             </a>
           </div>
         </section>
@@ -343,7 +344,7 @@ function CompleteReportPitch() {
         <div className="rounded-xl border border-gold/30 bg-background/60 p-4 space-y-1.5">
           <p className="text-sm font-semibold text-gold">⚡ {hi ? '3 घंटे में PDF डिलीवरी' : '3-Hour Turnaround'}</p>
           <p className="text-xs text-muted-foreground leading-snug">
-            {hi ? 'आपके खाते, ईमेल व WhatsApp पर 3 घंटे के भीतर प्रिंटेबल A4 PDF रिपोर्ट प्राप्त करें।' : 'Delivered directly to your Client Profile, WhatsApp & Email as a keepsake A4 PDF within 3 hours.'}
+            {hi ? `आपके खाते, ईमेल व Telegram (${TELEGRAM_ID}) पर 3 घंटे के भीतर प्रिंटेबल A4 PDF रिपोर्ट प्राप्त करें।` : `Delivered directly to your Client Profile, Email & Telegram (${TELEGRAM_ID}) as a keepsake A4 PDF within 3 hours.`}
           </p>
         </div>
       </div>
@@ -353,9 +354,9 @@ function CompleteReportPitch() {
           <Sparkles className="h-5 w-5 mr-1" />
           {hi ? 'संपूर्ण जीवन रिपोर्ट प्राप्त करें' : 'Get Complete Life Report'} <LifeReportPriceInline className="ml-1.5" />
         </Link>
-        <a href="https://wa.me/918819999374?text=Hello%20Acharya%20Nandram,%20I%20would%20like%20to%20get%20my%20Complete%20Life%20Report." target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'text-base')}>
-          <MessageCircle className="h-5 w-5 mr-1 text-success" />
-          {hi ? 'WhatsApp पर बात करें' : 'Chat on WhatsApp'}
+        <a href={telegramUrl('Hello Acharya Nandram, I would like to get my Complete Life Report.')} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'text-base')}>
+          <Send className="h-5 w-5 mr-1 text-[#229ED9]" />
+          {hi ? `Telegram पर बात करें (${TELEGRAM_ID})` : `Chat on Telegram (${TELEGRAM_ID})`}
         </a>
       </div>
     </section>

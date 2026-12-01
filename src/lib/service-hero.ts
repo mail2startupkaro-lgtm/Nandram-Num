@@ -12,27 +12,42 @@ const FREE_DOB: L = { en: 'See your Moolank & Bhagyank in 30 seconds', hi: '30 �
 export const SERVICE_HERO: Record<string, ServiceHero> = {
   'personal-numerology-report': {
     icon: 'user', tag: { en: 'Your complete numerology chart', hi: 'आपका संपूर्ण अंक ज्योतिष चार्ट' },
-    hook: { en: 'Know your strengths, your right timing and the remedies that fit your life – in one personal report.', hi: 'अपनी ताक़त, सही समय और अपने जीवन के अनुकूल उपाय जानें – एक व्यक्तिगत रिपोर्ट में।' },
+    hook: {
+      en: 'Stop guessing why things feel stuck. Unlock the hidden numbers shaping your career, money, marriage & next 3 years – with easy remedies prepared personally for you by Acharya Nandram.',
+      hi: 'अटकलों में समय न गँवाएँ। जानिए वे सटीक अंक जो आपके करियर, धन, विवाह और अगले 3 वर्षों को दिशा दे रहे हैं – आचार्य नंदराम द्वारा स्वयं तैयार सरल और बिना ख़र्च के उपायों के साथ।',
+    },
     freeTitle: FREE_DOB,
   },
   'name-numerology': {
     icon: 'type', tag: { en: 'Chaldean name analysis', hi: 'कैल्डियन नाम विश्लेषण' },
-    hook: { en: 'Is your name helping you – or quietly holding you back? Find out, and get a lucky spelling that still looks natural.', hi: 'क्या आपका नाम आपकी मदद कर रहा है – या चुपचाप आपको रोक रहा है? जानिए, और ऐसी शुभ वर्तनी पाइए जो स्वाभाविक भी लगे।' },
+    hook: {
+      en: 'Every time your name is spoken or signed, it either attracts success or quietly creates delays. Upgrade to a lucky spelling that matches your birth numbers – naturally and effortlessly.',
+      hi: 'हर बार जब आपका नाम बोला या लिखा जाता है, वह या तो सफलता खींचता है या अनजानी रुकावटें लाता है। अपने जन्म अंकों से मेल खाती ऐसी शुभ वर्तनी पाइए जो बिल्कुल स्वाभाविक लगे।',
+    },
     freeTitle: { en: 'Start free – see your birth numbers first', hi: 'मुफ़्त शुरुआत – पहले अपने जन्म अंक देखें' },
   },
   'lo-shu-grid': {
     icon: 'grid', tag: { en: 'Lo Shu magic square', hi: 'लो शू जादुई वर्ग' },
-    hook: { en: 'Your missing numbers show exactly what to strengthen. See your grid – and the simple remedy for each gap.', hi: 'आपके लुप्त अंक बताते हैं कि किसे मज़बूत करना है। अपनी ग्रिड देखें – और हर कमी का सरल उपाय।' },
+    hook: {
+      en: 'Repeating delays in money, love or peace often trace back to missing numbers in your birth grid. See your complete Lo Shu chart and fix every hidden gap with simple daily remedies.',
+      hi: 'धन, रिश्ते या मन की शांति में बार-बार आने वाली देरी अक्सर जन्म ग्रिड के लुप्त अंकों से जुड़ी होती है। अपनी पूरी लो शू ग्रिड देखें और हर कमी को सरल दैनिक उपायों से संतुलित करें।',
+    },
     freeTitle: FREE_DOB,
   },
   'mobile-number-numerology': {
     icon: 'phone', tag: { en: 'Mobile number numerology', hi: 'मोबाइल नंबर अंक ज्योतिष' },
-    hook: { en: 'You use your mobile number every single day. Make sure its vibration supports your work, money and peace of mind.', hi: 'आप हर दिन अपना मोबाइल नंबर उपयोग करते हैं। सुनिश्चित करें कि उसकी ऊर्जा आपके काम, धन और मन की शांति का साथ दे।' },
+    hook: {
+      en: 'Your mobile number shapes every call, deal, UPI payment and opportunity. Check if your current number is blocking your growth – or pick a lucky number built for wealth and peace.',
+      hi: 'आपका मोबाइल नंबर हर कॉल, सौदे, UPI और अवसर पर असर डालता है। जानें कि आपका मौजूदा नंबर आपकी तरक्की रोक तो नहीं रहा – और धन व शांति के लिए शुभ नंबर चुनें।',
+    },
     freeTitle: FREE_DOB,
   },
   'baby-name-numerology': {
     icon: 'baby', tag: { en: 'For your little one', hi: 'आपके नन्हे-मुन्ने के लिए' },
-    hook: { en: 'A name your child will carry for life – beautiful in meaning and in harmony with their date of birth.', hi: 'वह नाम जो आपका बच्चा जीवन भर रखेगा – अर्थ में सुंदर और जन्म तिथि के साथ सामंजस्य में।' },
+    hook: {
+      en: 'Give your child a lifelong gift: a meaningful name and nickname perfectly tuned to their date of birth for confidence, health, wisdom and good fortune.',
+      hi: 'अपने बच्चे को जीवन भर का अनमोल उपहार दें: ऐसा अर्थपूर्ण नाम और निकनेम जो आत्मविश्वास, स्वास्थ्य, ज्ञान और सौभाग्य के लिए उनकी जन्म तिथि से पूरी तरह मेल खाए।',
+    },
     freeTitle: { en: "See your baby's numbers – free", hi: 'शिशु के अंक देखें – मुफ़्त' },
     leadLabels: {
       name: { en: 'Baby Current Name', hi: 'शिशु का वर्तमान नाम' },
@@ -41,27 +56,42 @@ export const SERVICE_HERO: Record<string, ServiceHero> = {
   },
   'couple-compatibility-report': {
     icon: 'heart', tag: { en: 'Marriage & relationships', hi: 'विवाह और संबंध' },
-    hook: { en: 'See how your numbers work together – where you click, where you clash, and how to make the bond stronger.', hi: 'देखें आपके अंक साथ में कैसे काम करते हैं – कहाँ मेल है, कहाँ टकराव, और रिश्ता मज़बूत कैसे बने।' },
+    hook: {
+      en: 'Before you commit – or to heal an existing bond – discover how your numbers attract, clash and support each other, plus practical remedies for lasting harmony.',
+      hi: 'रिश्ते को आगे बढ़ाने से पहले – या मौजूदा बंधन को मज़बूत करने के लिए – जानिए आपके अंक कहाँ जुड़ते हैं, कहाँ टकराते हैं, और स्थायी सामंजस्य के सरल उपाय।',
+    },
     freeTitle: { en: 'Check your own numbers first – free', hi: 'पहले अपने अंक जाँचें – मुफ़्त' },
   },
   'business-name-numerology': {
     icon: 'store', tag: { en: 'Before you register or print', hi: 'रजिस्टर या प्रिंट कराने से पहले' },
-    hook: { en: 'Your business name is spoken, printed and searched every day. Choose one whose number supports the owner and the growth.', hi: 'आपके व्यवसाय का नाम हर दिन बोला, छापा और खोजा जाता है। ऐसा नाम चुनें जिसका अंक मालिक और विकास दोनों का साथ दे।' },
+    hook: {
+      en: 'Your brand name is printed, searched and spoken thousands of times. Choose a lucky business name aligned with the owner’s birth chart to attract steady clients, trust and profit.',
+      hi: 'आपके व्यवसाय का नाम हज़ारों बार बोला, खोजा और छापा जाता है। ऐसा शुभ नाम चुनें जो मालिक के जन्म चार्ट से मेल खाकर लगातार ग्राहक, विश्वास और मुनाफ़ा आकर्षित करे।',
+    },
     freeTitle: { en: "See the owner's numbers – free", hi: 'मालिक के अंक देखें – मुफ़्त' },
   },
   'business-numerology-report': {
     icon: 'building', tag: { en: 'For owners & founders', hi: 'मालिकों और संस्थापकों के लिए' },
-    hook: { en: 'Name, brand, partners, timing and the owner – everything your business numbers say, in one complete report.', hi: 'नाम, ब्रांड, साझेदार, समय और मालिक – आपके व्यवसाय के अंक जो कुछ कहते हैं, सब एक संपूर्ण रिपोर्ट में।' },
+    hook: {
+      en: 'Avoid costly missteps in your business. Align your company name, brand colours, partners, mobile number and launch timing in one complete, founder-focused report.',
+      hi: 'व्यवसाय में महँगी गलतियों से बचें। कंपनी का नाम, ब्रांड रंग, साझेदार, मोबाइल नंबर और सही शुरुआत समय – सब एक संपूर्ण बिज़नेस रिपोर्ट में संरेखित करें।',
+    },
     freeTitle: { en: "See the owner's numbers – free", hi: 'मालिक के अंक देखें – मुफ़्त' },
   },
   'business-compatibility-numerology': {
     icon: 'briefcase', tag: { en: 'Career & business choice', hi: 'करियर और व्यवसाय का चुनाव' },
-    hook: { en: 'Before you invest, find out which line of business your date of birth is made for – and which to avoid.', hi: 'निवेश से पहले जानिए कि आपकी जन्म तिथि किस व्यवसाय के लिए बनी है – और किससे बचना है।' },
+    hook: {
+      en: 'Before investing your savings, discover which industries, job roles or business models are naturally lucky for your date of birth – and which ones drain your time and capital.',
+      hi: 'अपनी मेहनत की पूँजी लगाने से पहले जानिए कि आपकी जन्म तिथि किस उद्योग, नौकरी या व्यापार के लिए स्वाभाविक रूप से शुभ है – और किससे बचना बेहतर है।',
+    },
     freeTitle: FREE_DOB,
   },
   'personal-year-consultancy': {
     icon: 'calendar', tag: { en: 'Birthday to birthday', hi: 'जन्मदिन से जन्मदिन तक' },
-    hook: { en: 'Know when to start, when to wait and when to act. Plan your year with your personal year, month and day numbers.', hi: 'जानिए कब शुरू करें, कब रुकें और कब कदम उठाएँ। अपने व्यक्तिगत वर्ष, माह और दिन के अंकों से साल की योजना बनाएँ।' },
+    hook: {
+      en: 'Timing decides whether hard work pays off or stalls. Get your birthday-to-birthday Personal Year, Month & Day roadmap so you launch, invest and act at the exact lucky window.',
+      hi: 'सही समय तय करता है कि मेहनत कब रंग लाएगी। अपना जन्मदिन-से-जन्मदिन व्यक्तिगत वर्ष, माह और दिन का रोडमैप पाएँ – ताकि आप शुभ समय पर ही बड़ा कदम उठाएँ।',
+    },
     freeTitle: FREE_DOB,
   },
   'signature-analysis': {
@@ -74,12 +104,18 @@ export const SERVICE_HERO: Record<string, ServiceHero> = {
   },
   'destiny-matrix-analysis': {
     icon: 'matrix', tag: { en: '22 arcana · Ladini method', hi: '22 आर्काना · लादिनी पद्धति' },
-    hook: { en: 'Your date of birth holds a map of your life – your talents, where money and love come from, the lesson you carry and what this year is about.', hi: 'आपकी जन्म तिथि में आपके जीवन का नक्शा है – आपकी प्रतिभा, धन और प्रेम कहाँ से आते हैं, आप कौन-सी सीख लेकर आए हैं और यह वर्ष किस बारे में है।' },
+    hook: {
+      en: 'Your date of birth hides a complete blueprint of your wealth channel, love blocks, karmic debts and life purpose. Decode your 22-Arcana Destiny Matrix with practical remedies today.',
+      hi: 'आपकी जन्म तिथि में आपके धन चैनल, प्रेम में बाधाओं, कर्मिक ऋण और जीवन उद्देश्य का पूरा नक्शा छिपा है। आज ही अपने 22-आर्काना डेस्टिनी मैट्रिक्स और उसके सरल उपाय जानें।',
+    },
     freeTitle: FREE_DOB,
   },
   'pythagorean-birth-chart': {
     icon: 'square', tag: { en: 'Pythagoras Square · Psychomatrix', hi: 'पाइथागोरस वर्ग · साइकोमैट्रिक्स' },
-    hook: { en: 'Nine qualities, eight life lines, one square from your date of birth – see what comes naturally to you and what to build.', hi: 'नौ गुण, आठ जीवन रेखाएँ, आपकी जन्म तिथि से एक वर्ग – देखें क्या आपको स्वाभाविक रूप से आता है और क्या विकसित करना है।' },
+    hook: {
+      en: 'Uncover your natural talents, character strengths and missing energies across all 9 cells & 8 life lines – and learn simple daily habits to balance your weakest traits.',
+      hi: 'सभी 9 खानों और 8 जीवन रेखाओं के माध्यम से अपनी जन्मजात प्रतिभा, स्वभाव और कमजोरियों को पहचानें – और उन्हें संतुलित करने की आसान दैनिक आदतें जानें।',
+    },
     freeTitle: FREE_DOB,
   },
 };

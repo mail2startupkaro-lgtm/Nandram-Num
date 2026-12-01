@@ -4,6 +4,7 @@
  * real end date the owner sets in Admin → Offer & leads, and the offer disappears by itself once that date passes.
  */
 import { getSetting, type OfferSettings } from '@/lib/admin/settings';
+export { TELEGRAM_HANDLE, TELEGRAM_ID, telegramUrl } from '@/lib/seo/site';
 
 export interface LiveOffer { endsAt: string; label: { en: string; hi: string } }
 
@@ -23,6 +24,3 @@ export async function getLiveOffer(): Promise<LiveOffer | null> {
 export function formatOfferEnd(iso: string, lang: 'en' | 'hi' = 'en') {
   return new Date(iso).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' IST';
 }
-
-/** WhatsApp for the funnel CTAs: CONTACT_WHATSAPP (digits with country code), else the consultancy number 88199-99374. */
-export const funnelWhatsapp = () => (process.env.CONTACT_WHATSAPP || '').replace(/\D/g, '') || '918819999374';

@@ -6,7 +6,8 @@
  * The full ranked name forms, all 11 features, corrections and the ideal signature stay in the paid report.
  */
 import * as React from 'react';
-import { Brush, CheckCircle2, ImageUp, Loader2, Lock, MessageCircle, PenLine, Sparkles, TriangleAlert, X } from 'lucide-react';
+import { Brush, CheckCircle2, ImageUp, Loader2, Lock, PenLine, Send, Sparkles, TriangleAlert, X } from 'lucide-react';
+import { telegramUrl } from '@/lib/seo/site';
 import { useApp } from '@/components/layout/providers';
 import { DrawPad } from '@/components/signature/draw-pad';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -28,7 +29,7 @@ const T = {
     rel: { friend: 'Friendly', neutral: 'Neutral', enemy: 'Not friendly' } as Record<string, string>, nature: { favourable: 'Favourable', mixed: 'Mixed', unfavourable: 'Unfavourable' } as Record<string, string>,
     findings: 'What we see in your signature', better: (cur: number, best: number) => `A better way to sign your name was found for your numbers (score ${best} vs ${cur} now). It is revealed in your full report.`, bestNow: 'Your current name form is already among the best for your numbers – the full report checks the visual side in detail.',
     locked: 'In your full report', lockedItems: ['All 11 signature features with what each means for you', 'Corrections in order of priority', 'The best way to sign your name – ranked options', 'Your ideal signature, step by step, with do’s and don’ts', 'Start dates, ink colour and a 21-day practice chart', 'Personality, career and money indications'],
-    book: 'Get the full analysis', wa: 'Ask on WhatsApp', nameErr: 'Please enter your name in English letters.', dobErr: 'Please enter a valid date of birth.', noInk: 'We could not find the signature in this photo – try a clearer photo on white paper.',
+    book: 'Get the full analysis', wa: 'Ask on Telegram', nameErr: 'Please enter your name in English letters.', dobErr: 'Please enter a valid date of birth.', noInk: 'We could not find the signature in this photo – try a clearer photo on white paper.',
     privacy: 'Free and instant. Your signature is checked in your browser and is not uploaded or saved.', supports: 'Supports', watch: 'Needs attention', neutralF: 'Neutral',
   },
   hi: {
@@ -39,7 +40,7 @@ const T = {
     rel: { friend: 'मित्र', neutral: 'सम', enemy: 'शत्रु' } as Record<string, string>, nature: { favourable: 'शुभ', mixed: 'मिश्रित', unfavourable: 'अशुभ' } as Record<string, string>,
     findings: 'आपके हस्ताक्षर में हमें क्या दिखा', better: (cur: number, best: number) => `आपके अंकों के लिए नाम लिखने का एक बेहतर तरीका मिला (स्कोर ${best}, अभी ${cur})। यह आपकी पूरी रिपोर्ट में बताया जाता है।`, bestNow: 'आपके नाम का वर्तमान रूप आपके अंकों के लिए पहले से अच्छे विकल्पों में है – पूरी रिपोर्ट दृश्य पक्ष की विस्तार से जाँच करती है।',
     locked: 'आपकी पूरी रिपोर्ट में', lockedItems: ['हस्ताक्षर की सभी 11 विशेषताएँ और आपके लिए उनका अर्थ', 'प्राथमिकता क्रम में सुधार', 'नाम लिखने का सबसे अच्छा तरीका – क्रमवार विकल्प', 'आपका आदर्श हस्ताक्षर, चरण-दर-चरण, करें और न करें सहित', 'आरंभ तिथियाँ, स्याही का रंग और 21 दिन का अभ्यास चार्ट', 'व्यक्तित्व, करियर और धन के संकेत'],
-    book: 'पूरा विश्लेषण पाएँ', wa: 'WhatsApp पर पूछें', nameErr: 'कृपया अपना नाम अंग्रेज़ी अक्षरों में लिखें।', dobErr: 'कृपया सही जन्म तिथि दें।', noInk: 'इस फ़ोटो में हस्ताक्षर नहीं मिला – सफ़ेद काग़ज़ पर साफ़ फ़ोटो लें।',
+    book: 'पूरा विश्लेषण पाएँ', wa: 'Telegram पर पूछें', nameErr: 'कृपया अपना नाम अंग्रेज़ी अक्षरों में लिखें।', dobErr: 'कृपया सही जन्म तिथि दें।', noInk: 'इस फ़ोटो में हस्ताक्षर नहीं मिला – सफ़ेद काग़ज़ पर साफ़ फ़ोटो लें।',
     privacy: 'मुफ़्त और तुरंत। आपका हस्ताक्षर आपके ब्राउज़र में ही जाँचा जाता है, अपलोड या सेव नहीं होता।', supports: 'सहायक', watch: 'ध्यान दें', neutralF: 'सामान्य',
   },
 };
@@ -58,7 +59,7 @@ const ORDER = ['underline', 'baseline', 'dots', 'ending', 'first', 'enclosure', 
 
 interface Out { numbers: SignatureNumbers; score: number; hasImage: boolean; findings: EffectiveFeature[]; annotated: string | null; noInk: boolean }
 
-export function SignatureQuickCheck({ whatsapp, priceText }: { whatsapp: string; priceText?: string }) {
+export function SignatureQuickCheck({ priceText }: { whatsapp?: string; priceText?: string }) {
   const { lang } = useApp();
   const t = T[lang];
   const [f, setF] = React.useState({ name: '', signed: '', dob: '' });
@@ -172,7 +173,7 @@ export function SignatureQuickCheck({ whatsapp, priceText }: { whatsapp: string;
               <ul className="grid gap-1.5 text-sm sm:grid-cols-2">{t.lockedItems.map((x) => <li key={x} className="flex gap-2 text-muted-foreground"><Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />{x}</li>)}</ul></div>
             <div className="flex flex-col gap-2">
               <a href="#book" className={buttonVariants({ variant: 'gold' })}><Sparkles className="h-4 w-4" />{t.book}{priceText ? ` · ${priceText}` : ''}</a>
-              <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hello Acharya ji, I checked my signature on myNumerologist.com (${f.name}) and want the full signature analysis.`)}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline' })}><MessageCircle className="h-4 w-4" />{t.wa}</a>
+              <a href={telegramUrl(`Hello Acharya ji, I checked my signature on myNumerologist.com (${f.name}) and want the full signature analysis.`)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline' })}><Send className="h-4 w-4 text-[#229ED9]" />{t.wa}</a>
             </div>
           </div>
         </div>

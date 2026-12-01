@@ -96,14 +96,14 @@ export function SignatureStudio({ preloadedOrder, onClearPreloadedOrder }: { pre
     setGoals(d.concerns ? d.concerns.split(',').map((s) => s.trim()).filter(Boolean) : []);
     setSamples([]); setObs({}); setRes(null); setCq(orderQuestions(d));
     const when = `${d.clientName ?? 'Client'} · ordered ${new Date(preloadedOrder.createdAt).toLocaleDateString('en-IN')}`;
-    setFromOrder(preloadedOrder.hasSignatureImage ? `${when} – loading the signature photo the client uploaded…` : `${when} – add the signature photos the client sent on WhatsApp`);
+    setFromOrder(preloadedOrder.hasSignatureImage ? `${when} – loading the signature photo the client uploaded…` : `${when} – add the signature photos the client sent on Telegram`);
     // The client's uploaded signature photo is added as the first sample and measured like any other.
     if (preloadedOrder.hasSignatureImage) {
       const orderId = preloadedOrder.id;
       api<{ image: string }>(`/api/admin/service-orders?image=${encodeURIComponent(orderId)}`).then(async ({ image }) => {
         const id = `order-${orderId}`;
         setSamples((s) => (s.some((x) => x.id === id) ? s : [{ id, dataUrl: image, source: 'photo' as const, metrics: null, annotated: null, width: 0, height: 0 }, ...s].slice(0, MAX_SAMPLES)));
-        setFromOrder(`${when} – the client's uploaded signature photo is added below; add more samples if they sent any on WhatsApp`);
+        setFromOrder(`${when} – the client's uploaded signature photo is added below; add more samples if they sent any on Telegram`);
         try { const m = await analyseSample(image, 'photo'); setSamples((s) => s.map((x) => (x.id === id ? { ...x, ...m } : x))); } catch { /* shown unmeasured */ }
       }).catch(() => setFromOrder(`${when} – the uploaded signature photo could not be loaded; download it from the order card`));
     }

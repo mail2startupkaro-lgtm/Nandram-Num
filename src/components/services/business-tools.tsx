@@ -7,7 +7,8 @@
  */
 import * as React from 'react';
 import { trackCalculatorUse } from '@/lib/client/analytics';
-import { Lock, MessageCircle, Search, Sparkles } from 'lucide-react';
+import { Lock, Search, Send, Sparkles } from 'lucide-react';
+import { telegramUrl } from '@/lib/seo/site';
 import { Bi } from '@/components/i18n/bi';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/form';
@@ -56,7 +57,7 @@ function CategoryPicker({ value, onChange, id }: { value: string | null; onChang
   );
 }
 
-export function BusinessQuickCheck({ whatsapp, bookHref = '#book' }: { whatsapp: string; bookHref?: string }) {
+export function BusinessQuickCheck({ bookHref = '#book' }: { whatsapp?: string; bookHref?: string }) {
   const [name, setName] = React.useState('');
   const [dob, setDob] = React.useState('');
   const [consider, setConsider] = React.useState<string | null>(null);
@@ -74,7 +75,7 @@ export function BusinessQuickCheck({ whatsapp, bookHref = '#book' }: { whatsapp:
   }
 
   const checked = res?.checked[0];
-  const wa = `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Namaste Acharya ji, I want the Business Compatibility Report. Name: ${name}, DOB: ${dob}${checked ? `, considering: ${checked.label}` : ''}`)}`;
+  const tg = telegramUrl(`Namaste Acharya ji, I want the Business Compatibility Report. Name: ${name}, DOB: ${dob}${checked ? `, considering: ${checked.label}` : ''}`);
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <form onSubmit={run} className="glass space-y-4 rounded-2xl border border-gold/30 p-5 sm:p-6">
@@ -119,7 +120,7 @@ export function BusinessQuickCheck({ whatsapp, bookHref = '#book' }: { whatsapp:
             </div>
             <div className="flex flex-wrap gap-2">
               <a href={bookHref} className={buttonVariants({ variant: 'gold', className: 'flex-1' })}><Sparkles className="h-4 w-4" /><Bi en="Get the full report" hi="पूरी रिपोर्ट पाएँ" /></a>
-              <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline', className: 'flex-1' })}><MessageCircle className="h-4 w-4 text-success" />WhatsApp</a>
+              <a href={tg} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline', className: 'flex-1' })}><Send className="h-4 w-4 text-[#229ED9]" />Telegram</a>
             </div>
           </div>
         )}

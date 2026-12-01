@@ -78,7 +78,7 @@ export function EmailMarketingAdmin({ initialLead, onCloseLeadModal }: EmailMark
     phone: initialLead?.phone || '+91 98765 43210',
     discountCode: 'LUCKY500',
     consultUrl: `https://www.mynumerologist.com/${EMAIL_TEMPLATES[0].serviceSlug}`,
-    whatsappUrl: 'https://wa.me/918819999374?text=Hello%20Acharya%20Ji%2C%20I%20want%20to%20consult%20regarding%20numerology',
+    whatsappUrl: 'https://t.me/MYNUMEROLOGIST8?text=Hello%20Acharya%20Ji%2C%20I%20want%20to%20consult%20regarding%20numerology',
   });
 
   // Sync variables if initialLead is provided
@@ -100,7 +100,7 @@ export function EmailMarketingAdmin({ initialLead, onCloseLeadModal }: EmailMark
     setVars((prev) => ({
       ...prev,
       consultUrl: `https://www.mynumerologist.com/${selectedTemplate.serviceSlug}`,
-      whatsappUrl: `https://wa.me/918819999374?text=${encodeURIComponent(
+      whatsappUrl: `https://t.me/MYNUMEROLOGIST8?text=${encodeURIComponent(
         `Hello Acharya Ji, I want to consult for ${selectedTemplate.serviceName.en} (Name: ${vars.name}, Moolank: ${vars.moolank}, Bhagyank: ${vars.bhagyank})`
       )}`,
     }));
@@ -165,7 +165,6 @@ export function EmailMarketingAdmin({ initialLead, onCloseLeadModal }: EmailMark
           language: aiLanguage,
           specialOffer: aiOffer,
           consultUrl: 'https://www.mynumerologist.com/services',
-          whatsappNumber: '918819999374',
         },
       });
       if (res.ok && res.script) {

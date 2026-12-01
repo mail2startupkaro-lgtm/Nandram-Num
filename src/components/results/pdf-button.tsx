@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { Check, Download, Mail, MessageCircle, MessageSquare, Smartphone, X } from 'lucide-react';
+import { Check, Download, Mail, MessageSquare, Send, Smartphone, X } from 'lucide-react';
 import type { NumerologyResult } from '@/lib/numerology';
 import type { Narrative } from '@/lib/narrative/service';
 import { useApp } from '@/components/layout/providers';
@@ -137,16 +137,12 @@ export function PdfButton({ result, narrative, reportId }: { result: NumerologyR
     }
   }
 
-  function handleOpenWhatsApp() {
-    const rawDigits = phoneInput.replace(/\D/g, '');
-    const validDigits = rawDigits.length >= 10 ? rawDigits.slice(-10) : '';
+  function handleShareTelegram() {
     const name = result.client.commonName || result.client.fullName || '';
     const shareUrl = reportId ? `${window.location.origin}/reading?report=${reportId}` : window.location.href;
-    const text = `Namaste ${name}, your Numerology Report from myNumerologist.com is ready. View and download your report here: ${shareUrl}`;
-    const waUrl = validDigits
-      ? `https://wa.me/91${validDigits}?text=${encodeURIComponent(text)}`
-      : `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    const text = `Namaste ${name}, your Numerology Report from myNumerologist.com is ready.`;
+    const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`;
+    window.open(tgUrl, '_blank', 'noopener,noreferrer');
   }
 
   return (
@@ -166,8 +162,8 @@ export function PdfButton({ result, narrative, reportId }: { result: NumerologyR
             <Smartphone className="h-4 w-4 text-primary" /> {hi ? 'SMS भेजें' : 'SMS'}
           </Button>
         )}
-        <Button variant="outline" onClick={handleOpenWhatsApp} className="text-success border-success/30 hover:bg-success/10" title={hi ? 'WhatsApp पर शेयर करें' : 'Share on WhatsApp'}>
-          <MessageCircle className="h-4 w-4" /> WhatsApp
+        <Button variant="outline" onClick={handleShareTelegram} className="text-[#229ED9] border-[#229ED9]/30 hover:bg-[#229ED9]/10" title={hi ? 'Telegram पर शेयर करें' : 'Share on Telegram'}>
+          <Send className="h-4 w-4" /> Telegram
         </Button>
       </div>
 

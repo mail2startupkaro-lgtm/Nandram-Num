@@ -37,7 +37,6 @@ export interface SignatureReportData {
 /** Contact details printed on the last page. Override with env vars for white-label use. */
 export interface ReportContact { whatsapp?: string; telegram?: string; website?: string; bio?: string }
 export const DEFAULT_CONTACT: ReportContact = {
-  whatsapp: process.env.EXPERT_WHATSAPP ?? '+91 88199 99374',
   telegram: process.env.EXPERT_TELEGRAM ?? '@MYNUMEROLOGIST8',
   website: process.env.BRAND_WEBSITE || (process.env.APP_URL || 'https://www.mynumerologist.com').replace(/\/$/, ''),
   bio: process.env.EXPERT_BIO,
@@ -73,7 +72,7 @@ const L = {
     practiceTips: ['Use the same pen and ink every day.', 'Sit straight and write on a flat surface.', 'Sign slowly for the first week, then at your normal speed.', 'From day 22, use the new signature on all new documents.'],
     expertNote: 'A note from me', sig: 'Signature',
     s8: 'About your numerologist', services: 'Other ways I can help you', servicesD: 'If you would like to go further, these readings work well alongside your signature correction.',
-    contact: 'Book or ask a question', whatsapp: 'WhatsApp', telegram: 'Telegram', website: 'Website', scanWa: 'Scan to chat on WhatsApp', scanWeb: 'Scan to see all services',
+    contact: 'Book or ask a question', telegram: 'Telegram', website: 'Website', scanTg: 'Scan to chat on Telegram', scanWeb: 'Scan to see all services',
     disclaimer: 'Signature analysis gives guidance based on the traditions of graphology and numerology. It is not medical, psychological, legal or financial advice. Results depend on your own effort and circumstances, and no outcome is guaranteed. Change bank and legal signatures only through the proper process.',
     madeLine: (by: string) => `Prepared by ${by} from your signature samples and your date of birth`, none: 'Nothing significant', day: 'Day',
     bioDefault: (name: string) => `${name} has practised numerology for more than 15 years, working with the Vedic, Chaldean and Lo Shu systems. He reads names, dates of birth, mobile numbers and signatures for individuals, families and business owners, and every report is checked by him before it is sent. He also holds regular live sessions on YouTube where viewers can have their mobile numbers read.`,
@@ -108,7 +107,7 @@ const L = {
     practiceTips: ['रोज़ एक ही पेन और स्याही का उपयोग करें।', 'सीधे बैठें और समतल सतह पर लिखें।', 'पहले हफ़्ते धीरे लिखें, फिर सामान्य गति से।', '22वें दिन से सभी नए दस्तावेज़ों पर नया हस्ताक्षर करें।'],
     expertNote: 'मेरी ओर से एक बात', sig: 'हस्ताक्षर',
     s8: 'आपके अंक ज्योतिषी', services: 'मैं और कैसे मदद कर सकता हूँ', servicesD: 'अगर आप और आगे जानना चाहें, तो ये सेवाएँ हस्ताक्षर सुधार के साथ अच्छी तरह काम करती हैं।',
-    contact: 'बुक करें या सवाल पूछें', whatsapp: 'व्हाट्सऐप', telegram: 'टेलीग्राम', website: 'वेबसाइट', scanWa: 'व्हाट्सऐप पर बात करने के लिए स्कैन करें', scanWeb: 'सभी सेवाएँ देखने के लिए स्कैन करें',
+    contact: 'बुक करें या सवाल पूछें', telegram: 'टेलीग्राम', website: 'वेबसाइट', scanTg: 'टेलीग्राम पर बात करने के लिए स्कैन करें', scanWeb: 'सभी सेवाएँ देखने के लिए स्कैन करें',
     disclaimer: 'हस्ताक्षर विश्लेषण हस्तलेख विज्ञान और अंक ज्योतिष की परंपराओं पर आधारित मार्गदर्शन है। यह चिकित्सा, मनोवैज्ञानिक, कानूनी या वित्तीय सलाह नहीं है। परिणाम आपके प्रयास और परिस्थितियों पर निर्भर करते हैं; किसी परिणाम की गारंटी नहीं है। बैंक और कानूनी हस्ताक्षर केवल उचित प्रक्रिया से ही बदलें।',
     madeLine: (by: string) => `${by} द्वारा आपके हस्ताक्षर के नमूनों और जन्म तिथि से तैयार`, none: 'कोई विशेष नहीं', day: 'दिन',
     bioDefault: (name: string) => `${name} 15 वर्षों से अधिक समय से अंक ज्योतिष का अभ्यास कर रहे हैं और वैदिक, कैल्डियन तथा लो शू पद्धतियों से काम करते हैं। वे व्यक्तियों, परिवारों और व्यापारियों के लिए नाम, जन्म तिथि, मोबाइल नंबर और हस्ताक्षर का विश्लेषण करते हैं, और हर रिपोर्ट भेजने से पहले स्वयं जाँचते हैं। वे यूट्यूब पर नियमित लाइव सत्र भी करते हैं, जहाँ दर्शक अपने मोबाइल नंबर की जाँच करवा सकते हैं।`,
@@ -396,7 +395,7 @@ export function buildSignatureReportHtml(d: SignatureReportData, t: PdfTheme, b:
     <div class="cta"><div><h4>${esc(l.contact)}</h4>
         ${contact.telegram ? `<div class="ln"><b>${esc(l.telegram)}</b>${esc(contact.telegram)}</div>` : ''}
         ${site ? `<div class="ln"><b>${esc(l.website)}</b>${esc(site)}</div>` : ''}</div>
-      ${extras.qrWhatsapp ? `<div><div class="qr">${extras.qrWhatsapp}</div><div class="cap">${esc(lang === 'hi' ? 'टेलीग्राम पर बात करने के लिए स्कैन करें' : 'Scan to chat on Telegram')}</div></div>` : '<div></div>'}
+      ${extras.qrWhatsapp ? `<div><div class="qr">${extras.qrWhatsapp}</div><div class="cap">${esc(l.scanTg)}</div></div>` : '<div></div>'}
       ${extras.qrWebsite ? `<div><div class="qr">${extras.qrWebsite}</div><div class="cap">${esc(l.scanWeb)}</div></div>` : '<div></div>'}
     </div>
     <p class="disc">${esc(l.disclaimer)}</p>

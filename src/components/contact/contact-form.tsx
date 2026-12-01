@@ -1,7 +1,8 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Clock, HelpCircle, Mail, MessageCircle, Phone, Send, Sparkles, Wrench } from 'lucide-react';
+import { CheckCircle2, Clock, HelpCircle, Mail, Phone, Send, Sparkles, Wrench } from 'lucide-react';
+import { TELEGRAM_ID, telegramUrl } from '@/lib/seo/site';
 import { useApp } from '@/components/layout/providers';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/form';
@@ -19,8 +20,8 @@ const T = {
     subject: { service: 'Which service?', support: 'What do you need help with?', other: 'Subject' }, choose: 'Choose…', message: 'Your message', messagePh: 'Tell us how we can help. For a reading, you can mention your date of birth and the question you have.',
     count: (n: number) => `${n}/3000`, send: 'Send message', sending: 'Sending…', privacy: 'Please do not share Aadhaar, bank or card numbers in this form.',
     okTitle: 'Thank you! Your message has been received.', okText: (r: string) => `Reference: ${r}. Our team will contact you on your mobile number within 24 hours (Monday–Saturday).`, another: 'Send another message', reading: 'Meanwhile, get your free reading',
-    errors: { PHONE_INVALID: 'Please enter a valid mobile number.', name: 'Please enter your name (at least 2 letters).', email: 'Please enter a valid email or leave it empty.', message: 'Please write a short message (at least 5 characters).', subject: 'Please choose an option.', TOO_MANY: 'Too many messages from this connection. Please try again later.', generic: 'Could not send your message. Please try again or contact us on WhatsApp.' },
-    other: 'Other ways to reach us', wa: 'Chat on WhatsApp', waSub: 'Quickest reply', mail: 'Email', call: 'Phone', hours: 'Hours', hoursText: 'Monday–Saturday, 10 am – 7 pm IST', faqs: 'Quick answers',
+    errors: { PHONE_INVALID: 'Please enter a valid mobile number.', name: 'Please enter your name (at least 2 letters).', email: 'Please enter a valid email or leave it empty.', message: 'Please write a short message (at least 5 characters).', subject: 'Please choose an option.', TOO_MANY: 'Too many messages from this connection. Please try again later.', generic: `Could not send your message. Please try again or contact us on Telegram (${TELEGRAM_ID}).` },
+    other: 'Other ways to reach us', tg: 'Chat on Telegram', tgSub: `${TELEGRAM_ID} · Quickest reply`, mail: 'Email', call: 'Phone', hours: 'Hours', hoursText: 'Monday–Saturday, 10 am – 7 pm IST', faqs: 'Quick answers',
     faq: [['How soon will I get a reply?', 'Usually within a few hours and always within 24 hours on working days.'], ['Can I get my report in Hindi?', 'Yes. Every report is available in English, Hindi or Hinglish.'], ['I paid but my plan is not active.', 'UPI payments can take a few minutes. If it is still not active after 30 minutes, choose Support → Payment and send us your order details.']] as [string, string][],
     free: 'Try the free calculators', freeSub: 'Moolank, Bhagyank, Lo Shu grid, name and mobile number – instant and free.',
   },
@@ -31,15 +32,15 @@ const T = {
     subject: { service: 'कौन-सी सेवा?', support: 'किस बात में मदद चाहिए?', other: 'विषय' }, choose: 'चुनें…', message: 'आपका संदेश', messagePh: 'बताएँ हम आपकी कैसे मदद कर सकते हैं। रीडिंग के लिए आप अपनी जन्म तिथि और अपना प्रश्न लिख सकते हैं।',
     count: (n: number) => `${n}/3000`, send: 'संदेश भेजें', sending: 'भेजा जा रहा है…', privacy: 'कृपया इस फ़ॉर्म में आधार, बैंक या कार्ड नंबर न लिखें।',
     okTitle: 'धन्यवाद! आपका संदेश हमें मिल गया है।', okText: (r: string) => `संदर्भ: ${r}। हमारी टीम 24 घंटे के भीतर (सोमवार–शनिवार) आपके मोबाइल नंबर पर संपर्क करेगी।`, another: 'एक और संदेश भेजें', reading: 'तब तक अपनी मुफ़्त रीडिंग पाएँ',
-    errors: { PHONE_INVALID: 'कृपया मान्य मोबाइल नंबर दर्ज करें।', name: 'कृपया अपना नाम लिखें (कम से कम 2 अक्षर)।', email: 'कृपया मान्य ईमेल लिखें या इसे ख़ाली छोड़ दें।', message: 'कृपया छोटा-सा संदेश लिखें (कम से कम 5 अक्षर)।', subject: 'कृपया एक विकल्प चुनें।', TOO_MANY: 'इस कनेक्शन से बहुत अधिक संदेश भेजे गए हैं। कृपया कुछ देर बाद प्रयास करें।', generic: 'संदेश नहीं भेजा जा सका। कृपया फिर प्रयास करें या WhatsApp पर संपर्क करें।' },
-    other: 'संपर्क के अन्य तरीक़े', wa: 'WhatsApp पर बात करें', waSub: 'सबसे जल्दी उत्तर', mail: 'ईमेल', call: 'फ़ोन', hours: 'समय', hoursText: 'सोमवार–शनिवार, सुबह 10 – शाम 7 बजे (IST)', faqs: 'त्वरित उत्तर',
+    errors: { PHONE_INVALID: 'कृपया मान्य मोबाइल नंबर दर्ज करें।', name: 'कृपया अपना नाम लिखें (कम से कम 2 अक्षर)।', email: 'कृपया मान्य ईमेल लिखें या इसे ख़ाली छोड़ दें।', message: 'कृपया छोटा-सा संदेश लिखें (कम से कम 5 अक्षर)।', subject: 'कृपया एक विकल्प चुनें।', TOO_MANY: 'इस कनेक्शन से बहुत अधिक संदेश भेजे गए हैं। कृपया कुछ देर बाद प्रयास करें।', generic: `संदेश नहीं भेजा जा सका। कृपया फिर प्रयास करें या Telegram (${TELEGRAM_ID}) पर संपर्क करें।` },
+    other: 'संपर्क के अन्य तरीक़े', tg: 'Telegram पर बात करें', tgSub: `${TELEGRAM_ID} · सबसे जल्दी उत्तर`, mail: 'ईमेल', call: 'फ़ोन', hours: 'समय', hoursText: 'सोमवार–शनिवार, सुबह 10 – शाम 7 बजे (IST)', faqs: 'त्वरित उत्तर',
     faq: [['उत्तर कितनी जल्दी मिलेगा?', 'आमतौर पर कुछ घंटों में, और कार्य-दिवसों पर हमेशा 24 घंटे के भीतर।'], ['क्या मेरी रिपोर्ट हिंदी में मिल सकती है?', 'हाँ। हर रिपोर्ट अंग्रेज़ी, हिंदी या हिंग्लिश में उपलब्ध है।'], ['भुगतान हो गया पर प्लान सक्रिय नहीं हुआ।', 'UPI भुगतान में कुछ मिनट लग सकते हैं। 30 मिनट बाद भी सक्रिय न हो तो सहायता → भुगतान चुनकर अपने ऑर्डर का विवरण भेजें।']] as [string, string][],
     free: 'मुफ़्त कैलकुलेटर आज़माएँ', freeSub: 'मूलांक, भाग्यांक, लो शू ग्रिड, नाम और मोबाइल नंबर – तुरंत और मुफ़्त।',
   },
 };
 const ICON = { service: Sparkles, support: Wrench, other: HelpCircle } as const;
 
-export function ContactForm({ whatsapp, email, phone }: { whatsapp: string | null; email: string | null; phone: string | null }) {
+export function ContactForm({ telegram, email, phone }: { telegram?: string | null; whatsapp?: string | null; email: string | null; phone: string | null }) {
   const abroad = useDisplayCurrency() === 'USD';
   const tz = useTimeZone();
   const { lang, me } = useApp();
@@ -152,7 +153,7 @@ export function ContactForm({ whatsapp, email, phone }: { whatsapp: string | nul
         <div className="glass rounded-2xl border border-gold/25 p-5">
           <h2 className="mb-3 font-serif text-lg font-semibold">{t.other}</h2>
           <ul className="space-y-3 text-sm">
-            {whatsapp && <li><a href={`https://wa.me/${whatsapp}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-lg border border-success/40 bg-success/10 p-3 hover:brightness-110"><MessageCircle className="h-5 w-5 text-success" /><span><b>{t.wa}</b><span className="block text-xs text-muted-foreground">{t.waSub}</span></span></a></li>}
+            <li><a href={telegramUrl(lang === 'hi' ? 'नमस्ते, मुझे अंक ज्योतिष सेवा के बारे में पूछना है।' : 'Hello, I have a question about a numerology service.')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-lg border border-[#229ED9]/40 bg-[#229ED9]/10 p-3 hover:brightness-110"><Send className="h-5 w-5 text-[#229ED9]" /><span><b>{t.tg}</b><span className="block text-xs text-muted-foreground">{telegram ? `${telegram} · ${lang === 'hi' ? 'सबसे जल्दी उत्तर' : 'Quickest reply'}` : t.tgSub}</span></span></a></li>
             {email && <li className="flex items-center gap-3"><Mail className="h-4 w-4 text-gold" /><span><span className="block text-xs text-muted-foreground">{t.mail}</span><a href={`mailto:${email}`} className="hover:text-gold">{email}</a></span></li>}
             {phone && <li className="flex items-center gap-3"><Phone className="h-4 w-4 text-gold" /><span><span className="block text-xs text-muted-foreground">{t.call}</span><a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="hover:text-gold">{phone}</a></span></li>}
             <li className="flex items-center gap-3"><Clock className="h-4 w-4 text-gold" /><span><span className="block text-xs text-muted-foreground">{t.hours}</span>{t.hoursText}{!isIST(tz) && <span className="block text-xs text-muted-foreground">{lang === 'hi' ? `आपके समय में: ${istHourIn(tz, 10, 'hi')} – ${istHourIn(tz, 19, 'hi')}` : `Your time: ${istHourIn(tz, 10)} – ${istHourIn(tz, 19)}`}</span>}</span></li>

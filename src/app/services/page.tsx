@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { serviceUsd } from '@/lib/billing/currency';
 import Link from 'next/link';
-import { ArrowRight, Award, BadgePercent, CheckCircle2, Clock, Eye, FileText, Gift, Languages, LockKeyhole, MessageCircle, Send, ShieldCheck, UserCheck } from 'lucide-react';
+import { ArrowRight, Award, BadgePercent, CheckCircle2, Clock, Eye, FileText, Gift, Languages, LockKeyhole, Send, ShieldCheck, UserCheck } from 'lucide-react';
 import { AcharyaProfile } from '@/components/blog/blog-parts';
 import { Bi, BiBlock } from '@/components/i18n/bi';
 import { BookService, ServiceReturnBanner, type PublicService } from '@/components/services/book-service';
@@ -9,12 +9,12 @@ import { formatInr as inr } from '@/lib/billing/plans';
 import { DEFAULT_SERVICES, isPayable, listServices } from '@/lib/billing/services';
 import { servicePageByCode } from '@/lib/service-pages';
 import type { Service } from '@/lib/db/schema';
-import { abs, EXPERT, jsonLd as toLd } from '@/lib/seo/site';
+import { abs, EXPERT, jsonLd as toLd, TELEGRAM_ID, telegramUrl } from '@/lib/seo/site';
 import { ServicePrice, serviceReal } from '@/components/services/service-price';
 import { DeliveredReportsBanner } from '@/components/services/delivered-reports-banner';
 import { RecentPurchasePopup } from '@/components/services/recent-purchase-popup';
 import { LeadForm, OfferCountdown, SampleReports, StickyCta, type FunnelService } from '@/components/services/funnel';
-import { formatOfferEnd, funnelWhatsapp, getLiveOffer } from '@/lib/funnel/offer';
+import { formatOfferEnd, getLiveOffer } from '@/lib/funnel/offer';
 import { SERVICE_SAMPLES } from '@/lib/service-samples';
 
 export const metadata: Metadata = {
@@ -35,12 +35,12 @@ const STEPS = [
   { icon: FileText, en: ['Choose a service', 'Pick the service you need and click Book & pay.'], hi: ['सेवा चुनें', 'अपनी ज़रूरत की सेवा चुनें और "बुक करें और भुगतान करें" दबाएँ।'] },
   { icon: LockKeyhole, en: ['Share details & pay', 'Enter the date of birth and names, then pay securely by UPI, card or net banking – or by international card from outside India.'], hi: ['विवरण दें और भुगतान करें', 'जन्म तिथि और नाम दर्ज करें, फिर UPI, कार्ड या नेट बैंकिंग से सुरक्षित भुगतान करें। भारत के बाहर से अंतरराष्ट्रीय कार्ड द्वारा भी भुगतान कर सकते हैं।'] },
   { icon: Clock, en: ['Personal analysis', 'Acharya Nandram studies your numbers himself – no generic copy-paste text.'], hi: ['व्यक्तिगत विश्लेषण', 'आचार्य नंदराम स्वयं आपके अंकों का अध्ययन करते हैं – कोई सामान्य कॉपी-पेस्ट पाठ नहीं।'] },
-  { icon: Send, en: ['Delivered to you', 'Your result arrives on email and WhatsApp within the delivery time shown.'], hi: ['आप तक डिलीवरी', 'आपका परिणाम बताए गए समय में ईमेल और WhatsApp पर पहुँचता है।'] },
+  { icon: Send, en: ['Delivered to you', `Your result arrives on email and Telegram (${TELEGRAM_ID}) within the delivery time shown.`], hi: ['आप तक डिलीवरी', `आपका परिणाम बताए गए समय में ईमेल और Telegram (${TELEGRAM_ID}) पर पहुँचता है।`] },
 ];
 
 const FAQ: { en: [string, string]; hi: [string, string] }[] = [
   { en: ['How do I pay?', 'Online through Cashfree Payments by UPI, debit or credit card or net banking. You get an invoice receipt immediately. Clients outside India can pay by international card, in US dollars where a $ fee is shown.'], hi: ['भुगतान कैसे करें?', 'Cashfree Payments के माध्यम से UPI, डेबिट या क्रेडिट कार्ड अथवा नेट बैंकिंग द्वारा ऑनलाइन। भुगतान के साथ आपको तुरंत इनवॉइस रसीद मिलती है। भारत के बाहर के क्लाइंट अंतरराष्ट्रीय कार्ड से भुगतान कर सकते हैं (जहाँ $ शुल्क दिखाया गया है, वहाँ अमेरिकी डॉलर में)।'] },
-  { en: ['How will I receive my analysis?', 'On the email and WhatsApp number you give while booking, within the delivery time shown for the service. You can also see the status under My account.'], hi: ['मुझे विश्लेषण कैसे मिलेगा?', 'बुकिंग के समय दिए गए ईमेल और WhatsApp नंबर पर, सेवा के लिए बताए गए समय में। स्थिति "मेरा खाता" में भी देख सकते हैं।'] },
+  { en: ['How will I receive my analysis?', `On your email and Telegram (${TELEGRAM_ID}) within the delivery time shown for the service. You can also see the status under My account.`], hi: ['मुझे विश्लेषण कैसे मिलेगा?', `आपके ईमेल और Telegram (${TELEGRAM_ID}) पर, सेवा के लिए बताए गए समय में। स्थिति "मेरा खाता" में भी देख सकते हैं।`] },
   { en: ['In which language?', 'English, Hindi or Hinglish – mention your choice in the notes.'], hi: ['किस भाषा में?', 'अंग्रेज़ी, हिंदी या हिंग्लिश – अपनी पसंद टिप्पणी में लिखें।'] },
   { en: ['How is this different from the Complete Life Report plans?', 'The Complete Life Report follows a standard format and is ready about 2 hours after you submit it. These services are prepared personally by Acharya Nandram and answer your own questions.'], hi: ['संपूर्ण जीवन रिपोर्ट प्लान से क्या अंतर है?', 'संपूर्ण जीवन रिपोर्ट एक मानक प्रारूप में होती है और जमा करने के लगभग 2 घंटे बाद तैयार होती है। ये सेवाएँ आचार्य नंदराम स्वयं तैयार करते हैं और आपके अपने प्रश्नों के उत्तर देती हैं।'] },
   { en: ['Is my information safe?', 'Yes. Your details are stored encrypted, used only for your analysis and never sold or shared.'], hi: ['क्या मेरी जानकारी सुरक्षित है?', 'हाँ। आपकी जानकारी एन्क्रिप्टेड रखी जाती है, केवल आपके विश्लेषण के लिए उपयोग होती है और कभी बेची या साझा नहीं की जाती।'] },
@@ -50,7 +50,7 @@ const WHY = [
   { icon: UserCheck, en: ['Read by a person, not a machine', 'Acharya Nandram studies every chart himself and answers your own questions.'], hi: ['मशीन नहीं, व्यक्ति द्वारा पढ़ा गया', 'आचार्य नंदराम हर चार्ट स्वयं पढ़ते हैं और आपके अपने प्रश्नों के उत्तर देते हैं।'] },
   { icon: Award, en: ['15+ years of practice', 'Vedic, Chaldean and Lo Shu methods combined in one clear reading.'], hi: ['15+ वर्षों का अनुभव', 'वैदिक, कैल्डियन और लो शू पद्धतियाँ एक स्पष्ट रीडिंग में।'] },
   { icon: Gift, en: ['Remedies you can follow', 'Colours, days, placement and habits – no costly rituals or gemstones pushed.'], hi: ['अपनाने योग्य उपाय', 'रंग, दिन, स्थान और आदतें – कोई महँगे अनुष्ठान या रत्न नहीं थोपे जाते।'] },
-  { icon: Languages, en: ['Your language', 'English, Hindi or Hinglish – delivered on email and WhatsApp.'], hi: ['आपकी भाषा', 'अंग्रेज़ी, हिंदी या हिंग्लिश – ईमेल और WhatsApp पर।'] },
+  { icon: Languages, en: ['Your language', 'English, Hindi or Hinglish – delivered on email and Telegram.'], hi: ['आपकी भाषा', 'अंग्रेज़ी, हिंदी या हिंग्लिश – ईमेल और Telegram पर।'] },
 ];
 
 function Card({ s, lang }: { s: PublicService; lang: 'en' | 'hi' }) {
@@ -69,7 +69,6 @@ const pctOff = (s: PublicService) => { if (!s.pricePaise) return 0; const r = se
 
 export default async function ServicesPage() {
   const [list, offer] = await Promise.all([load(), getLiveOffer()]);
-  const wa = funnelWhatsapp();
   const funnelServices: FunnelService[] = list.map((s) => ({ code: s.code, name: { en: s.en.name, hi: s.hi.name } }));
   const samples = SERVICE_SAMPLES.filter((x) => list.some((s) => s.code === x.code));
   const maxOff = Math.max(0, ...list.map(pctOff));
@@ -108,7 +107,7 @@ export default async function ServicesPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold"><Bi en="Free · 30 seconds" hi="मुफ़्त · 30 सेकंड" /></p>
           <h2 className="mt-1 font-cinzel text-2xl font-bold"><Bi en="Get your free mini-reading" hi="अपनी मुफ़्त मिनी-रीडिंग पाएँ" /></h2>
           <p className="mb-4 mt-1 text-sm text-muted-foreground"><Bi en="See your Moolank and Bhagyank instantly and unlock every sample report below." hi="अपना मूलांक और भाग्यांक तुरंत देखें और नीचे की हर नमूना रिपोर्ट खोलें।" /></p>
-          <LeadForm services={funnelServices} whatsapp={wa} />
+          <LeadForm services={funnelServices} />
         </div>
       </header>
 
@@ -156,7 +155,7 @@ export default async function ServicesPage() {
             <h2 id="smp-h" className="font-cinzel text-3xl font-bold"><Bi en="Sample Report for Every Service" hi="हर सेवा की नमूना रिपोर्ट" /></h2>
             <p className="mx-auto mt-2 max-w-2xl text-muted-foreground"><Bi en="Real pages from each report type, made for a fictional client with the same method used for yours." hi="हर रिपोर्ट प्रकार के वास्तविक पृष्ठ, एक काल्पनिक क्लाइंट के लिए उसी पद्धति से बने जिससे आपकी रिपोर्ट बनती है।" /></p>
           </div>
-          <SampleReports samples={samples} services={funnelServices} whatsapp={wa} />
+          <SampleReports samples={samples} services={funnelServices} />
         </section>
       )}
 
@@ -184,10 +183,10 @@ export default async function ServicesPage() {
 
       <section className="rounded-2xl border-2 border-gold/50 bg-gradient-to-br from-maroon/30 via-card/80 to-gold/15 p-6 text-center sm:p-10">
         <h2 className="font-cinzel text-3xl font-bold"><Bi en="Not Sure Which Service You Need?" hi="तय नहीं कर पा रहे कौन-सी सेवा लें?" /></h2>
-        <p className="mx-auto mt-2 max-w-xl text-muted-foreground"><Bi en="Start with your free mini-reading, or send your date of birth on WhatsApp and Acharya Nandram's team will suggest the right service." hi="अपनी मुफ़्त मिनी-रीडिंग से शुरू करें, या WhatsApp पर जन्म तिथि भेजें – आचार्य नंदराम की टीम सही सेवा सुझाएगी।" /></p>
+        <p className="mx-auto mt-2 max-w-xl text-muted-foreground"><Bi en={`Start with your free mini-reading, or send your date of birth on Telegram (${TELEGRAM_ID}) and Acharya Nandram's team will suggest the right service.`} hi={`अपनी मुफ़्त मिनी-रीडिंग से शुरू करें, या Telegram (${TELEGRAM_ID}) पर जन्म तिथि भेजें – आचार्य नंदराम की टीम सही सेवा सुझाएगी।`} /></p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <a href="#free-reading" className="inline-flex h-12 items-center gap-2 rounded-md bg-gradient-to-r from-gold to-amber-500 px-6 font-semibold text-black hover:brightness-110"><Gift className="h-4 w-4" /><Bi en="Free mini-reading" hi="मुफ़्त मिनी-रीडिंग" /></a>
-          <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-md bg-success px-6 font-semibold text-white hover:brightness-110"><MessageCircle className="h-4 w-4" /><Bi en="Ask on WhatsApp" hi="WhatsApp पर पूछें" /></a>
+          <a href={telegramUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-md bg-[#229ED9] px-6 font-semibold text-white hover:brightness-110"><Send className="h-4 w-4" /><Bi en={`Ask on Telegram (${TELEGRAM_ID})`} hi={`Telegram पर पूछें (${TELEGRAM_ID})`} /></a>
         </div>
       </section>
 
@@ -199,7 +198,7 @@ export default async function ServicesPage() {
         {FAQ.map((f) => <details key={f.en[0]} className="glass rounded-lg p-4"><summary className="cursor-pointer font-medium"><Bi en={f.en[0]} hi={f.hi[0]} /></summary><p className="mt-2 text-sm text-muted-foreground"><Bi en={f.en[1]} hi={f.hi[1]} /></p></details>)}
         <p className="text-center text-xs text-muted-foreground"><Bi en={<>See our <Link href="/refund" className="underline">Refund Policy</Link> and <Link href="/terms" className="underline">Terms of Service</Link>. and <Link href="/disclaimer" className="underline">Numerology Disclaimer</Link>. Numerology is guidance, not a substitute for medical, legal or financial advice.</>} hi={<>हमारी <Link href="/refund" className="underline">रिफ़ंड नीति</Link> और <Link href="/terms" className="underline">सेवा की शर्तें</Link> देखें। साथ ही <Link href="/disclaimer" className="underline">अंक ज्योतिष अस्वीकरण</Link> पढ़ें। अंक ज्योतिष मार्गदर्शन है, चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं।</>} /></p>
       </section>
-      <StickyCta whatsapp={wa} />
+      <StickyCta />
       <RecentPurchasePopup bookHref="#services" />
     </div>
   );

@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, BadgeCheck, CheckCircle2, Clock, FileText, Languages, Lock, MessageCircle, Palette, PenTool, Send, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, BadgeCheck, CheckCircle2, Clock, FileText, Languages, Lock, Palette, PenTool, Send, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { Bi } from '@/components/i18n/bi';
 import { DisclaimerNote } from '@/components/legal/disclaimer-note';
 import { HeroArt } from '@/components/services/hero-art';
 import { DEFAULT_SERVICES, getService, isPayable } from '@/lib/billing/services';
 import { serviceUsd } from '@/lib/billing/currency';
-import { funnelWhatsapp } from '@/lib/funnel/offer';
 import { PRO_ADDONS, PRO_FROM, PRO_PACKS, PRO_REPORTS, inrFmt, packPrice, usdFmt } from '@/lib/pro-reports';
-import { SITE_URL, abs, jsonLd } from '@/lib/seo/site';
+import { SITE_URL, TELEGRAM_ID, abs, jsonLd, telegramUrl } from '@/lib/seo/site';
 
 const PATH = '/white-label-numerology-reports';
 const TITLE = 'White-Label Numerology Reports for Numerologists';
@@ -55,7 +54,7 @@ const TIERS = [
 
 const STEPS = [
   { icon: Palette, en: ['Share your brand once', 'Send your logo, brand colours, name and contact details. We set up your report design.'], hi: ['एक बार अपना ब्रांड दें', 'अपना लोगो, ब्रांड रंग, नाम और संपर्क विवरण भेजें। हम आपकी रिपोर्ट डिज़ाइन तैयार करते हैं।'] },
-  { icon: Send, en: ["Send your client's details", 'Name, date of birth and the details the report needs – on WhatsApp or email, one or many at a time.'], hi: ['क्लाइंट का विवरण भेजें', 'नाम, जन्म तिथि और रिपोर्ट के लिए ज़रूरी विवरण – WhatsApp या ईमेल पर, एक या कई एक साथ।'] },
+  { icon: Send, en: ["Send your client's details", `Name, date of birth and the details the report needs – on Telegram (${TELEGRAM_ID}) or email, one or many at a time.`], hi: ['क्लाइंट का विवरण भेजें', `नाम, जन्म तिथि और रिपोर्ट के लिए ज़रूरी विवरण – Telegram (${TELEGRAM_ID}) या ईमेल पर, एक या कई एक साथ।`] },
   { icon: ShieldCheck, en: ['We prepare and check it', "Calculated with our tested engine, then reviewed by Acharya Nandram's team before it leaves us."], hi: ['हम तैयार करके जाँचते हैं', 'हमारे परीक्षित इंजन से गणना, फिर भेजने से पहले आचार्य नंदराम की टीम द्वारा जाँच।'] },
   { icon: FileText, en: ['You deliver it as your own', 'You receive the branded PDF in 2–3 working days (24 hours with express) and share it with your client.'], hi: ['आप इसे अपनी रिपोर्ट के रूप में दें', 'आपको 2–3 कार्य-दिवसों (एक्सप्रेस में 24 घंटे) में ब्रांडेड PDF मिलती है और आप इसे क्लाइंट को देते हैं।'] },
 ];
@@ -74,7 +73,7 @@ const FAQ: { en: [string, string]; hi: [string, string] }[] = [
   { en: ['Can I set my own price for my clients?', 'Yes. You buy at the trade price and charge your clients whatever you choose. Most consultants charge at least our own retail price.'], hi: ['क्या मैं अपने क्लाइंट के लिए अपना मूल्य तय कर सकता हूँ?', 'हाँ। आप ट्रेड मूल्य पर खरीदते हैं और अपने क्लाइंट से जो चाहें वह शुल्क लेते हैं। अधिकांश परामर्शदाता कम से कम हमारा खुदरा मूल्य लेते हैं।'] },
   { en: ['How do I pay?', 'Pay per order or buy a pack in advance by UPI, card or bank transfer. You receive a proper invoice receipt. Consultants outside India pay in US dollars.'], hi: ['भुगतान कैसे करें?', 'हर ऑर्डर पर भुगतान करें या UPI, कार्ड या बैंक ट्रांसफ़र से पहले पैक खरीदें। आपको विधिवत इनवॉइस रसीद मिलती है। भारत के बाहर के परामर्शदाता अमेरिकी डॉलर में भुगतान करते हैं।'] },
   { en: ['How fast will I get the reports?', 'Standard delivery is 2–3 working days. Express delivery within 24 hours costs 50% extra, and is included free in the Studio pack.'], hi: ['रिपोर्ट कितनी जल्दी मिलेगी?', 'सामान्य डिलीवरी 2–3 कार्य-दिवस। 24 घंटे में एक्सप्रेस डिलीवरी 50% अतिरिक्त है, और स्टूडियो पैक में मुफ़्त शामिल है।'] },
-  { en: ['Can I see a sample first?', 'Yes. Ask on WhatsApp and we will send you a sample report so you can check the quality and layout before your first order.'], hi: ['क्या मैं पहले नमूना देख सकता हूँ?', 'हाँ। WhatsApp पर पूछें, हम आपको नमूना रिपोर्ट भेजेंगे ताकि पहले ऑर्डर से पहले आप गुणवत्ता और लेआउट देख सकें।'] },
+  { en: ['Can I see a sample first?', `Yes. Ask on Telegram (${TELEGRAM_ID}) and we will send you a sample report so you can check the quality and layout before your first order.`], hi: ['क्या मैं पहले नमूना देख सकता हूँ?', `हाँ। Telegram (${TELEGRAM_ID}) पर पूछें, हम आपको नमूना रिपोर्ट भेजेंगे ताकि पहले ऑर्डर से पहले आप गुणवत्ता और लेआउट देख सकें।`] },
   { en: ['Can I mix report types in a pack?', 'Yes. Pack discounts apply to any mix of report types, and the reports can be used over 12 months.'], hi: ['क्या पैक में अलग-अलग रिपोर्ट ले सकते हैं?', 'हाँ। पैक छूट किसी भी रिपोर्ट मिश्रण पर लागू होती है, और रिपोर्ट 12 महीनों में उपयोग की जा सकती हैं।'] },
 ];
 
@@ -104,9 +103,7 @@ function Money({ inr, usd, className }: { inr: number | null; usd: number | null
 
 export default async function WhiteLabelPage() {
   const retail = await retailPrices();
-  const wa = funnelWhatsapp();
-  const waLink = (msg: string) => `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
-  const sampleWa = waLink('Namaste Acharya ji, I am a numerology professional. Please send me a sample white-label report and your trade price list.');
+  const sampleTg = telegramUrl('Namaste Acharya ji, I am a numerology professional. Please send me a sample white-label report and your trade price list.');
   const ld = [
     { '@context': 'https://schema.org', '@type': 'Service', name: 'White-label numerology reports for professionals', serviceType: 'White-label numerology report generation', url: abs(PATH), description: DESC,
       provider: { '@id': `${SITE_URL}/#org` }, audience: { '@type': 'BusinessAudience', audienceType: 'Numerologists, astrologers and consultants' }, areaServed: 'Worldwide',
@@ -137,7 +134,7 @@ export default async function WhiteLabelPage() {
               ].map(([en, hi]) => <li key={en} className="flex gap-2 text-sm sm:text-[15px]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" /><Bi en={en} hi={hi} /></li>)}
             </ul>
             <div className="flex flex-wrap gap-3 pt-1">
-              <a href={sampleWa} target="_blank" rel="noopener noreferrer" className="cz-btn cz-btn-primary h-12 px-6 text-base"><MessageCircle className="h-4 w-4" /><Bi en="Get a free sample report" hi="मुफ़्त नमूना रिपोर्ट पाएँ" /></a>
+              <a href={sampleTg} target="_blank" rel="noopener noreferrer" className="cz-btn cz-btn-primary h-12 px-6 text-base"><Send className="h-4 w-4" /><Bi en="Get a free sample report" hi="मुफ़्त नमूना रिपोर्ट पाएँ" /></a>
               <a href="#pricing" className="cz-btn cz-btn-ghost h-12 px-5 text-base"><Bi en="See trade prices" hi="ट्रेड मूल्य देखें" /> <ArrowRight className="h-4 w-4" /></a>
             </div>
           </header>
@@ -232,7 +229,7 @@ export default async function WhiteLabelPage() {
                 <p className="mt-3 font-serif text-4xl font-bold"><span className="gold-text">{p.off}%</span> <span className="text-base font-normal text-muted-foreground"><Bi en="off" hi="छूट" /></span></p>
                 <p className="mt-1 text-xs text-muted-foreground"><Bi en="e.g. Personal Report (white-label)" hi="उदा. व्यक्तिगत रिपोर्ट (व्हाइट-लेबल)" />: <s className="opacity-70"><Money inr={eg.wl.inr} usd={eg.wl.usd} /></s> → <b className="text-foreground"><Money inr={packPrice(eg.wl.inr, p.off)} usd={Math.round(eg.wl.usd * (100 - p.off)) / 100} /></b></p>
                 <ul className="my-5 space-y-2 text-left text-sm">{p.extras.map((x) => <li key={x.en} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" /><Bi en={x.en} hi={x.hi} /></li>)}</ul>
-                <a href={waLink(`Namaste Acharya ji, I want the ${p.name.en} pack (${p.reports} white-label reports).`)} target="_blank" rel="noopener noreferrer" className={`cz-btn mt-auto w-full justify-center ${popular ? 'cz-btn-primary' : 'cz-btn-ghost'}`}><MessageCircle className="h-4 w-4" /><Bi en={`Get the ${p.name.en} pack`} hi={`${p.name.hi} पैक लें`} /></a>
+                <a href={telegramUrl(`Namaste Acharya ji, I want the ${p.name.en} pack (${p.reports} white-label reports).`)} target="_blank" rel="noopener noreferrer" className={`cz-btn mt-auto w-full justify-center ${popular ? 'cz-btn-primary' : 'cz-btn-ghost'}`}><Send className="h-4 w-4" /><Bi en={`Get the ${p.name.en} pack`} hi={`${p.name.hi} पैक लें`} /></a>
               </div>
             );
           })}
@@ -286,7 +283,7 @@ export default async function WhiteLabelPage() {
         <h2 className="font-cinzel text-2xl font-bold sm:text-3xl"><span className="gold-text"><Bi en="Start offering branded reports this week" hi="इसी सप्ताह ब्रांडेड रिपोर्ट देना शुरू करें" /></span></h2>
         <p className="mx-auto mt-2 max-w-xl text-muted-foreground"><Bi en="Ask for a free sample, check the quality, then send your first client's details." hi="मुफ़्त नमूना माँगें, गुणवत्ता देखें, फिर अपने पहले क्लाइंट का विवरण भेजें।" /></p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
-          <a href={sampleWa} target="_blank" rel="noopener noreferrer" className="cz-btn cz-btn-primary"><MessageCircle className="h-4 w-4" /><Bi en="WhatsApp for a sample" hi="नमूने के लिए WhatsApp" /></a>
+          <a href={sampleTg} target="_blank" rel="noopener noreferrer" className="cz-btn cz-btn-primary"><Send className="h-4 w-4" /><Bi en={`Telegram for a sample (${TELEGRAM_ID})`} hi={`नमूने के लिए Telegram (${TELEGRAM_ID})`} /></a>
           <Link href={ENQUIRY} className="cz-btn cz-btn-ghost"><Send className="h-4 w-4" /><Bi en="Send an enquiry" hi="पूछताछ भेजें" /></Link>
         </div>
       </section>

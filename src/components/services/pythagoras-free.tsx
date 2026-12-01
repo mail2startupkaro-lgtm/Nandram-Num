@@ -8,7 +8,7 @@ import { CELL_LEVEL_NAME, CELLS } from '@/lib/psychomatrix/meanings';
 import { psychomatrixSvg } from '@/lib/psychomatrix/svg';
 import { DobForm, Upsell, useDob } from './chart-tool-parts';
 
-export function PythagorasFree({ whatsapp }: { whatsapp: string }) {
+export function PythagorasFree(_props: { whatsapp?: string } = {}) {
   const { lang } = useApp();
   const hi = lang === 'hi';
   const { dob, setDob, valid } = useDob();
@@ -32,7 +32,7 @@ export function PythagorasFree({ whatsapp }: { whatsapp: string }) {
             ))}
           </div>
           <div className="lg:col-span-2">
-            <Upsell hi={hi} whatsapp={whatsapp} service="Pythagorean birth chart" blur={hi ? 'ऊर्जा, रुचि, स्वास्थ्य, श्रम, भाग्य, कर्तव्य, स्मृति… उद्देश्य, परिवार, आदतें, आत्म-सम्मान, धन व घर, प्रतिभा, आध्यात्मिकता, स्वभाव की रेखाएँ।' : 'Energy, interest, health, work, luck, duty, memory… the lines of purpose, family, habits, self-esteem, money & home, talent, spirituality and temperament.'} text={hi ? 'पूरे विश्लेषण में सभी नौ गुण, आठ जीवन रेखाएँ, आपकी ताक़त और विकसित करने के सरल अभ्यास।' : 'The full analysis explains all nine qualities, the eight life lines, your strengths and simple practices for what to develop.'} />
+            <Upsell hi={hi} service="Pythagorean birth chart" blur={hi ? 'ऊर्जा, रुचि, स्वास्थ्य, श्रम, भाग्य, कर्तव्य, स्मृति… उद्देश्य, परिवार, आदतें, आत्म-सम्मान, धन व घर, प्रतिभा, आध्यात्मिकता, स्वभाव की रेखाएँ।' : 'Energy, interest, health, work, luck, duty, memory… the lines of purpose, family, habits, self-esteem, money & home, talent, spirituality and temperament.'} text={hi ? 'पूरे विश्लेषण में सभी नौ गुण, आठ जीवन रेखाएँ, आपकी ताक़त और विकसित करने के सरल अभ्यास।' : 'The full analysis explains all nine qualities, the eight life lines, your strengths and simple practices for what to develop.'} />
           </div>
         </div>
       )}

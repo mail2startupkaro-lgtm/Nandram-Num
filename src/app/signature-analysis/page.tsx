@@ -4,7 +4,6 @@ import { ServiceLanding, serviceMetadata } from '@/components/services/service-l
 import { SignatureQuickCheck } from '@/components/services/signature-tools';
 import { getService, isPayable } from '@/lib/billing/services';
 import { formatInr } from '@/lib/billing/plans';
-import { funnelWhatsapp } from '@/lib/funnel/offer';
 
 export const metadata = serviceMetadata('signature-analysis');
 export const revalidate = 300;
@@ -38,7 +37,7 @@ export default async function Page() {
           <h2 id="sqc-h" className="font-cinzel text-2xl font-bold sm:text-3xl"><Bi en="Check Your Signature Now" hi="अभी अपना हस्ताक्षर जाँचें" /></h2>
           <p className="mx-auto mt-1 max-w-2xl text-muted-foreground"><Bi en="See whether the name you sign suits your date of birth, and – if you add your signature – what its baseline, strokes and ending say." hi="देखें कि आप जो नाम लिखते हैं वह आपकी जन्म तिथि के अनुकूल है या नहीं, और – हस्ताक्षर जोड़ें तो – उसकी आधार रेखा, स्ट्रोक और अंत क्या कहते हैं।" /></p>
         </div>
-        <SignatureQuickCheck whatsapp={funnelWhatsapp()} priceText={price} />
+        <SignatureQuickCheck priceText={price} />
       </section>
 
       <section aria-labelledby="feat-h" className="space-y-5">

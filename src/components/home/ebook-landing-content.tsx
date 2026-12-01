@@ -8,8 +8,8 @@ import {
   ExternalLink,
   Gift,
   HelpCircle,
-  MessageCircle,
   Phone,
+  Send,
   ShieldCheck,
   Sparkles,
   Star,
@@ -21,11 +21,11 @@ import { Field, Input } from '@/components/ui/form';
 import { api, ApiError } from '@/lib/client/api';
 import { trackEvent } from '@/lib/client/analytics';
 import { todayIST, toIso } from '@/lib/numerology';
+import { TELEGRAM_ID, telegramUrl } from '@/lib/seo/site';
 import { Bi } from '@/components/i18n/bi';
 
 const PDF_URL = '/ebooks/numerology-made-easy-guide.pdf';
 const PDF_FILENAME = 'Numerology-Made-Easy-Beginner-Guide-Acharya-Nandram.pdf';
-const WHATSAPP_NUMBER = '918819999374';
 
 const CHAPTERS = [
   { no: 1, hi: 'अंक ज्योतिष क्या है?', en: 'What is numerology?', page: 3 },
@@ -127,7 +127,7 @@ export function EbookLandingContent() {
         setErr(
           err2.body.issues?.[0]?.path === 'phone'
             ? hi
-              ? 'कृपया सही 10-अंकों का मोबाइल/WhatsApp नंबर लिखें।'
+              ? 'कृपया सही 10-अंकों का मोबाइल नंबर लिखें।'
               : 'Please enter a valid 10-digit mobile number.'
             : hi
             ? 'कुछ गड़बड़ हुई। कृपया पुनः प्रयास करें।'
@@ -141,11 +141,11 @@ export function EbookLandingContent() {
     }
   };
 
-  const getWhatsAppChatUrl = () => {
+  const getTelegramChatUrl = () => {
     const text = hi
       ? `नमस्ते आचार्य जी, मैंने आपकी 'अंक ज्योतिष आसान शुरुआत' ई-बुक डाउनलोड की है। मेरा नाम ${name.trim() || ''} है।`
       : `Namaste Acharya ji, I have downloaded your 'Numerology Made Easy' eBook. My name is ${name.trim() || ''}.`;
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    return telegramUrl(text);
   };
 
   return (
@@ -225,7 +225,7 @@ export function EbookLandingContent() {
                   </div>
                 </Field>
 
-                <Field label={hi ? 'संपर्क नंबर (WhatsApp)' : 'Contact Number (WhatsApp)'} htmlFor="ebk-landing-phone" required>
+                <Field label={hi ? 'संपर्क नंबर (मोबाइल)' : 'Contact Number (Mobile)'} htmlFor="ebk-landing-phone" required>
                   <div className="relative">
                     <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
@@ -277,8 +277,8 @@ export function EbookLandingContent() {
                   />
                   <span>
                     {hi
-                      ? 'मैं सहमत हूँ कि आचार्य नंदराम / myNumerologist.com मुझे WhatsApp पर ई-बुक और न्यूमरोलॉजी अपडेट भेज सकते हैं।'
-                      : 'I agree that Acharya Nandram / myNumerologist.com may contact me on WhatsApp about my reading.'}
+                      ? 'मैं सहमत हूँ कि आचार्य नंदराम / myNumerologist.com मुझे Telegram, SMS या फ़ोन पर ई-बुक और न्यूमरोलॉजी अपडेट भेज सकते हैं।'
+                      : 'I agree that Acharya Nandram / myNumerologist.com may contact me via Telegram, SMS or phone about my reading.'}
                   </span>
                 </label>
 
@@ -342,13 +342,13 @@ export function EbookLandingContent() {
                   </a>
 
                   <a
-                    href={getWhatsAppChatUrl()}
+                    href={getTelegramChatUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-success px-5 font-semibold text-white hover:brightness-110"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#229ED9] px-5 font-semibold text-white hover:brightness-110"
                   >
-                    <MessageCircle className="h-5 w-5" />
-                    <span>{hi ? 'WhatsApp पर आचार्य नंदराम से बात करें' : 'Chat with Acharya Nandram on WhatsApp'}</span>
+                    <Send className="h-5 w-5" />
+                    <span>{hi ? `Telegram (${TELEGRAM_ID}) पर आचार्य नंदराम से बात करें` : `Chat on Telegram (${TELEGRAM_ID})`}</span>
                   </a>
                 </div>
               </div>

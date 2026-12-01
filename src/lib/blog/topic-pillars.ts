@@ -14,7 +14,7 @@ type Side = { title: string; h1: string; description: string; kicker: string; su
 type S = { id: string; cta?: boolean; en: [string, Block[]]; hi: [string, Block[]] };
 interface Pillar { slug: string; art: Art; keywords: string[]; service: ServiceKey; calc: CalcKey; calcs: CalcKey[]; en: Side; hi: Side; sections: S[] }
 
-const WA = '+91 88199 99374';
+const TG = '@MYNUMEROLOGIST8';
 
 function build(x: Pillar, lang: Lang): TopicPost {
   const side = x[lang];
@@ -46,7 +46,7 @@ const PILLARS: Pillar[] = [
         { q: 'Does Acharya Nandram consult online?', a: 'Yes. Reports and consultations are delivered online, so people anywhere in India and abroad can use them from home.' },
         { q: 'In which languages are reports available?', a: 'English, Hindi and Hinglish.' },
         { q: 'How quickly is a report ready?', a: 'The designed Complete Life Report is usually ready about 2 hours after you submit your details.' },
-        { q: 'How can I contact him?', a: `Use the contact page on the website, or WhatsApp ${WA} for consultations.` },
+        { q: 'How can I contact him?', a: `Use the contact page on the website, or message ${TG} on Telegram for consultations.` },
       ] },
     hi: { title: 'आचार्य नंदराम – अंक ज्योतिषी प्रोफ़ाइल, विधि और सेवाएँ', h1: 'आचार्य नंदराम: 15+ वर्षों के अनुभव वाले अंक ज्योतिषी', description: 'आचार्य नंदराम से मिलें – वैदिक, कैल्डियन और लो शू अंक ज्योतिष में 15+ वर्ष। उनकी विधि, सेवाएँ, हिंदी व अंग्रेज़ी रिपोर्ट और ऑनलाइन परामर्श।', kicker: 'विशेषज्ञ के बारे में', sub: 'वैदिक, कैल्डियन और लो शू अंक ज्योतिष – व्यक्तिगत रिपोर्ट, नाम सुधार, शुभ मोबाइल नंबर और जोड़ी मिलान, पूरे भारत और विदेश में ऑनलाइन।',
       faqs: [
@@ -54,7 +54,7 @@ const PILLARS: Pillar[] = [
         { q: 'क्या आचार्य नंदराम ऑनलाइन परामर्श देते हैं?', a: 'हाँ। रिपोर्ट और परामर्श ऑनलाइन दिए जाते हैं, इसलिए भारत या विदेश में कहीं से भी घर बैठे लाभ लिया जा सकता है।' },
         { q: 'रिपोर्ट किन भाषाओं में मिलती है?', a: 'अंग्रेज़ी, हिंदी और हिंग्लिश में।' },
         { q: 'रिपोर्ट कितनी जल्दी तैयार होती है?', a: 'डिज़ाइन की हुई संपूर्ण जीवन रिपोर्ट आमतौर पर विवरण जमा करने के लगभग 2 घंटे बाद तैयार हो जाती है।' },
-        { q: 'उनसे संपर्क कैसे करें?', a: `वेबसाइट के संपर्क पेज का उपयोग करें, या परामर्श के लिए व्हाट्सऐप ${WA} पर संदेश भेजें।` },
+        { q: 'उनसे संपर्क कैसे करें?', a: `वेबसाइट के संपर्क पेज का उपयोग करें, या परामर्श के लिए टेलीग्राम (${TG}) पर संदेश भेजें।` },
       ] },
     sections: [
       { id: 'about', cta: true, en: ['Who Is Acharya Nandram?', [
@@ -106,14 +106,14 @@ const PILLARS: Pillar[] = [
           { title: 'Try the free calculators', text: 'Find your Mulank, Bhagyank and Lo Shu grid in a minute.' },
           { title: 'Choose your reading', text: 'Pick the reading you need on the “Get my reading” page and enter only those details.' },
           { title: 'Receive your report', text: 'Get a designed PDF in your language, with remedies you can follow.' },
-          { title: 'Ask follow-up questions', text: `Use the contact page or WhatsApp ${WA} for consultations.` },
+          { title: 'Ask follow-up questions', text: `Use the contact page or message ${TG} on Telegram for consultations.` },
         ]),
       ]], hi: ['आचार्य नंदराम से परामर्श कैसे लें', [
         steps([
           { title: 'मुफ़्त कैलकुलेटर आज़माएँ', text: 'एक मिनट में अपना मूलांक, भाग्यांक और लो शू ग्रिड जानें।' },
           { title: 'अपनी रीडिंग चुनें', text: '"मेरी रीडिंग पाएँ" पेज पर ज़रूरत की रीडिंग चुनें और केवल वही विवरण भरें।' },
           { title: 'रिपोर्ट पाएँ', text: 'अपनी भाषा में डिज़ाइन की हुई PDF, ऐसे उपायों के साथ जिन्हें आप अपना सकें।' },
-          { title: 'आगे के प्रश्न पूछें', text: `परामर्श के लिए संपर्क पेज या व्हाट्सऐप ${WA} का उपयोग करें।` },
+          { title: 'आगे के प्रश्न पूछें', text: `परामर्श के लिए संपर्क पेज या टेलीग्राम (${TG}) का उपयोग करें।` },
         ]),
       ]] },
     ],
@@ -528,7 +528,7 @@ const PILLARS: Pillar[] = [
         { q: 'Is an online consultation as good as in person?', a: 'Numerology needs numbers, not physical presence, so online readings are just as accurate.' },
         { q: 'Can I ask about a specific decision?', a: 'Yes – job change, marriage date, business name, new number and similar questions are common.' },
         { q: 'Is my data kept private?', a: 'Personal details are stored encrypted and used only for your reports.' },
-        { q: 'How do I book?', a: `Choose a reading on the “Get my reading” page, or WhatsApp ${WA}.` },
+        { q: 'How do I book?', a: `Choose a reading on the “Get my reading” page, or message ${TG} on Telegram.` },
       ] },
     hi: { title: 'ऑनलाइन अंक ज्योतिष परामर्श: तैयारी कैसे करें और क्या पूछें', h1: 'ऑनलाइन अंक ज्योतिष परामर्श: संपूर्ण मार्गदर्शिका', description: 'ऑनलाइन अंक ज्योतिष परामर्श कैसे होता है, कौन-से विवरण तैयार रखें, क्या पूछें, सच्चे अंक ज्योतिषी को कैसे चुनें और आचार्य नंदराम से क्या मिलता है।', kicker: 'परामर्श मार्गदर्शिका', sub: 'अपनी रीडिंग का पूरा लाभ लें – ज़रूरी विवरण से लेकर आगे के प्रश्नों तक।',
       faqs: [
@@ -536,7 +536,7 @@ const PILLARS: Pillar[] = [
         { q: 'क्या ऑनलाइन परामर्श आमने-सामने जितना अच्छा है?', a: 'अंक ज्योतिष को अंक चाहिए, शारीरिक उपस्थिति नहीं, इसलिए ऑनलाइन रीडिंग उतनी ही सटीक है।' },
         { q: 'क्या किसी विशेष निर्णय के बारे में पूछ सकते हैं?', a: 'हाँ – नौकरी बदलना, विवाह तिथि, व्यवसाय नाम, नया नंबर जैसे प्रश्न आम हैं।' },
         { q: 'क्या मेरी जानकारी सुरक्षित रहती है?', a: 'व्यक्तिगत विवरण एन्क्रिप्ट करके रखे जाते हैं और केवल आपकी रिपोर्ट के लिए उपयोग होते हैं।' },
-        { q: 'बुकिंग कैसे करें?', a: `"मेरी रीडिंग पाएँ" पेज पर रीडिंग चुनें, या व्हाट्सऐप ${WA} पर संदेश भेजें।` },
+        { q: 'बुकिंग कैसे करें?', a: `"मेरी रीडिंग पाएँ" पेज पर रीडिंग चुनें, या टेलीग्राम (${TG}) पर संदेश भेजें।` },
       ] },
     sections: [
       { id: 'how', cta: true, en: ['How an Online Consultation Works', [p('Numerology needs your numbers, not your physical presence. You share your details, the chart is calculated, and you receive a designed report with explanations and remedies – with the option to ask follow-up questions.'), fig({ t: 'portrait' }, 'Consult Acharya Nandram online from anywhere')]], hi: ['ऑनलाइन परामर्श कैसे होता है', [p('अंक ज्योतिष को आपके अंक चाहिए, आपकी शारीरिक उपस्थिति नहीं। आप अपने विवरण देते हैं, चार्ट की गणना होती है, और आपको व्याख्या व उपायों के साथ डिज़ाइन की हुई रिपोर्ट मिलती है – आगे प्रश्न पूछने की सुविधा के साथ।'), fig({ t: 'portrait' }, 'कहीं से भी आचार्य नंदराम से ऑनलाइन परामर्श लें')]] },

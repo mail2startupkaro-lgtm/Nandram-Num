@@ -16,8 +16,8 @@ import {
   ExternalLink,
   Gift,
   HelpCircle,
-  MessageCircle,
   Phone,
+  Send,
   ShieldCheck,
   Sparkles,
   User,
@@ -29,6 +29,7 @@ import { Field, Input } from '@/components/ui/form';
 import { api, ApiError } from '@/lib/client/api';
 import { trackEvent } from '@/lib/client/analytics';
 import { todayIST, toIso } from '@/lib/numerology';
+import { TELEGRAM_ID, telegramUrl } from '@/lib/seo/site';
 import { cn } from '@/lib/utils';
 
 const STORAGE_CLAIMED = 'mn_ebook_claimed';
@@ -36,11 +37,10 @@ const STORAGE_DISMISSED = 'mn_ebook_dismissed_until';
 const EVENT_OPEN = 'mn-open-ebook-popup';
 const PDF_URL = '/ebooks/numerology-made-easy-guide.pdf';
 const PDF_FILENAME = 'Numerology-Made-Easy-Beginner-Guide-Acharya-Nandram.pdf';
-const WHATSAPP_NUMBER = '918819999374';
 
 const CONSENT_TEXT = {
-  hi: 'मैं सहमत हूँ कि आचार्य नंदराम / myNumerologist.com मुझे WhatsApp पर ई-बुक, न्यूमरोलॉजी रिपोर्ट व परामर्श के संबंध में संदेश भेज सकते हैं।',
-  en: 'I agree that Acharya Nandram / myNumerologist.com may message me on WhatsApp regarding the eBook, reports and guidance.',
+  hi: 'मैं सहमत हूँ कि आचार्य नंदराम / myNumerologist.com मुझे Telegram, SMS या फ़ोन पर ई-बुक, न्यूमरोलॉजी रिपोर्ट व परामर्श के संबंध में संदेश भेज सकते हैं।',
+  en: 'I agree that Acharya Nandram / myNumerologist.com may message me via Telegram, SMS or phone regarding the eBook, reports and guidance.',
 };
 
 const ONE_LINE_TRAITS: Record<number, { en: string; hi: string; planet: { en: string; hi: string } }> = {
@@ -218,13 +218,13 @@ export function EbookLeadPopup() {
       if (err2 instanceof ApiError) {
         const path = err2.body.issues?.[0]?.path;
         if (path === 'phone') {
-          setErr(hi ? 'कृपया सही 10-अंकों का मोबाइल/WhatsApp नंबर दर्ज करें।' : 'Please enter a valid 10-digit mobile / WhatsApp number.');
+          setErr(hi ? 'कृपया सही 10-अंकों का मोबाइल नंबर दर्ज करें।' : 'Please enter a valid 10-digit mobile number.');
         } else if (path === 'dob') {
           setErr(hi ? 'कृपया सही जन्म तिथि चुनें।' : 'Please select a valid date of birth.');
         } else if (err2.status === 429) {
           setErr(hi ? 'कृपया कुछ देर बाद पुनः प्रयास करें।' : 'Too many attempts. Please try again in a few minutes.');
         } else {
-          setErr(hi ? 'कुछ गड़बड़ हुई। कृपया पुनः प्रयास करें या WhatsApp करें।' : 'Submission failed. Please try again or reach out on WhatsApp.');
+          setErr(hi ? `कुछ गड़बड़ हुई। कृपया पुनः प्रयास करें या Telegram (${TELEGRAM_ID}) पर संदेश भेजें।` : `Submission failed. Please try again or reach out on Telegram (${TELEGRAM_ID}).`);
         }
       } else {
         setErr(hi ? 'कनेक्शन में त्रुटि। कृपया पुनः प्रयास करें।' : 'Network error. Please try again.');
@@ -234,8 +234,8 @@ export function EbookLeadPopup() {
     }
   };
 
-  // WhatsApp click handler for consultation
-  const getWhatsAppChatUrl = () => {
+  // Telegram click handler for consultation
+  const getTelegramChatUrl = () => {
     let msg = '';
     if (hi) {
       msg = `नमस्ते आचार्य जी, मैंने आपकी 'अंक ज्योतिष आसान शुरुआत' ई-बुक डाउनलोड की है।`;
@@ -252,7 +252,7 @@ export function EbookLeadPopup() {
       }
       msg += ` I would like guidance on my personal numerology report and consultation.`;
     }
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    return telegramUrl(msg);
   };
 
   return (
@@ -477,7 +477,7 @@ export function EbookLeadPopup() {
 
                       {/* Phone / Contact Number Input */}
                       <Field
-                        label={hi ? 'संपर्क नंबर (WhatsApp)' : 'Contact Number (WhatsApp)'}
+                        label={hi ? 'संपर्क नंबर (मोबाइल)' : 'Contact Number (Mobile)'}
                         htmlFor="ebk-phone"
                         required
                       >
@@ -498,7 +498,7 @@ export function EbookLeadPopup() {
                         <p className="mt-1 text-[11px] text-muted-foreground">
                           {hi
                             ? 'ई-बुक PDF लिंक और महत्वपूर्ण अपडेट के लिए।'
-                            : 'For immediate PDF access and WhatsApp updates.'}
+                            : 'For immediate PDF access and updates.'}
                         </p>
                       </Field>
 
@@ -679,16 +679,16 @@ export function EbookLeadPopup() {
                         <ExternalLink className="h-3 w-3 opacity-70" />
                       </a>
 
-                      {/* Chat with Acharya Nandram WhatsApp button */}
+                      {/* Chat with Acharya Nandram Telegram button */}
                       <a
-                        href={getWhatsAppChatUrl()}
+                        href={getTelegramChatUrl()}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={() => trackEvent('whatsapp_click', { source: 'ebook_success' })}
-                        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-success px-5 text-sm font-semibold text-white hover:brightness-110 transition-all"
+                        onClick={() => trackEvent('telegram_click', { source: 'ebook_success' })}
+                        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#229ED9] px-5 text-sm font-semibold text-white hover:brightness-110 transition-all"
                       >
-                        <MessageCircle className="h-4 w-4" />
-                        <span>{hi ? 'आचार्य नंदराम जी से WhatsApp पर बात करें' : 'Chat with Acharya Nandram on WhatsApp'}</span>
+                        <Send className="h-4 w-4" />
+                        <span>{hi ? `आचार्य नंदराम जी से Telegram (${TELEGRAM_ID}) पर बात करें` : `Chat on Telegram (${TELEGRAM_ID})`}</span>
                       </a>
                     </div>
 

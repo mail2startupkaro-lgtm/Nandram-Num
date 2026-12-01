@@ -1,6 +1,10 @@
 /** Site-wide SEO constants and helpers. The production URL comes from APP_URL (https://www.mynumerologist.com). */
 export const SITE_URL = (process.env.APP_URL || 'https://www.mynumerologist.com').replace(/\/$/, '');
 export const SITE_NAME = 'myNumerologist.com';
+/** Public Telegram contact handle (EXPERT_TELEGRAM env or MYNUMEROLOGIST8). */
+export const TELEGRAM_HANDLE = (process.env.EXPERT_TELEGRAM || 'MYNUMEROLOGIST8').replace(/^@/, '').replace(/^https?:\/\/t\.me\//i, '').trim() || 'MYNUMEROLOGIST8';
+export const TELEGRAM_ID = `@${TELEGRAM_HANDLE}`;
+export const telegramUrl = (text?: string) => (text ? `https://t.me/${TELEGRAM_HANDLE}?text=${encodeURIComponent(text)}` : `https://t.me/${TELEGRAM_HANDLE}`);
 export const EXPERT = {
   name: 'Acharya Nandram',
   jobTitle: 'Numerologist',
