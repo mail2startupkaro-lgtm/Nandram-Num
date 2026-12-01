@@ -39,7 +39,13 @@ jobs:
       - name: Write production settings
         env:
           ENV_PRODUCTION: ${{ secrets.ENV_PRODUCTION }}
-        run: printf '%s\n' "$ENV_PRODUCTION" | sed 's/\r$//' > .env.production
+        run: |
+          if [ -z "$ENV_PRODUCTION" ]; then
+            echo "::warning::ENV_PRODUCTION secret is not set. Using Oracle server's existing .env.production for runtime and migrations."
+            : > .env.production
+          else
+            printf '%s\n' "$ENV_PRODUCTION" | sed 's/\r$//' > .env.production
+          fi
 
       - run: npm ci --no-audit --no-fund
 
@@ -47,11 +53,18 @@ jobs:
         run: npm run build
 
       - name: Database migrations
-        run: npx tsx --env-file=.env.production scripts/migrate.ts
+        run: |
+          if grep -qE '^DATABASE_URL=.+' .env.production; then
+            if ! NODE_OPTIONS="--dns-result-order=ipv4first" npx tsx --env-file=.env.production scripts/migrate.ts; then
+              echo "::warning::Migration on GitHub runner failed (e.g. IPv6/network restriction); server-release.sh will run migrations on Oracle."
+            fi
+          else
+            echo "::warning::DATABASE_URL not in .env.production; skipping runner migration (will run on Oracle)."
+          fi
 
       - name: Package the built site
         run: |
-          tar --exclude='.next/cache' -czf release.tgz .next public drizzle package.json package-lock.json next.config.mjs ecosystem.config.cjs
+          tar --exclude='.next/cache' -czf release.tgz .next public drizzle scripts/migrate.mjs package.json package-lock.json next.config.mjs ecosystem.config.cjs
           ls -lh release.tgz
 
       - name: Copy to Oracle and restart
@@ -60,6 +73,10 @@ jobs:
           USER: ${{ secrets.ORACLE_USER }}
           SSH_KEY: ${{ secrets.ORACLE_SSH_KEY }}
         run: |
+          if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$SSH_KEY" ]; then
+            echo "::error::Missing required GitHub Actions secret(s): ORACLE_HOST, ORACLE_USER, or ORACLE_SSH_KEY. Add them in GitHub Repo -> Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/oracle && chmod 600 ~/.ssh/oracle
           ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null

@@ -19,10 +19,21 @@ fi
 
 cp .deploy/next.config.mjs .deploy/ecosystem.config.cjs .
 rm -rf public drizzle && mv .deploy/public .deploy/drizzle .
+if [ -f .deploy/scripts/migrate.mjs ]; then
+  mkdir -p scripts && cp .deploy/scripts/migrate.mjs scripts/migrate.mjs
+fi
 rm -rf .next.old
 [ -d .next ] && mv .next .next.old
 mv .deploy/.next .next
 mkdir -p logs
+
+ENV_FILE=""
+[ -f .env.production ] && ENV_FILE=".env.production"
+[ -z "$ENV_FILE" ] && [ -f .env.local ] && ENV_FILE=".env.local"
+if [ -n "$ENV_FILE" ] && [ -f scripts/migrate.mjs ]; then
+  echo "== applying database migrations using $ENV_FILE"
+  node --dns-result-order=ipv4first --env-file="$ENV_FILE" scripts/migrate.mjs
+fi
 
 if pm2 describe numerology >/dev/null 2>&1; then
   pm2 reload numerology --update-env

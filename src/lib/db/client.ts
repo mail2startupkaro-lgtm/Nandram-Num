@@ -14,7 +14,7 @@ const g = globalThis as unknown as { __numerologyPool?: Pool; __numerologyDb?: D
 
 export function getDb(): Db {
   if (!g.__numerologyDb) {
-    const url = process.env.DATABASE_URL;
+    const url = process.env.DATABASE_URL?.replace(/\r/g, '').trim().replace(/^(['"])(.*)\1$/, '$2').trim();
     if (!url) throw new Error('DATABASE_URL is not set');
     const isServerless = !!(process.env.VERCEL || process.env.AWS_EXECUTION_ENV);
     g.__numerologyPool = new Pool({
