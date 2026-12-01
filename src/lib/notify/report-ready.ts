@@ -11,6 +11,8 @@
 import { escHtml, safeUrl, sanitizeOneLine, sendEmailWithAttachments, type EmailAttachment } from '@/lib/email/report-email';
 import { normalizeIndianMobile, sendFast2Sms } from '@/lib/sms/fast2sms';
 import { SITE_NAME, SITE_URL } from '@/lib/seo/site';
+import { resolveTelegramConfig, sendTelegramDocument, sendTelegramMessage } from '@/lib/telegram/bot';
+import type { TelegramSettings } from '@/lib/admin/settings';
 import type { NotifyChannelResult, NotifyLog } from '@/lib/billing/services';
 
 /** Attach the PDFs only while the email stays comfortably under provider limits (most allow 20–40 MB). */
@@ -24,8 +26,12 @@ export interface ReadyNotice {
   lang: 'en' | 'hi';
   email?: string | null;
   phone?: string | null;
+  telegramChatId?: string | null;
+  telegramUsername?: string | null;
+  orderId?: string | null;
   pdfs: { en?: EmailAttachment; hi?: EmailAttachment };
   reportsUrl?: string;
+  telegramConfig?: TelegramSettings;
 }
 
 export const reportsUrl = () => `${SITE_URL}/dashboard`;
@@ -121,9 +127,89 @@ export async function sendReportReadyNotice(n: ReadyNotice, previous: NotifyLog 
         .then((r) => { log.email = r; }));
     }
   }
+  const tg = n.telegramConfig ?? (await resolveTelegramConfig());
+  if (tg.enabled && tg.botToken) {
+    const files = [
+      ...(n.pdfs.en ? [{ lang: 'EN', f: n.pdfs.en }] : []),
+      ...(n.pdfs.hi ? [{ lang: 'HI', f: n.pdfs.hi }] : []),
+    ];
+    const url = n.reportsUrl ?? reportsUrl();
+    const clientName = sanitizeOneLine(n.clientName || 'Client');
+    if (tg.notifyClient && !previous?.telegram?.ok && !previous?.telegram?.skipped) {
+      const chatId = (n.telegramChatId ?? '').trim();
+      if (!chatId) {
+        log.telegram = { ok: false, skipped: 'client Telegram not linked', at: stamp() };
+      } else {
+        const toLabel = n.telegramUsername ? `@${n.telegramUsername.replace(/^@/, '')}` : chatId;
+        const caption = n.lang === 'hi'
+          ? `नमस्ते ${clientName} जी,\nआपकी ${n.title.hi} तैयार है।\nअंग्रेज़ी और हिंदी PDF नीचे/संलग्न हैं। आप ${url} से भी डाउनलोड कर सकते हैं।\nसहायता के लिए: ${TELEGRAM}`
+          : `Namaste ${clientName},\nYour ${n.title.en} is ready.\nDownload from ${url} or open the PDF below. Questions? Message ${TELEGRAM}.`;
+        tasks.push((async () => {
+          try {
+            if (!files.length) {
+              const r = await sendTelegramMessage({ token: tg.botToken, chatId, text: caption, disableWebPagePreview: true, fetchImpl: opts.fetchImpl });
+              log.telegram = { ok: r.ok, to: toLabel, ...(r.ok ? {} : { error: r.error ?? 'Telegram failed' }), at: stamp() };
+              return;
+            }
+            let allOk = true; let err = '';
+            for (let idx = 0; idx < files.length; idx++) {
+              const r = await sendTelegramDocument({
+                token: tg.botToken,
+                chatId,
+                pdf: files[idx].f.content,
+                fileName: files[idx].f.filename,
+                caption: idx === 0 ? caption : `${files[idx].lang}: ${n.title.en}`,
+                fetchImpl: opts.fetchImpl,
+              });
+              if (!r.ok) { allOk = false; err = r.error ?? 'Telegram sendDocument failed'; }
+            }
+            log.telegram = { ok: allOk, to: toLabel, ...(allOk ? {} : { error: err || 'Telegram failed' }), at: stamp() };
+          } catch (e) {
+            log.telegram = { ok: false, to: toLabel, error: e instanceof Error ? e.message : 'Telegram failed', at: stamp() };
+          }
+        })());
+      }
+    }
+    if (tg.notifyAdmin && tg.adminChatId && !previous?.adminTelegram?.ok) {
+      const summary = [
+        `Report ready: ${n.title.en}`,
+        `Client: ${clientName}`,
+        n.phone ? `Mobile: ${n.phone}` : '',
+        n.email ? `Email: ${n.email}` : '',
+        n.telegramUsername ? `Client Telegram: @${n.telegramUsername.replace(/^@/, '')}` : '',
+        n.orderId ? `Order: ${n.orderId}` : '',
+      ].filter(Boolean).join('\n');
+      tasks.push((async () => {
+        try {
+          if (!files.length) {
+            const r = await sendTelegramMessage({ token: tg.botToken, chatId: tg.adminChatId, text: summary, fetchImpl: opts.fetchImpl });
+            log.adminTelegram = { ok: r.ok, to: tg.adminChatId, ...(r.ok ? {} : { error: r.error ?? 'Admin Telegram failed' }), at: stamp() };
+            return;
+          }
+          let allOk = true; let err = '';
+          for (let idx = 0; idx < files.length; idx++) {
+            const r = await sendTelegramDocument({
+              token: tg.botToken,
+              chatId: tg.adminChatId,
+              pdf: files[idx].f.content,
+              fileName: files[idx].f.filename,
+              caption: idx === 0 ? summary : `${files[idx].lang} PDF – ${clientName}`,
+              fetchImpl: opts.fetchImpl,
+            });
+            if (!r.ok) { allOk = false; err = r.error ?? 'Admin Telegram sendDocument failed'; }
+          }
+          log.adminTelegram = { ok: allOk, to: tg.adminChatId, ...(allOk ? {} : { error: err || 'Admin Telegram failed' }), at: stamp() };
+        } catch (e) {
+          log.adminTelegram = { ok: false, to: tg.adminChatId, error: e instanceof Error ? e.message : 'Admin Telegram failed', at: stamp() };
+        }
+      })());
+    }
+  }
   await Promise.all(tasks);
   return log;
 }
 
 /** All channels are finished: each one was sent, or there was nothing to send it to. */
-export const noticeDone = (l: NotifyLog) => [l.sms, l.email].every((c) => !!c && (c.ok || !!c.skipped));
+export const noticeDone = (l: NotifyLog) =>
+  [l.sms, l.email].every((c) => !!c && (c.ok || !!c.skipped)) &&
+  (!l.telegram || l.telegram.ok || !!l.telegram.skipped);

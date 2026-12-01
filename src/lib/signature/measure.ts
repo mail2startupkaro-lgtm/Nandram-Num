@@ -287,7 +287,7 @@ export function measureSignature(input: GrayImage, opts: MeasureOptions = {}): S
   if (!invert) for (let i = 0; i < data.length; i++) loose[i] = data[i] <= Math.max(thr, 215) ? 1 : 0;
   const ruled = invert ? { count: 0, angle: 0 } : removeRuledLines(mask, W, H, sw0, loose);
   let cc = components(mask, W, H);
-  const minArea = Math.max(3, Math.round(sw0 * sw0 * 0.7));
+  const minArea = Math.max(3, Math.min(8, Math.round(sw0 * sw0 * 0.45)));
   const keep = cc.comps.filter((c) => c.area >= minArea && !(c.x1 - c.x0 > 0.97 * W && c.y1 - c.y0 < 4)); // page edges / scanner lines
   const keepSet = new Set(keep.map((c) => c.label));
   const clean = new Uint8Array(W * H);
@@ -316,23 +316,26 @@ export function measureSignature(input: GrayImage, opts: MeasureOptions = {}): S
   if (cw < 120) issues.push('The signature is small in the image – a closer, sharper photo gives a better reading.');
   const sw = strokeWidthOf(mask, W, H);
 
-  // 4. Long straight lines (underline / strike-through / overline) – searched along slopes up to ±20°,
+  // 4. Long straight lines (underline / strike-through / overline) – searched along slopes up to ±28°,
   //    because people usually draw the underline parallel to their own (often tilted) baseline.
-  const minLen = Math.max(40, 0.45 * cw);
+  const minLenLine = Math.max(40, 0.42 * cw);
+  const minLenUnder = Math.max(36, 0.25 * cw);
+  const maxGap = Math.max(2, Math.round(sw * 1.2));
   type Band = { o0: number; o1: number; x1: number; x2: number; m: number; len: number };
   const scan = (m: number): Band[] => {
     const lo = Math.floor(cy0 - Math.max(0, m * cw)) - 1, hi = Math.ceil(cy1 - Math.min(0, m * cw)) + 1;
     const rows: { o: number; x1: number; x2: number }[] = [];
     for (let o = lo; o <= hi; o++) {
       let best = 0, bs = 0, run = 0, rs = 0, gap = 0;
-      for (let x = cx0; x <= cx1 + 3; x++) {
+      for (let x = cx0; x <= cx1 + maxGap + 1; x++) {
         const y = Math.round(o + m * (x - cx0));
-        const on = x <= cx1 && y >= 0 && y < H && mask[y * W + x] === 1;
+        const hit = (yy: number) => yy >= 0 && yy < H && mask[yy * W + x] === 1;
+        const on = x <= cx1 && (hit(y) || (sw >= 2 && (hit(y - 1) || hit(y + 1))));
         if (on) { if (!run) rs = x; run += 1 + gap; gap = 0; }
-        else if (run && gap < 2) gap++;
+        else if (run && gap < maxGap) gap++;
         else { if (run > best) { best = run; bs = rs; } run = 0; gap = 0; }
       }
-      if (best >= minLen) rows.push({ o, x1: bs, x2: bs + best - 1 });
+      if (best >= minLenUnder) rows.push({ o, x1: bs, x2: bs + best - 1 });
     }
     const bands: Band[] = [];
     for (const r of rows) {
@@ -340,7 +343,7 @@ export function measureSignature(input: GrayImage, opts: MeasureOptions = {}): S
       if (last && r.o - last.o1 <= 1) { last.o1 = r.o; last.x1 = Math.min(last.x1, r.x1); last.x2 = Math.max(last.x2, r.x2); last.len = Math.max(last.len, r.x2 - r.x1 + 1); }
       else bands.push({ o0: r.o, o1: r.o, x1: r.x1, x2: r.x2, m, len: r.x2 - r.x1 + 1 });
     }
-    return bands.filter((b) => b.o1 - b.o0 + 1 <= Math.max(5, 4 * sw + Math.abs(m) * 6));
+    return bands.filter((b) => b.o1 - b.o0 + 1 <= Math.max(6, 4.5 * sw + Math.abs(m) * 6));
   };
   // Preliminary tilt of the writing (lower edge of ink per slice) – long lines are searched finely around it.
   const pre: [number, number][] = [];
@@ -349,20 +352,36 @@ export function measureSignature(input: GrayImage, opts: MeasureOptions = {}): S
     for (let x = xs; x < xe; x++) for (let y = cy0; y <= cy1; y++) if (mask[y * W + x]) ys.push(y);
     if (ys.length > 4) { ys.sort((a, b) => a - b); pre.push([(xs + xe) / 2, ys[Math.floor(0.8 * (ys.length - 1))]]); }
   }
-  const preM = clamp(theilSen(pre).m, -0.36, 0.36);
+  const preM = clamp(theilSen(pre).m, -0.53, 0.53);
   const slopes = new Set<number>();
-  for (let a = -20; a <= 20; a += 1.5) slopes.add(-Math.tan((a * Math.PI) / 180));
+  for (let a = -28; a <= 28; a += 1.5) slopes.add(-Math.tan((a * Math.PI) / 180));
   const fine = Math.max(0.0015, 1.5 / cw);
   for (const c of [0, preM]) for (let k = -12; k <= 12; k++) slopes.add(c + k * fine);
   let lineBands: Band[] = [];
   let bestScore = 0;
   for (const m of slopes) {
-    if (Math.abs(m) > 0.37) continue;
+    if (Math.abs(m) > 0.55) continue;
     const bands = scan(m);
     const score = bands.reduce((t, b) => t + b.len, 0) * (1 - Math.abs(m) / 8);
     if (score > bestScore * 1.02) { bestScore = score; lineBands = bands; }
   }
   const yAt = (b: Band, x: number, o = b.o0) => o + b.m * (x - cx0);
+  // Classify preliminary bands so short body crossbars are not stripped, while shorter underlines are kept.
+  const lineKinds = lineBands.map((b) => {
+    let above = 0, below = 0, inRange = 0;
+    for (let x = b.x1; x <= b.x2; x++) {
+      const yTop = yAt(b, x, b.o0) - 1, yBot = yAt(b, x, b.o1) + 1;
+      for (let y = cy0; y <= cy1; y++) if (mask[y * W + x]) {
+        const yU = Math.round(yTop - 1), yD = Math.round(yBot + 1);
+        if (y >= yU && y <= yD) continue;
+        inRange++; if (y < yTop) above++; else if (y > yBot) below++;
+      }
+    }
+    const fa = inRange ? above / inRange : 0, fb = inRange ? below / inRange : 0;
+    const kind: LineBand['kind'] = fa >= 0.25 && fb >= 0.25 ? 'through' : fb < 0.25 && fa >= fb ? 'underline' : 'overline';
+    return { b, kind };
+  }).filter(({ b, kind }) => kind === 'underline' ? b.len >= minLenUnder : b.len >= minLenLine);
+  lineBands = lineKinds.map((x) => x.b);
   // Body mask without the long lines (pixels of letters crossing a line are kept)
   const body = mask.slice();
   for (const b of lineBands) for (let x = b.x1; x <= b.x2; x++) {
@@ -388,30 +407,12 @@ export function measureSignature(input: GrayImage, opts: MeasureOptions = {}): S
       for (let y = cy0; y <= cy1; y++) if (body[y * W + x]) { inRange++; if (y < yTop) above++; else if (y > yBot) below++; }
     }
     const fa = inRange ? above / inRange : 0, fb = inRange ? below / inRange : 0;
-    const kind: LineBand['kind'] = fa >= 0.2 && fb >= 0.2 ? 'through' : fb < 0.2 && fa >= fb ? 'underline' : 'overline';
+    const kind: LineBand['kind'] = fa >= 0.25 && fb >= 0.25 ? 'through' : fb < 0.25 && fa >= fb ? 'underline' : 'overline';
     const mid = (b.o0 + b.o1) / 2;
     lines.push({ kind, y: yAt(b, (b.x1 + b.x2) / 2, mid), ya: yAt(b, b.x1, mid), yb: yAt(b, b.x2, mid), x1: b.x1, x2: b.x2, thickness: b.o1 - b.o0 + 1 });
   }
 
-  // 5. Small components: dots / full stops
-  const bodyCc = components(body, W, H);
-  const dotMax = Math.max(14, (3.2 * sw) ** 2);
-  const big = bodyCc.comps.filter((c) => c.area > dotMax);
-  const mainRight = big.length ? Math.max(...big.map((c) => c.x1)) : cx1;
-  const mainLeft = big.length ? Math.min(...big.map((c) => c.x0)) : cx0;
-  const dotPts: [number, number][] = [];
-  let endDots = 0, belowDots = 0;
-  for (const c of bodyCc.comps) {
-    const w = c.x1 - c.x0 + 1, h = c.y1 - c.y0 + 1;
-    if (c.area > dotMax || w > 5 * sw + 3 || h > 5 * sw + 3 || Math.max(w, h) / Math.max(1, Math.min(w, h)) > 2.6) continue;
-    const x = (c.x0 + c.x1) / 2, y = (c.y0 + c.y1) / 2;
-    // fragments left where a long line was removed are not dots
-    if (lines.some((l) => x >= l.x1 - 2 * sw && x <= l.x2 + 2 * sw && Math.abs(y - (l.ya + ((l.yb - l.ya) * (x - l.x1)) / Math.max(1, l.x2 - l.x1))) <= l.thickness + 3 * sw)) continue;
-    if (x > mainRight - sw) { endDots++; dotPts.push([x, y]); }
-    else if (y > coreBot + 0.25 * coreH) { belowDots++; dotPts.push([x, y]); }
-  }
-
-  // 6. Baseline: lower edge (80th percentile) per slice, robust fit
+  // 5. Baseline first (so dots and full stops can be judged against the local tilted baseline)
   const nSlices = clamp(Math.round(cw / Math.max(8, coreH * 0.9)), 6, 16);
   const sliceW = cw / nSlices;
   const basePts: [number, number][] = [], centPts: [number, number][] = [];
@@ -435,6 +436,28 @@ export function measureSignature(input: GrayImage, opts: MeasureOptions = {}): S
   const resid = basePts.map(([x, y]) => Math.abs(y - (bFit.m * x + bFit.c)));
   const waviness = basePts.length >= 3 ? median(resid) / coreH : 0;
   const baseConf = basePts.length < 3 ? 0 : clamp(0.9 - Math.abs(bAngle - cAngle) / 25 - waviness * 0.8, 0.25, 0.92);
+
+  // 6. Small components: dots / full stops
+  const bodyCc = components(body, W, H);
+  const dotMax = Math.max(20, (3.4 * sw) ** 2);
+  const isDotShape = (c: Comp) => {
+    const w = c.x1 - c.x0 + 1, h = c.y1 - c.y0 + 1;
+    return c.area <= dotMax && w <= 5.5 * sw + 3 && h <= 5.5 * sw + 3 && Math.max(w, h) / Math.max(1, Math.min(w, h)) <= 2.8;
+  };
+  const big = bodyCc.comps.filter((c) => !isDotShape(c));
+  const mainRight = big.length ? Math.max(...big.map((c) => c.x1)) : cx1;
+  const mainLeft = big.length ? Math.min(...big.map((c) => c.x0)) : cx0;
+  const dotPts: [number, number][] = [];
+  let endDots = 0, belowDots = 0;
+  for (const c of bodyCc.comps) {
+    if (!isDotShape(c)) continue;
+    const x = (c.x0 + c.x1) / 2, y = (c.y0 + c.y1) / 2;
+    // fragments left directly inside a stripped line band are not dots
+    if (lines.some((l) => x >= l.x1 - 1.5 * sw && x <= l.x2 + 1.5 * sw && Math.abs(y - (l.ya + ((l.yb - l.ya) * (x - l.x1)) / Math.max(1, l.x2 - l.x1))) <= Math.max(1.5, l.thickness * 0.6 + 0.8 * sw))) continue;
+    const yBase = bFit.m * x + bFit.c;
+    if (y > yBase + Math.max(0.18 * coreH, 2.5 * sw)) { belowDots++; dotPts.push([x, y]); }
+    else if (x > mainRight - Math.max(1.5 * sw, 0.015 * cw) && y >= yBase - 0.85 * coreH && y <= yBase + 0.45 * coreH) { endDots++; dotPts.push([x, y]); }
+  }
 
   // 7. Slant: shear projection – the shear that makes strokes most vertical gives the slant
   const pts: number[] = [];
@@ -703,12 +726,14 @@ export function classifyMetrics(m: SignatureMetrics, letters = 0): MeasuredFeatu
   put('first', m.firstLetter.ratio >= 1.6 ? 'bold' : m.firstLetter.ratio <= 1.0 ? 'small' : 'proportionate', `first letter ${fr}× the rest`, `पहला अक्षर बाक़ी अक्षरों का ${fr} गुना`, m.firstLetter.confidence);
   const ul = m.lines.filter((l) => l.kind === 'underline').length, th = m.lines.some((l) => l.kind === 'through');
   put('underline', th ? 'through' : ul >= 2 ? 'double' : ul === 1 ? 'single' : 'none',
-    th ? 'a long stroke crosses the letters' : ul ? `${ul} line${ul > 1 ? 's' : ''} below the name` : 'no long line',
-    th ? 'एक लंबी लाइन अक्षरों को काटती है' : ul ? `नाम के नीचे ${ul} रेखा` : 'कोई लंबी रेखा नहीं', m.lines.length ? 0.75 : 0.6);
+    th ? 'a long stroke crosses the letters' : ul ? `${ul} line${ul > 1 ? 's' : ''} below the name` : 'no straight underline measured',
+    th ? 'एक लंबी लाइन अक्षरों को काटती है' : ul ? `नाम के नीचे ${ul} रेखा` : 'कोई सीधी रेखा नहीं दिखी', m.lines.length ? 0.78 : 0.35);
   put('ending', m.ending.angle >= 15 ? 'upward' : m.ending.angle <= -15 ? 'downward' : 'flat', `last stroke ${signed(m.ending.angle)}`, `आख़िरी स्ट्रोक ${signed(m.ending.angle)}`, m.ending.confidence);
-  const two = m.dots.below >= 2 && m.dots.below <= 4, endDot = m.dots.end > 0 && m.dots.end <= 2;
-  put('dots', endDot ? 'end' : two ? 'two' : 'none', endDot ? 'dot after the signature' : two ? `${m.dots.below} dots below` : 'no dots',
-    endDot ? 'हस्ताक्षर के बाद बिंदु' : two ? `नीचे ${m.dots.below} बिंदु` : 'कोई बिंदु नहीं', m.dots.end > 2 || m.dots.below > 4 ? 0.3 : 0.6);
+  const two = m.dots.below >= 2 && m.dots.below <= 4, endDot = m.dots.end > 0 && m.dots.end <= 3;
+  const dotOpt = endDot ? 'end' : two ? 'two' : 'none';
+  const dotVal = endDot && two ? `dot after the signature + ${m.dots.below} dots below` : endDot ? 'dot after the signature' : two ? `${m.dots.below} dots below` : m.dots.below === 1 ? '1 small dot below' : 'no dots measured';
+  const dotValHi = endDot && two ? `हस्ताक्षर के बाद बिंदु + नीचे ${m.dots.below} बिंदु` : endDot ? 'हस्ताक्षर के बाद बिंदु' : two ? `नीचे ${m.dots.below} बिंदु` : m.dots.below === 1 ? 'नीचे 1 छोटा बिंदु' : 'कोई बिंदु नहीं दिखा';
+  put('dots', dotOpt, dotVal, dotValHi, dotOpt === 'none' ? 0.32 : 0.68);
   const crowded = (m.overlap ?? 0) > 0 && m.gaps === 0;
   put('spacing', crowded ? 'overlap' : m.gaps > 0 ? 'gaps' : 'connected',
     crowded ? 'name parts written over each other' : m.gaps ? `${m.gaps} clear gap${m.gaps > 1 ? 's' : ''} between parts` : 'written in one flow',

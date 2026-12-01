@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { classifyMetrics, combineSamples, consistencyScore, measureSignature, type GrayImage } from '@/lib/signature/measure';
 import { signatureNumbers, signingVariants } from '@/lib/signature/numbers';
-import { effectiveFeatures, engineScores, ruleBasedAnalysis, runSignatureAgent, AnalysisSchema } from '@/lib/signature/agent';
+import { effectiveFeatures, engineScores, fuseFeatures, ruleBasedAnalysis, runSignatureAgent, AnalysisSchema } from '@/lib/signature/agent';
 import { buildSignatureReportHtml } from '@/lib/signature/report';
 import { humanise } from '@/lib/signature/humanise';
 import { resolveTheme, DEFAULT_BRANDING } from '@/lib/pdf/themes';
@@ -55,6 +55,34 @@ describe('signature measurements', () => {
     expect(cls({}).dots.option).toBe('none');
     expect(measureSignature(fake({ bigFirst: true })).firstLetter.ratio).toBeGreaterThan(measureSignature(fake({})).firstLetter.ratio + 0.4);
     expect(cls({ endUp: true }).ending.option).toBe('upward');
+  });
+  it('detects two dots below a tilted signature alongside an underline and shorter curved underlines', () => {
+    const img = fake({ angle: 12, underline: true });
+    // Add two dots below the rising underline (right half)
+    const paint = (cx: number, cy: number, r = 3.5) => {
+      for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r); xx <= cx + r; xx++) {
+        if (xx >= 0 && yy >= 0 && xx < img.width && yy < img.height && (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r) img.data[yy * img.width + xx] = 25;
+      }
+    };
+    const tA = Math.tan((12 * Math.PI) / 180);
+    const byAt = (x: number) => 220 - (x - 120) * tA;
+    paint(460, byAt(460) + 55);
+    paint(520, byAt(520) + 55);
+    const mDotsUnder = measureSignature(img);
+    const cDotsUnder = classifyMetrics(mDotsUnder, 14);
+    expect(cDotsUnder.underline.option).toBe('single');
+    expect(mDotsUnder.dots.below).toBe(2);
+    expect(cDotsUnder.dots.option).toBe('two');
+
+    // Shorter curved underline (~32% of signature width)
+    const shortUnder = fake({});
+    for (let x = 220; x <= 420; x += 0.7) {
+      const curveY = 250 - 3 * Math.sin(((x - 220) / 200) * Math.PI);
+      for (let yy = Math.floor(curveY - 2.2); yy <= curveY + 2.2; yy++) for (let xx = Math.floor(x - 2.2); xx <= x + 2.2; xx++) {
+        if ((xx - x) ** 2 + (yy - curveY) ** 2 <= 4.84) shortUnder.data[yy * shortUnder.width + xx] = 25;
+      }
+    }
+    expect(classifyMetrics(measureSignature(shortUnder), 14).underline.option).toBe('single');
   });
   it('handles a blank page and combines samples', () => {
     const blank = measureSignature({ width: 400, height: 200, data: new Uint8Array(80000).fill(255) });
@@ -180,5 +208,30 @@ describe('advanced numerology and natural wording', () => {
     expect(a.headline).toMatch(/^Rahul,/);
     expect(a.closing).toMatch(/^Rahul,/);
     expect(a.idealSignature.steps[0]).not.toContain('undefined');
+  });
+  it('lets visual inspection dots and underlines win over pixel none without dropping pixel hits', () => {
+    const measuredNone = cls({});
+    expect(measuredNone.dots.option).toBe('none');
+    expect(measuredNone.underline.option).toBe('none');
+    const fusedVision = fuseFeatures(
+      { fullName: 'Rahul Sharma', dobText: '28-08-1990', profession: 'Business', goals: [], language: 'en', observations: {}, measured: measuredNone },
+      { photoIssues: [], extras: [], features: [
+        { id: 'dots', option: 'end', evidence: 'full stop right after final letter', confidence: 'medium' },
+        { id: 'underline', option: 'single', evidence: 'curved single underline below surname', confidence: 'medium' },
+      ] },
+    );
+    expect(fusedVision.features.find((f) => f.id === 'dots')?.option).toBe('end');
+    expect(fusedVision.features.find((f) => f.id === 'underline')?.option).toBe('single');
+
+    const measuredHit = cls({ underline: true, dot: true });
+    const fusedPixel = fuseFeatures(
+      { fullName: 'Rahul Sharma', dobText: '28-08-1990', profession: 'Business', goals: [], language: 'en', observations: {}, measured: measuredHit },
+      { photoIssues: [], extras: [], features: [
+        { id: 'dots', option: 'none', evidence: 'missed tiny dot', confidence: 'medium' },
+        { id: 'underline', option: 'none', evidence: 'faint underline', confidence: 'medium' },
+      ] },
+    );
+    expect(fusedPixel.features.find((f) => f.id === 'dots')?.option).toBe('end');
+    expect(fusedPixel.features.find((f) => f.id === 'underline')?.option).toBe('single');
   });
 });

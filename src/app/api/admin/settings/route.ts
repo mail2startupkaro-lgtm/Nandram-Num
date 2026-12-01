@@ -16,6 +16,7 @@ export const GET = withAdmin(async () => json({
   prompts: await getSetting('prompts'),
   analytics: await getSetting('analytics'),
   offer: await getSetting('offer'),
+  telegram: await getSetting('telegram'),
   testimonials: await getSetting('testimonials'),
   affiliate: await getSetting('affiliate'),
 }));
@@ -57,6 +58,18 @@ const Body = z.discriminatedUnion('key', [
       endsAt: z.string().max(40).refine((v) => v === '' || !Number.isNaN(new Date(v).getTime()), 'Invalid date'),
       labelEn: z.string().trim().max(60),
       labelHi: z.string().trim().max(60),
+    }),
+  }),
+  z.object({
+    key: z.literal('telegram'),
+    value: z.object({
+      enabled: z.boolean(),
+      botToken: z.string().trim().max(200),
+      botUsername: z.string().trim().max(80).transform((s) => s.replace(/^@/, '')),
+      adminChatId: z.string().trim().max(60),
+      webhookSecret: z.string().trim().max(120),
+      notifyClient: z.boolean(),
+      notifyAdmin: z.boolean(),
     }),
   }),
 ]);

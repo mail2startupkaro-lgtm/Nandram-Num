@@ -7,7 +7,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { AnimatePresence, m } from 'framer-motion';
-import { Check, ClipboardCheck, Clock, Download, Feather, Loader2, Mail, PauseCircle, ShieldCheck, Sparkles } from 'lucide-react';
+import { Check, ClipboardCheck, Clock, Download, Feather, Loader2, Mail, PauseCircle, RefreshCw, Send, ShieldCheck, Sparkles, Unlink } from 'lucide-react';
 import { useApp } from '@/components/layout/providers';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { api, ApiError, download } from '@/lib/client/api';
@@ -228,6 +228,83 @@ export function PurchasedServices({ className, compact = false }: { className?: 
     return () => { clearInterval(id); if (at) clearTimeout(at); };
   }, [preparing.length, preparing.map((o) => o.id + o.delivery.state).join(), banner, load]); // eslint-disable-line react-hooks/exhaustive-deps
 
+function TelegramConnectBox() {
+  const [state, setState] = React.useState<{
+    enabled: boolean;
+    connected: boolean;
+    telegramUsername: string | null;
+    connectUrl: string | null;
+  } | null>(null);
+  const [busy, setBusy] = React.useState(false);
+
+  const refresh = React.useCallback(async () => {
+    setBusy(true);
+    try {
+      const res = await fetch('/api/telegram/link', { cache: 'no-store' });
+      if (res.ok) setState(await res.json());
+    } catch {
+      // ignore
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const disconnect = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch('/api/telegram/link', { method: 'DELETE' });
+      if (res.ok) await refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!state?.enabled) return null;
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#229ED9]/35 bg-[#229ED9]/10 px-3 py-2 text-xs">
+      <div className="flex items-center gap-2">
+        <Send className="h-4 w-4 shrink-0 text-[#229ED9]" />
+        {state.connected ? (
+          <span>
+            <strong>Telegram connected</strong>
+            {state.telegramUsername ? ` (@${state.telegramUsername})` : ''} — PDF reports will also be delivered directly to your Telegram.
+          </span>
+        ) : (
+          <span>Connect Telegram to receive your EN &amp; HI PDF reports directly in Telegram chat.</span>
+        )}
+      </div>
+      <div className="flex items-center gap-1.5">
+        {state.connected ? (
+          <Button size="sm" variant="ghost" disabled={busy} onClick={disconnect} className="h-7 px-2 text-xs">
+            <Unlink className="h-3.5 w-3.5" /> Disconnect
+          </Button>
+        ) : (
+          <>
+            {state.connectUrl && (
+              <a
+                href={state.connectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: 'outline', size: 'sm' }) + ' h-7 border-[#229ED9]/50 text-xs text-[#229ED9] hover:bg-[#229ED9]/15'}
+              >
+                <Send className="h-3.5 w-3.5" /> Connect Telegram
+              </a>
+            )}
+            <Button size="sm" variant="ghost" disabled={busy} onClick={refresh} className="h-7 px-2 text-xs" title="Check after clicking Start in Telegram">
+              <RefreshCw className={cn('h-3.5 w-3.5', busy && 'animate-spin')} /> Check status
+            </Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
   if (!orders || (!orders.length && !banner)) return null;
   const shown = compact ? orders.slice(0, 3) : orders;
   return (
@@ -239,6 +316,7 @@ export function PurchasedServices({ className, compact = false }: { className?: 
         </div>
         <span className="inline-flex items-center gap-1 rounded-full bg-gold/20 px-2.5 py-0.5 text-xs font-semibold text-gold"><Clock className="h-3.5 w-3.5" />{t.sla}</span>
       </div>
+      {!compact && <TelegramConnectBox />}
       {banner && <p role="status" className={cn('rounded-md p-3 text-sm', banner === 'paid' ? 'bg-success/15 text-success' : banner === 'failed' ? 'bg-danger/10 text-danger' : 'bg-muted')}>{banner === 'paid' ? t.paidBanner : banner === 'failed' ? t.failedBanner : t.pendingBanner}</p>}
       <div className="space-y-3">{shown.map((o) => <OrderCard key={o.id} o={o} onReload={load} />)}</div>
       {compact && orders.length > shown.length && <Link href="/dashboard" className="text-sm text-gold underline-offset-2 hover:underline">+{orders.length - shown.length}</Link>}

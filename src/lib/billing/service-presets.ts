@@ -51,7 +51,7 @@ export const SERVICE_PRESETS: ServicePreset[] = [
   },
   {
     code: 'SVC_MOBILE_NUMBER',
-    label: 'Lucky Mobile Number Selection',
+    label: 'Mobile Number Numerology',
     badge: 'Mobile Vibrations',
     description: 'Full audit of current mobile number, single/compound totals, digit pairs (malefic/supportive) & ideal target totals.',
     reportTitle: 'Lucky Mobile Number Analysis Report',

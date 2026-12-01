@@ -30,6 +30,19 @@ export function PdfButton({ result, narrative, reportId }: { result: NumerologyR
   const [smsBusy, setSmsBusy] = React.useState(false);
   const [smsSuccess, setSmsSuccess] = React.useState<string | null>(null);
 
+  // Telegram bot direct PDF delivery state
+  const [tgLink, setTgLink] = React.useState<{ enabled: boolean; connected: boolean; telegramUsername: string | null; connectUrl: string | null } | null>(null);
+  const [tgBusy, setTgBusy] = React.useState(false);
+  const [tgSuccess, setTgSuccess] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!reportId || !me?.user) return;
+    fetch('/api/telegram/link', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d) setTgLink(d); })
+      .catch(() => {});
+  }, [reportId, me?.user]);
+
   React.useEffect(() => {
     const v = safeStorage().get('pdfTheme');
     if (v && (THEME_IDS as readonly string[]).includes(v)) setTheme(v);
@@ -145,6 +158,27 @@ export function PdfButton({ result, narrative, reportId }: { result: NumerologyR
     window.open(tgUrl, '_blank', 'noopener,noreferrer');
   }
 
+  async function handleSendTelegramPdf() {
+    if (!reportId) return;
+    setTgBusy(true);
+    setMsg(null);
+    setTgSuccess(null);
+    try {
+      const res = await fetch(`/api/reports/${reportId}/telegram`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ theme }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || data.error || 'Failed to send PDF to Telegram');
+      setTgSuccess(hi ? 'PDF रिपोर्ट आपके Telegram पर भेज दी गई है!' : 'PDF report sent directly to your Telegram!');
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'Error sending PDF to Telegram');
+    } finally {
+      setTgBusy(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-2">
@@ -161,6 +195,29 @@ export function PdfButton({ result, narrative, reportId }: { result: NumerologyR
           <Button variant="outline" onClick={() => { setShowSmsPrompt((v) => !v); setShowEmailPrompt(false); }} disabled={smsBusy} title={hi ? 'Fast2SMS से मोबाइल पर लिंक भेजें' : 'Send report link via SMS'}>
             <Smartphone className="h-4 w-4 text-primary" /> {hi ? 'SMS भेजें' : 'SMS'}
           </Button>
+        )}
+        {reportId && tgLink?.enabled && (
+          tgLink.connected ? (
+            <Button
+              variant="outline"
+              onClick={handleSendTelegramPdf}
+              disabled={tgBusy}
+              className="border-[#229ED9]/40 text-[#229ED9] hover:bg-[#229ED9]/10"
+              title={hi ? 'सीधे Telegram पर PDF भेजें' : 'Send PDF directly to your Telegram'}
+            >
+              <Send className="h-4 w-4" /> {tgBusy ? (hi ? 'भेज रहे हैं…' : 'Sending…') : (hi ? 'Telegram PDF भेजें' : 'Send PDF on Telegram')}
+            </Button>
+          ) : tgLink.connectUrl ? (
+            <a
+              href={tgLink.connectUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 items-center gap-2 rounded-md border border-[#229ED9]/40 px-3 text-sm font-medium text-[#229ED9] transition hover:bg-[#229ED9]/10"
+              title={hi ? 'सीधे PDF पाने के लिए Telegram कनेक्ट करें' : 'Connect Telegram to receive PDFs directly'}
+            >
+              <Send className="h-4 w-4" /> {hi ? 'Telegram कनेक्ट करें' : 'Connect Telegram'}
+            </a>
+          ) : null
         )}
         <Button variant="outline" onClick={handleShareTelegram} className="text-[#229ED9] border-[#229ED9]/30 hover:bg-[#229ED9]/10" title={hi ? 'Telegram पर शेयर करें' : 'Share on Telegram'}>
           <Send className="h-4 w-4" /> Telegram
@@ -207,6 +264,7 @@ export function PdfButton({ result, narrative, reportId }: { result: NumerologyR
 
       {emailSuccess && <p className="flex items-center gap-1 text-xs text-success"><Check className="h-3 w-3" /> {emailSuccess}</p>}
       {smsSuccess && <p className="flex items-center gap-1 text-xs text-success"><Check className="h-3 w-3" /> {smsSuccess}</p>}
+      {tgSuccess && <p className="flex items-center gap-1 text-xs text-success"><Check className="h-3 w-3" /> {tgSuccess}</p>}
       {msg && <p className="max-w-xs text-xs text-warning" role="alert">{msg}</p>}
       {preview && <p className="max-w-xs text-xs text-muted-foreground">{t.account.preview} <a href="/pricing" className="text-gold underline">{t.account.unlockFull}</a></p>}
     </div>

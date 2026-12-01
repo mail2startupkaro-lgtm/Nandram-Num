@@ -82,8 +82,8 @@ export interface FeatureConflict { id: string; feature: string; measured: string
 export interface InspectionSummary { readsAs?: string; photoIssues: string[]; extras: { feature: string; observed: string }[]; compared: number; agreed: number; conflicts: FeatureConflict[] }
 
 /** How far each source can be trusted for each feature. Pixels are exact for geometry; a vision model is better at reading letters and size. */
-const PIXEL_REL: Record<string, number> = { baseline: 0.9, underline: 0.9, dots: 0.8, slant: 0.8, curve: 0.8, ink: 0.85, ending: 0.7, first: 0.7, enclosure: 0.7, spacing: 0.6, progression: 0.6, loops: 0.55, zones: 0.5, fluency: 0.5, size: 0.4, legibility: 0.35, pressure: 0.3 };
-const VISION_REL: Record<string, number> = { legibility: 0.9, size: 0.8, first: 0.8, enclosure: 0.8, dots: 0.75, underline: 0.75, loops: 0.75, fluency: 0.65, pressure: 0.6, ink: 0.6, baseline: 0.65, slant: 0.6, curve: 0.65 };
+const PIXEL_REL: Record<string, number> = { baseline: 0.9, underline: 0.8, dots: 0.7, slant: 0.8, curve: 0.8, ink: 0.85, ending: 0.7, first: 0.7, enclosure: 0.7, spacing: 0.6, progression: 0.6, loops: 0.55, zones: 0.5, fluency: 0.5, size: 0.4, legibility: 0.35, pressure: 0.3 };
+const VISION_REL: Record<string, number> = { legibility: 0.9, size: 0.8, first: 0.8, enclosure: 0.8, dots: 0.85, underline: 0.85, loops: 0.75, fluency: 0.65, pressure: 0.6, ink: 0.6, baseline: 0.65, slant: 0.6, curve: 0.65 };
 const VCONF = { high: 0.85, medium: 0.6, low: 0.35 } as const;
 /** Neighbouring options (e.g. rising vs straight) – a mild disagreement, not a contradiction. */
 const NEAR: Record<string, [string, string][]> = {
@@ -134,7 +134,14 @@ export function fuseFeatures(i: SignatureInput, ins: Inspection | null, minConfi
       const val = { value: m.value, valueHi: m.valueHi, evidence: v.evidence };
       if (m.option === v.option) { agreed++; e = mk(f.id, m.option, 'fused', Math.min(0.96, 1 - (1 - m.confidence) * (1 - v.c)), { ...val, agreement: 'agree' }); }
       else {
-        const useM = wm >= wv, win = useM ? m.option : v.option, lose = useM ? v.option : m.option;
+        const presenceOverride =
+          (f.id === 'dots' || f.id === 'underline')
+            ? (m.option === 'none' && v.option !== 'none' && v.c >= 0.55 ? false
+              : m.option !== 'none' && v.option === 'none' && m.confidence >= 0.5 && v.c < 0.8 ? true
+                : null)
+            : null;
+        const useM = presenceOverride !== null ? presenceOverride : wm >= wv;
+        const win = useM ? m.option : v.option, lose = useM ? v.option : m.option;
         const wc = useM ? m.confidence : v.c;
         const near = isNear(f.id, m.option, v.option);
         if (near) agreed += 0.5;
@@ -165,8 +172,8 @@ export function inspectionPrompt() {
 Examine each signature from every angle, in this order:
 1. Whole signature: its direction against the paper edge or ruled lines (the photo itself may be tilted, so judge against the paper, not the image frame), its size on the page and how much space it takes.
 2. Part by part, left to right: the starting stroke, the first letter (its height against the other letters), the middle letters, the last letters and the direction of the final stroke.
-3. Lines: an underline below the letters, a stroke that cuts through the letters, a line above the name.
-4. Marks: a full stop after the name, dots below it, a circle or loop around the whole signature.
+3. Lines (check both the full image and the clean contrast view): look carefully for ANY underline below the name — including a short, curved, partial, or double underline, or an underline continuing from the final stroke ("single" for one clean underline, "double" for two lines or a heavy double underline, "through" ONLY if a stroke cuts directly through the letters themselves, "none" if neither an underline nor a cutting stroke is present).
+4. Dots and full stops (check the ending close-up and clean contrast view closely): look right after the final letter or final stroke for a full stop / period dot ("end"), and look below the name or below the underline for dots such as two small dots placed underneath ("two"). Distinguish a final full stop after the signature from dots above "i"/"j" or dots between initials ("R. K."). Choose "none" only when neither an ending full stop nor below-signature dots are visible; if both or unusual dot placement appear, note it in evidence and extras.
 5. Letter forms: slant of the down-strokes against the writing line, round loops or sharp angles, tall upper strokes and long lower strokes, spacing between name parts, parts written over each other.
 6. Stroke quality: smooth or hesitant, pen lifts, thick or thin strokes, dark or faint ink, the ink colour.
 7. Legibility: write in readsAs exactly what the signature can be read as (letters you are unsure of as ?).
@@ -226,8 +233,8 @@ Describe only what is really visible. Never contradict a measurement of confiden
 Numerology rules: use ONLY the numbers in the facts (they are computed by the engine). Use the ranked signing-name options to advise which name form to sign; never invent other numbers or spellings.
 
 Write for this specific person: connect the signature to their profession, goals and concerns.
-- observations: cover every feature listed in the facts (baseline, slant, size, first letter, legibility, pressure, underline, ending, dots, spacing, enclosure, shape of the line, zones, loops, size progression, flow, ink colour) and add other notable details (starting stroke, flourish). Set featureId to the matching id from: ${FEATURES.map((f) => f.id).join(', ')} (omit for extra features) and confidence high/medium/low.
-- corrections: most important first, each with priority high/medium/low, concrete and doable (e.g. "make the first letter N about 1.5× taller than the other letters", "end with a light upward stroke", "keep the underline below the name"). Include the name-form change if the facts recommend one.
+- observations: cover every feature listed in the facts (baseline, slant, size, first letter, legibility, pressure, underline, ending, dots, spacing, enclosure, shape of the line, zones, loops, size progression, flow, ink colour) and add other notable details (starting stroke, flourish). Always explicitly check and include "Underline" and "Dots and full stops" in observations: if an underline (single, double, or cutting through) or a full stop / dots below are present in the signature or facts, state their exact position and graphology meaning clearly. Set featureId to the matching id from: ${FEATURES.map((f) => f.id).join(', ')} (omit for extra features) and confidence high/medium/low.
+- corrections: most important first, each with priority high/medium/low, concrete and doable (e.g. "make the first letter N about 1.5× taller than the other letters", "end with a light upward stroke", "keep the underline below the name", "remove the full stop after the signature"). Include the name-form change if the facts recommend one.
 - idealSignature: step-by-step blueprint, do and dont lists, startDay using the suggested start dates, ink colour, practice routine (traditional: daily for 21 days). Present traditions as tradition, not guarantees.
 - Never diagnose illness or mental-health conditions, never predict death, accidents, divorce or disasters, never promise money or results, never shame the person. Use "tends to", "may", "suggests".
 - overallScore (0–100) rates how well the CURRENT signature supports the person's goals.
@@ -280,7 +287,7 @@ Visual inspection: signature reads as “${ins.readsAs || 'not readable'}”; ${
 EXPERT OBSERVATIONS
 ${obs.length ? obs.join('\n') : '(none)'}
 
-${imgs.length ? `${imgs.length} signature sample${imgs.length > 1 ? 's are' : ' is'} attached.${cross ? ' Treat the CROSS-CHECKED FEATURES as final; where the readings differed, word that point carefully (\"appears\", \"seems\").' : ''}` : 'NO IMAGE PROVIDED – base the analysis on the observations and numbers, and say that an image would improve accuracy.'}`;
+${imgs.length ? `${imgs.length} signature sample${imgs.length > 1 ? 's are' : ' is'} attached${i.views?.some((v) => v.kind === 'clean' || v.kind === 'end') ? ' (followed by cleaned high-contrast / ending close-up views to inspect dots, full stops and underlines)' : ''}.${cross ? ' Treat the CROSS-CHECKED FEATURES as final; where the readings differed, word that point carefully (\"appears\", \"seems\").' : ''}` : 'NO IMAGE PROVIDED – base the analysis on the observations and numbers, and say that an image would improve accuracy.'}`;
 }
 
 function extractJson(text: string): unknown {
@@ -357,6 +364,7 @@ const PERSONALITY: Record<string, Record<string, string>> = {
   legibility: { clear: 'Open and straightforward in communication.', partial: 'Shares selectively and values privacy.', illegible: 'Busy and private, others may misread intentions.' },
   underline: { single: 'Self-confident with a stable base.', double: 'Seeks recognition and security.', through: 'Can be self-critical and block own progress.' },
   ending: { upward: 'Finishes with hope and ambition.', downward: 'May end tasks tired or doubtful.' },
+  dots: { end: 'Cautious and tends to bring interactions to a firm close; dropping the full stop keeps momentum open.', two: 'Uses traditional two-dot support marks beneath the signature.' },
   enclosure: { circled: 'Guarded, keeps people and offers at a distance.' },
   curve: { arched: 'Starts things with real enthusiasm; keeping that energy to the finish is the main lesson.', dropEnd: 'Tends to tire in the last stage of a task; plan the finish in advance.' },
   zones: { upper: 'Idealistic, with big plans.', lower: 'Practical and grounded.' },
@@ -483,9 +491,10 @@ export async function runSignatureAgent(i: SignatureInput, n: SignatureNumbers, 
   const facts = () => factsText(i, n, summary ? { features: fs, inspection: summary } : undefined);
   let text = facts();
   let lastErr = '';
+  const pass2Images = [...imagesOf(i), ...(i.views ?? []).filter((v) => v.kind === 'clean' || v.kind === 'end').map((v) => v.image)];
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const raw = await callVision(cfg, model, system, text, imagesOf(i), fetchImpl);
+      const raw = await callVision(cfg, model, system, text, pass2Images, fetchImpl);
       const parsed = AnalysisSchema.safeParse(extractJson(raw));
       if (parsed.success) {
         const scores = engineScores(i, n, fs, Math.round(parsed.data.overallScore));

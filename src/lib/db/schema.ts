@@ -30,6 +30,8 @@ export const users = pgTable('users', {
   billingState: varchar('billing_state', { length: 60 }),
   emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
   phoneVerifiedAt: timestamp('phone_verified_at', { withTimezone: true }),
+  telegramChatId: varchar('telegram_chat_id', { length: 40 }),
+  telegramUsername: varchar('telegram_username', { length: 80 }),
   lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
   disabledAt: timestamp('disabled_at', { withTimezone: true }),
   createdAt: created(),

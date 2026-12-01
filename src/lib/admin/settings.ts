@@ -20,6 +20,16 @@ export interface AnalyticsSettings {
 /** Limited-time offer shown on /services and the service pages. Counts down to a REAL end date set by the owner; never resets. */
 export interface OfferSettings { enabled: boolean; endsAt: string; labelEn: string; labelHi: string }
 
+export interface TelegramSettings {
+  enabled: boolean;
+  botToken: string;
+  botUsername: string;
+  adminChatId: string;
+  webhookSecret: string;
+  notifyClient: boolean;
+  notifyAdmin: boolean;
+}
+
 /** Affiliate program rules (Admin → Affiliate Marketing → Program settings). Money in rupees / dollars, not paise. */
 export interface AffiliateSettings {
   enabled: boolean;
@@ -53,6 +63,15 @@ export const SETTING_DEFAULTS = {
     trackServices: true,
   } as AnalyticsSettings,
   offer: { enabled: false, endsAt: '', labelEn: 'Limited-time offer', labelHi: 'सीमित समय का ऑफ़र' } as OfferSettings,
+  telegram: {
+    enabled: Boolean(process.env.TELEGRAM_BOT_TOKEN),
+    botToken: process.env.TELEGRAM_BOT_TOKEN || '',
+    botUsername: (process.env.TELEGRAM_BOT_USERNAME || '').replace(/^@/, ''),
+    adminChatId: process.env.TELEGRAM_ADMIN_CHAT_ID || '',
+    webhookSecret: process.env.TELEGRAM_WEBHOOK_SECRET || '',
+    notifyClient: true,
+    notifyAdmin: true,
+  } as TelegramSettings,
   testimonials: DEFAULT_TESTIMONIALS as TestimonialSettings,
   affiliate: { enabled: true, defaultPercent: 20, cookieDays: 30, holdDays: 7, minPayoutInr: 500, minPayoutUsd: 10, customerDiscountPercent: 10 } as AffiliateSettings,
 };

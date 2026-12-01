@@ -116,12 +116,13 @@ async function notifyClient(o: DeliveryOrder, db: Db, notify = sendReportReadyNo
       lang: d.language === 'hi' ? 'hi' : 'en',
       // The account's own contacts first (the booking's "mobile" can be a number being analysed).
       email: o.user.email || d.email, phone: o.user.phone || d.mobile,
+      telegramChatId: o.user.telegramChatId, telegramUsername: o.user.telegramUsername, orderId: o.id,
       pdfs: { ...(en ? { en: { filename: en.fileName, content: en.pdf } } : {}), ...(hi ? { hi: { filename: hi.fileName, content: hi.pdf } } : {}) },
     }, o.notify);
     const done = noticeDone(log);
     await recordServiceOrderNotification(o.id, log, done, db);
-    if (!done) reportSiteError({ source: 'notify', level: 'warning', route: 'report-ready SMS / email', message: [log.sms && !log.sms.ok && !log.sms.skipped ? `SMS failed: ${log.sms.error ?? ''}` : '', log.email && !log.email.ok && !log.email.skipped ? `Email failed: ${log.email.error ?? ''}` : ''].filter(Boolean).join(' · ') || 'Notification failed', meta: { orderId: o.id } });
-    if (!done) await releaseServiceOrder(o.id, { error: `Notification: ${[log.sms?.ok ? '' : `SMS ${log.sms?.error ?? ''}`, log.email?.ok ? '' : `email ${log.email?.error ?? ''}`].filter(Boolean).join(' · ')}` }, db);
+    if (!done) reportSiteError({ source: 'notify', level: 'warning', route: 'report-ready SMS / email / telegram', message: [log.sms && !log.sms.ok && !log.sms.skipped ? `SMS failed: ${log.sms.error ?? ''}` : '', log.email && !log.email.ok && !log.email.skipped ? `Email failed: ${log.email.error ?? ''}` : '', log.telegram && !log.telegram.ok && !log.telegram.skipped ? `Telegram failed: ${log.telegram.error ?? ''}` : ''].filter(Boolean).join(' · ') || 'Notification failed', meta: { orderId: o.id } });
+    if (!done) await releaseServiceOrder(o.id, { error: `Notification: ${[log.sms?.ok || log.sms?.skipped ? '' : `SMS ${log.sms?.error ?? ''}`, log.email?.ok || log.email?.skipped ? '' : `email ${log.email?.error ?? ''}`, log.telegram && !log.telegram.ok && !log.telegram.skipped ? `Telegram ${log.telegram.error ?? ''}` : ''].filter(Boolean).join(' · ')}` }, db);
     else await releaseServiceOrder(o.id, {}, db);
     return log;
   } catch (e) {

@@ -40,7 +40,7 @@ export function ServicesAdmin({ onGenerateReport }: { onGenerateReport?: (order:
 export interface Order { id: string; serviceCode: string; status: string; adminNote: string | null; createdAt: string; deliveredAt: string | null; details: Record<string, string>; payment: { amountPaise: number; currency?: string; invoiceNumber: string | null; billingName: string | null; paidAt: string | null }; userId: string | null; /** The client uploaded a signature photo with the booking (fetch with ?image=<id>). */ hasSignatureImage?: boolean; /** A finished report PDF is stored on the order (client can download it). */ hasReportFile?: boolean; onHold?: boolean;
   hasReportEn?: boolean; hasReportHi?: boolean; /** The system can write this report from the booking details. */ canAuto?: boolean;
   deliveredBy?: 'admin' | 'auto' | null; deliveryError?: string | null; deliveryAttempts?: number; notifiedAt?: string | null;
-  notify?: { sms?: NotifyResult; email?: NotifyResult } | null }
+  notify?: { sms?: NotifyResult; email?: NotifyResult; telegram?: NotifyResult; adminTelegram?: NotifyResult } | null }
 interface NotifyResult { ok: boolean; to?: string; error?: string; skipped?: string; at: string }
 
 function Orders({ onGenerateReport }: { onGenerateReport?: (order: Order) => void }) {
@@ -149,7 +149,7 @@ function OrderDelivery({ o, onChanged, patch }: { o: Order; onChanged: () => voi
                 : `Due ${when(dl.readyAt)}. The system cannot write this report from the booking (missing details${o.serviceCode === 'SVC_SIGNATURE' ? ' or signature photo' : ''}) – upload the finished PDF to deliver it.${dl.overdue ? ' (overdue)' : ''}`)
             : 'Waiting for payment.'}
       </p>
-      <p className="text-xs">Stored: English {o.hasReportEn ? '✓' : '–'} · Hindi {o.hasReportHi ? '✓' : '–'}{(o.notify?.sms || o.notify?.email) && <> · Notified: {channel('SMS', o.notify?.sms)} · {channel('Email', o.notify?.email)}</>}</p>
+      <p className="text-xs">Stored: English {o.hasReportEn ? '✓' : '–'} · Hindi {o.hasReportHi ? '✓' : '–'}{(o.notify?.sms || o.notify?.email || o.notify?.telegram || o.notify?.adminTelegram) && <> · Notified: {channel('SMS', o.notify?.sms)} · {channel('Email', o.notify?.email)}{o.notify?.telegram && <> · {channel('Telegram', o.notify.telegram)}</>}{o.notify?.adminTelegram && <> · {channel('Admin TG', o.notify.adminTelegram)}</>}</>}</p>
       {o.deliveryError && <p className="rounded bg-danger/10 p-2 text-xs text-danger">Last delivery problem{o.deliveryAttempts ? ` (attempt ${o.deliveryAttempts})` : ''}: {o.deliveryError}</p>}
       <div className="flex flex-wrap items-center gap-2">
         {!delivered && (auto || o.hasReportFile) && <Button size="sm" variant="gold" disabled={!!busy} onClick={() => action('approve')}><Send className="h-4 w-4" /> {busy === 'approve' ? 'Delivering… (up to 2 min)' : 'Approve & deliver now'}</Button>}
@@ -165,7 +165,7 @@ function OrderDelivery({ o, onChanged, patch }: { o: Order; onChanged: () => voi
           ? <Button size="sm" variant="ghost" onClick={() => patch({ onHold: false }, 'Hold removed')}><Play className="h-4 w-4" /> Remove hold</Button>
           : <Button size="sm" variant="ghost" onClick={() => patch({ onHold: true }, 'On hold')}><Pause className="h-4 w-4" /> Hold</Button>)}
         {o.deliveryError && !delivered && <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => action('retry')}><RefreshCw className="h-4 w-4" /> {busy === 'retry' ? 'Retrying…' : 'Retry now'}</Button>}
-        {delivered && <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => action('renotify')}><MessageCircle className="h-4 w-4" /> {busy === 'renotify' ? 'Sending…' : 'Send SMS + email again'}</Button>}
+        {delivered && <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => action('renotify')}><MessageCircle className="h-4 w-4" /> {busy === 'renotify' ? 'Sending…' : 'Send notifications again'}</Button>}
       </div>
       {info && <p className="text-xs text-success" role="status">{info}</p>}
       {err && <p className="text-xs text-danger" role="alert">{err}</p>}

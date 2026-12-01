@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { getDb, type Db } from '@/lib/db/client';
 import { appSettings, payments, serviceOrders, services, users, type Service, type ServiceIntakeField, type ServiceText } from '@/lib/db/schema';
 import { decryptJson, encryptJson } from '@/lib/security/crypto';
+import { ensureTelegramColumns } from '@/lib/telegram/bot';
 
 export const SERVICE_PREFIX = 'SVC_';
 export const isServiceCode = (code: string) => code.startsWith(SERVICE_PREFIX);
@@ -57,9 +58,9 @@ export const DEFAULT_SERVICES: (typeof services.$inferInsert)[] = [
   },
   {
     code: 'SVC_MOBILE_NUMBER', sort: 4, featured: false, pricePaise: 501_00, mrpPaise: 1_001_00, intake: ['clientName', 'dob', 'gender', 'mobile', 'questions'],
-    en: t('Lucky Mobile Number Selection', 'Find out whether your mobile number supports you, and get the number patterns that suit your date of birth.',
+    en: t('Mobile Number Numerology', 'Find out whether your mobile number supports you, and get the number patterns that suit your date of birth.',
       ['Full analysis of your current number', 'Your best totals and digit pairs', 'Digits and pairs to avoid', 'Help choosing between numbers you shortlist (up to 5)'], 'Delivered within 3 hours'),
-    hi: t('शुभ मोबाइल नंबर चयन', 'जानें कि आपका मोबाइल नंबर आपका साथ देता है या नहीं, और अपनी जन्म तिथि के अनुकूल नंबर-पैटर्न पाएँ।',
+    hi: t('मोबाइल नंबर अंक ज्योतिष', 'जानें कि आपका मोबाइल नंबर आपका साथ देता है या नहीं, और अपनी जन्म तिथि के अनुकूल नंबर-पैटर्न पाएँ।',
       ['आपके वर्तमान नंबर का पूरा विश्लेषण', 'आपके सर्वोत्तम योग और अंक-जोड़ियाँ', 'बचने योग्य अंक और जोड़ियाँ', 'आपके चुने हुए अधिकतम 5 नंबरों में से चयन में मदद'], '3 घंटे के भीतर'),
   },
   {
@@ -388,7 +389,7 @@ export async function updateServiceOrder(u: z.infer<typeof ServiceOrderUpdate>, 
 /* ---------- automatic delivery (lib/server/service-delivery-run.ts) ---------- */
 
 export interface NotifyChannelResult { ok: boolean; to?: string; error?: string; skipped?: string; at: string }
-export interface NotifyLog { sms?: NotifyChannelResult; email?: NotifyChannelResult }
+export interface NotifyLog { sms?: NotifyChannelResult; email?: NotifyChannelResult; telegram?: NotifyChannelResult; adminTelegram?: NotifyChannelResult }
 export function parseNotifyLog(raw: string | null | undefined): NotifyLog | null {
   if (!raw) return null;
   try { return JSON.parse(raw) as NotifyLog; } catch { return null; }
@@ -401,15 +402,19 @@ export const DELIVERY_MAX_ATTEMPTS = 4;
 
 /** Everything the delivery needs about one order: details incl. the signature photo, payment time, the customer's contacts. */
 export async function getServiceOrderForDelivery(id: string, db: Db = getDb()) {
-  await ensureDeliveryColumns(db);
-  const [row] = await db.select({ o: serviceOrders, paidAt: payments.paidAt, payStatus: payments.status, userEmail: users.email, userPhone: users.phone, userName: users.name })
+  await Promise.all([ensureDeliveryColumns(db), ensureTelegramColumns(db)]);
+  const [row] = await db.select({
+    o: serviceOrders, paidAt: payments.paidAt, payStatus: payments.status,
+    userEmail: users.email, userPhone: users.phone, userName: users.name,
+    userTelegramChatId: users.telegramChatId, userTelegramUsername: users.telegramUsername,
+  })
     .from(serviceOrders).innerJoin(payments, eq(payments.id, serviceOrders.paymentId)).leftJoin(users, eq(users.id, serviceOrders.userId))
     .where(eq(serviceOrders.id, id)).limit(1);
   if (!row) return null;
   const { detailsEnc, reportPdf, reportPdfHi, notifyLog, ...o } = row.o;
   const { signatureImage, ...details } = decryptJson<IntakeDetails>(detailsEnc);
   return { ...o, details, signatureImage: signatureImage ?? null, hasReportEn: !!reportPdf, hasReportHi: !!reportPdfHi, notify: parseNotifyLog(notifyLog), paidAt: row.paidAt, paymentStatus: row.payStatus,
-    user: { email: row.userEmail, phone: row.userPhone, name: row.userName } };
+    user: { email: row.userEmail, phone: row.userPhone, name: row.userName, telegramChatId: row.userTelegramChatId, telegramUsername: row.userTelegramUsername } };
 }
 export type DeliveryOrder = NonNullable<Awaited<ReturnType<typeof getServiceOrderForDelivery>>>;
 

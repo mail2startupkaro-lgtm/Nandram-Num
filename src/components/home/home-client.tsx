@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Award, Baby, Briefcase, Building2, Calculator, CalendarDays, CheckCircle, ChevronLeft, ChevronRight, Grid3x3, Heart, Landmark, MapPin, Orbit, PenLine, ScrollText, Sigma, Signature, Smartphone, Sparkles, Type, UserRound } from 'lucide-react';
+import { Award, Briefcase, Calculator, CalendarDays, CheckCircle, ChevronLeft, ChevronRight, Heart, MapPin, Orbit, ScrollText, Smartphone, Sparkles, Type } from 'lucide-react';
 import { SERVICE_PAGES } from '@/lib/service-pages';
 import { api } from '@/lib/client/api';
 import { useDisplayCurrency } from '@/lib/client/currency';
@@ -12,15 +12,12 @@ import { useApp } from '@/components/layout/providers';
 import { Reveal } from '@/components/layout/cosmic-bg';
 import { YantraWheel } from '@/components/home/yantra-wheel';
 import { QuickReading } from '@/components/home/quick-reading';
+import { ServiceReportCover } from '@/components/home/service-report-cover';
 import { planetOf } from '@/lib/numerology/data/planets';
 import { Bi } from '@/components/i18n/bi';
 import { tr } from '@/lib/i18n/hi-terms';
 
 const ICONS = [CalendarDays, Type, Smartphone, Briefcase, Heart, ScrollText];
-const SLIDER_ICONS: Record<string, typeof Sparkles> = {
-  SVC_PERSONAL_REPORT: UserRound, SVC_NAME_CORRECTION: PenLine, SVC_MOBILE_NUMBER: Smartphone, SVC_BABY_NAME: Baby, SVC_LOSHU: Grid3x3,
-  SVC_COUPLE: Heart, SVC_BUSINESS_NAME: Building2, SVC_BUSINESS_COMPAT: Briefcase, SVC_BUSINESS_COMPLETE: Landmark, SVC_PERSONAL_YEAR: CalendarDays, SVC_SIGNATURE: Signature, SVC_DESTINY_MATRIX: Orbit, SVC_BIRTH_CHART: Sigma,
-};
 const ORB: Record<number, string> = { 1: '#ffb347', 2: '#dfe7ff', 3: '#f6d365', 4: '#8fa3b8', 5: '#7ed6a5', 6: '#ff9ecb', 7: '#c7a6ff', 8: '#7f8cff', 9: '#ff6b5b' };
 
 const C = {
@@ -228,7 +225,6 @@ function ServicesSlider({ lang }: { lang: 'en' | 'hi' }) {
         style={{ scrollbarWidth: 'none' }}
       >
         {SERVICE_PAGES.map((sp) => {
-          const Icon = SLIDER_ICONS[sp.serviceCode] ?? Sparkles;
           const live = svcMap[sp.serviceCode];
           const p = live ? priceOf(live, usd) : null;
           const title = live ? live[lang].name : sp.menu[lang];
@@ -240,14 +236,14 @@ function ServicesSlider({ lang }: { lang: 'en' | 'hi' }) {
               className="cz-card cz-mod group relative flex w-[285px] shrink-0 snap-start flex-col justify-between sm:w-[315px]"
             >
               {p?.off ? (
-                <span className="absolute right-4 top-4 rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-bold text-black">
+                <span className="absolute right-6 top-6 z-10 rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-bold text-black shadow">
                   {p.off}% {hi ? 'छूट' : 'OFF'}
                 </span>
               ) : null}
               <div>
-                <span className="cz-ic"><Icon className="h-6 w-6" /></span>
-                <h3 className="font-cinzel pr-12 text-lg font-bold leading-snug group-hover:text-gold">{title}</h3>
-                <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{desc}</p>
+                <ServiceReportCover code={sp.serviceCode} lang={lang} title={title} />
+                <h3 className="font-cinzel text-lg font-bold leading-snug group-hover:text-gold">{title}</h3>
+                <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{desc}</p>
               </div>
               <div className="mt-4 space-y-2 border-t border-gold/15 pt-3">
                 {p && (

@@ -68,17 +68,18 @@ export async function analyseSample(dataUrl: string, source: 'photo' | 'drawn'):
   const k = m.work.scale, S = (v: number) => v * k;
 
   // Close-up views for the AI inspector (made before the marks are drawn)
-  const pad = Math.max(12, S(m.coreHeight) * 0.6);
-  const box = { x: S(m.crop.x) - pad, y: S(m.crop.y) - pad, w: S(m.crop.w) + 2 * pad, h: S(m.crop.h) + 2 * pad };
+  const pad = Math.max(16, S(m.coreHeight) * 0.75);
+  const padRB = Math.max(24, S(m.coreHeight) * 1.0);
+  const box = { x: S(m.crop.x) - pad, y: S(m.crop.y) - pad, w: S(m.crop.w) + pad + padRB, h: S(m.crop.h) + pad + padRB };
   const views: SampleView[] = [];
   try {
     const clean = cleanedCanvas(gray, box);
-    views.push({ kind: 'clean', dataUrl: toJpeg(clean, 0, 0, clean.width, clean.height, 900, 1.5) });
+    views.push({ kind: 'clean', dataUrl: toJpeg(clean, 0, 0, clean.width, clean.height, 960, 1.5) });
     const [fx0, fy0, fx1, fy1] = m.firstLetter.box;
     const fp = S(m.coreHeight) * 0.5;
     views.push({ kind: 'first', dataUrl: toJpeg(c, Math.max(0, S(fx0) - fp), Math.max(0, S(fy0) - fp), Math.min(c.width, S(fx1 - fx0) + 2 * fp), Math.min(c.height, S(fy1 - fy0) + 2 * fp)) });
-    const ew = S(m.crop.w) * 0.28;
-    views.push({ kind: 'end', dataUrl: toJpeg(c, Math.max(0, S(m.crop.x + m.crop.w) - ew - pad / 2), Math.max(0, box.y), Math.min(c.width, ew + pad), Math.min(c.height, box.h)) });
+    const ew = S(m.crop.w) * 0.32;
+    views.push({ kind: 'end', dataUrl: toJpeg(c, Math.max(0, S(m.crop.x + m.crop.w) - ew), Math.max(0, box.y), Math.min(c.width, ew + padRB), Math.min(c.height, box.h)) });
   } catch { /* views are optional */ }
 
   const lw = Math.max(2, Math.round(Math.max(c.width, c.height) / 400));
