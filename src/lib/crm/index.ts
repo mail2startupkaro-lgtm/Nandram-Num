@@ -10,13 +10,20 @@ import { getDb, type Db } from '@/lib/db/client';
 import { decryptJson } from '@/lib/security/crypto';
 import { normaliseContactPhone } from '@/lib/contact';
 import { bhagyank, moolank, parseDate, personalYearOn, todayIST, toIso } from '@/lib/numerology';
+import {
+  buildTelegramDeepLink,
+  ensureTelegramColumns,
+  resolveTelegramConfig,
+  sendTelegramMessage,
+  signTelegramStartToken,
+} from '@/lib/telegram/bot';
 
 export const STAGES = ['new', 'contacted', 'interested', 'consultation', 'proposal', 'won', 'lost'] as const;
 export type Stage = (typeof STAGES)[number];
 export const OPEN_STAGES: Stage[] = ['new', 'contacted', 'interested', 'consultation', 'proposal'];
-export const ACTIVITY_TYPES = ['note', 'call', 'whatsapp', 'email', 'meeting'] as const;
+export const ACTIVITY_TYPES = ['note', 'call', 'whatsapp', 'telegram', 'email', 'meeting'] as const;
 export const PRIORITIES = ['low', 'normal', 'high'] as const;
-export const SOURCES = ['manual', 'services-funnel', 'website', 'signup', 'purchase', 'contact-form', 'import', 'whatsapp', 'youtube-live', 'instagram', 'facebook', 'referral', 'walk-in'] as const;
+export const SOURCES = ['manual', 'services-funnel', 'website', 'signup', 'purchase', 'contact-form', 'import', 'whatsapp', 'telegram', 'youtube-live', 'instagram', 'facebook', 'referral', 'walk-in'] as const;
 
 const rows = async <T,>(db: Db, q: SQL) => ((await db.execute(q)) as unknown as { rows: T[] }).rows;
 const one = async <T,>(db: Db, q: SQL) => (await rows<T>(db, q))[0];
@@ -102,7 +109,7 @@ const SELECT = sql`
   EXISTS (SELECT 1 FROM marketing_consents c WHERE c.lead_id = l.id AND c.channel = 'whatsapp' AND c.status = 'opted_in') AS "waConsent",
   COALESCE((SELECT json_agg(json_build_object('id', t.id, 'name', t.name) ORDER BY t.name) FROM lead_tags lt JOIN marketing_tags t ON t.id = lt.tag_id WHERE lt.lead_id = l.id), '[]'::json) AS tags,
   (SELECT count(*)::int FROM crm_tasks k WHERE k.lead_id = l.id AND k.done_at IS NULL) AS "openTasks",
-  (SELECT count(*)::int FROM crm_activities a WHERE a.lead_id = l.id AND a.type IN ('call','whatsapp','email','meeting')) AS touches,
+  (SELECT count(*)::int FROM crm_activities a WHERE a.lead_id = l.id AND a.type IN ('call','whatsapp','telegram','email','meeting')) AS touches,
   COALESCE((SELECT sum(p.amount_paise)::int FROM payments p WHERE l.user_id IS NOT NULL AND p.user_id = l.user_id AND p.status = 'paid' AND COALESCE(p.currency,'INR') = 'INR'), 0) AS "paidPaise",
   (SELECT count(*)::int FROM payments p WHERE l.user_id IS NOT NULL AND p.user_id = l.user_id AND p.status = 'paid') AS "paidOrders"`;
 
@@ -200,12 +207,20 @@ export async function getContact(id: string, db: Db = getDb()) {
   const events = await rows<{ eventName: string; occurredAt: string }>(db, sql`SELECT event_name AS "eventName", occurred_at AS "occurredAt" FROM marketing_events WHERE lead_id = ${id}::uuid ORDER BY occurred_at DESC LIMIT 50`).catch(() => []);
   let purchases: { id: string; plan: string; amountPaise: number; currency: string | null; status: string; invoice: string | null; at: string }[] = [];
   let orders: { id: string; service: string; status: string; at: string; deliveredAt: string | null }[] = [];
-  let account: { email: string | null; phone: string | null; credits: number; lastLoginAt: string | null; createdAt: string } | undefined;
+  let account: { email: string | null; phone: string | null; credits: number; lastLoginAt: string | null; createdAt: string; telegramChatId: string | null; telegramUsername: string | null; telegramConnectLink: string | null } | undefined;
   let reportsCount = 0;
   if (c.userId) {
+    await ensureTelegramColumns(db);
     purchases = await rows(db, sql`SELECT id, plan_code AS plan, amount_paise AS "amountPaise", currency, status::text AS status, invoice_number AS invoice, COALESCE(paid_at, created_at) AS at FROM payments WHERE user_id = ${c.userId} ORDER BY created_at DESC LIMIT 50`);
     orders = await rows(db, sql`SELECT id, service_code AS service, status, created_at AS at, delivered_at AS "deliveredAt" FROM service_orders WHERE user_id = ${c.userId} ORDER BY created_at DESC LIMIT 50`);
-    account = await one(db, sql`SELECT email, phone, credits, last_login_at AS "lastLoginAt", created_at AS "createdAt" FROM users WHERE id = ${c.userId}`);
+    const uRow = await one<{ email: string | null; phone: string | null; credits: number; lastLoginAt: string | null; createdAt: string; telegramChatId: string | null; telegramUsername: string | null }>(db, sql`SELECT email, phone, credits, last_login_at AS "lastLoginAt", created_at AS "createdAt", telegram_chat_id AS "telegramChatId", telegram_username AS "telegramUsername" FROM users WHERE id = ${c.userId}`);
+    if (uRow) {
+      const tgCfg = await resolveTelegramConfig(db);
+      account = {
+        ...uRow,
+        telegramConnectLink: tgCfg.botUsername ? buildTelegramDeepLink(tgCfg.botUsername, signTelegramStartToken(c.userId)) : null,
+      };
+    }
     reportsCount = (await one<{ n: number }>(db, sql`SELECT count(*)::int AS n FROM reports r JOIN client_profiles p ON p.id = r.profile_id WHERE p.owner_id = ${c.userId}`).catch(() => ({ n: 0 })))?.n ?? 0;
   }
   let numerology: { moolank: number | null; bhagyank: number | null; personalYear: number | null; age: number | null } = { moolank: c.moolank, bhagyank: c.bhagyank, personalYear: null, age: null };
@@ -311,7 +326,7 @@ export async function logActivity(leadId: string, type: string, body: string | n
   await db.execute(sql`INSERT INTO crm_activities (lead_id, type, body, meta, created_by) VALUES (${leadId}::uuid, ${type}, ${body}, ${JSON.stringify(meta)}::jsonb, ${by})`);
 }
 
-/** A call / WhatsApp / email / meeting counts as contact: updates "last contacted" and moves a New contact to Contacted. */
+/** A call / WhatsApp / Telegram / email / meeting counts as contact: updates "last contacted" and moves a New contact to Contacted. */
 export async function addActivity(leadId: string, raw: unknown, by: string | null, db: Db = getDb()) {
   uuid.parse(leadId);
   const v = ActivityInput.parse(raw);
@@ -325,6 +340,70 @@ export async function addActivity(leadId: string, raw: unknown, by: string | nul
     if (advance) await logActivity(leadId, 'stage', 'new → contacted', by, { from: 'new', to: 'contacted', auto: true }, db);
   } else await db.execute(sql`UPDATE marketing_leads SET updated_at = now() WHERE id = ${leadId}::uuid`);
   return { ok: true };
+}
+
+export const CrmTelegramInput = z.object({
+  message: z.string().trim().min(1).max(4000),
+  template: z.string().max(60).optional(),
+  mode: z.enum(['bot', 'log']).default('bot'),
+});
+
+/** Sends a Telegram Bot message to a paired CRM contact (or logs a Telegram app touch) and records it on the timeline. */
+export async function sendCrmTelegram(
+  leadId: string,
+  raw: unknown,
+  by: string | null,
+  db: Db = getDb(),
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ ok: true; sentVia: 'bot' | 'manual'; messageId?: number }> {
+  uuid.parse(leadId);
+  const v = CrmTelegramInput.parse(raw);
+  await ensureTelegramColumns(db);
+  const lead = await one<{ id: string; name: string; userId: string | null }>(
+    db,
+    sql`SELECT id, full_name AS name, user_id AS "userId" FROM marketing_leads WHERE id = ${leadId}::uuid`,
+  );
+  if (!lead) throw new CrmError('CONTACT_NOT_FOUND', 404);
+
+  let chatId: string | null = null;
+  if (lead.userId) {
+    const u = await one<{ telegramChatId: string | null }>(
+      db,
+      sql`SELECT telegram_chat_id AS "telegramChatId" FROM users WHERE id = ${lead.userId}`,
+    );
+    chatId = u?.telegramChatId ?? null;
+  }
+
+  let sentVia: 'bot' | 'manual' = 'manual';
+  let messageId: number | undefined;
+  if (v.mode === 'bot') {
+    if (!chatId) throw new CrmError('TELEGRAM_NOT_PAIRED', 400);
+    const cfg = await resolveTelegramConfig(db);
+    if (!cfg.enabled || !cfg.botToken) throw new CrmError('TELEGRAM_BOT_NOT_CONFIGURED', 400);
+    const sent = await sendTelegramMessage({
+      token: cfg.botToken,
+      chatId,
+      text: v.message,
+      disableWebPagePreview: false,
+      fetchImpl,
+    });
+    if (!sent.ok) throw new CrmError('TELEGRAM_SEND_FAILED', 502, { detail: sent.error });
+    sentVia = 'bot';
+    messageId = sent.messageId;
+  }
+
+  const snippet = v.message.length > 350 ? `${v.message.slice(0, 347)}…` : v.message;
+  await addActivity(
+    leadId,
+    {
+      type: 'telegram',
+      body: sentVia === 'bot' ? `Telegram Bot sent: ${snippet}` : `Telegram chat opened: ${snippet}`,
+      template: v.template,
+    },
+    by,
+    db,
+  );
+  return { ok: true, sentVia, messageId };
 }
 
 // ---------------------------------------------------------------- tasks / follow-ups

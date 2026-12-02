@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   addActivity, autoSync, bulk, contactsCsv, createContact, createTask, dashboard, deleteContacts, deleteTag, getContact, importContacts,
-  ListFilter, listContacts, listTags, listTasks, owners, setTags, setWhatsappConsent, syncContacts, upcomingBirthdays, updateContact, updateTask, deleteTask,
+  ListFilter, listContacts, listTags, listTasks, owners, sendCrmTelegram, setTags, setWhatsappConsent, syncContacts, upcomingBirthdays, updateContact, updateTask, deleteTask,
 } from '@/lib/crm';
 import { withAdmin } from '@/lib/server/admin';
 import { json, readJson } from '@/lib/server/http';
@@ -42,6 +42,7 @@ export const POST = withAdmin(async (req, user) => {
     case 'update': await updateContact(z.string().parse(id), rest, by); return json({ ok: true });
     case 'delete': return json({ ok: true, n: await deleteContacts([z.string().parse(id)]) });
     case 'activity': return json(await addActivity(z.string().parse(id), rest, by), 201);
+    case 'telegram': return json(await sendCrmTelegram(z.string().parse(id), rest, by), 201);
     case 'consent': await setWhatsappConsent(z.string().parse(id), z.boolean().parse(rest.on), by); return json({ ok: true });
     case 'tag': { const t = z.object({ tag: z.string().trim().min(1).max(60), remove: z.boolean().default(false) }).parse(rest); await setTags([z.string().parse(id)], [t.tag], t.remove ? 'remove' : 'add'); return json({ ok: true }); }
     case 'tagDelete': await deleteTag(z.string().parse(id)); return json({ ok: true });

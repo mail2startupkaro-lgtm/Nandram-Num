@@ -6,7 +6,7 @@
 import * as React from 'react';
 import {
   AlarmClock, ArrowRight, BookOpen, Cake, CalendarClock, Check, CheckCircle2, ChevronLeft, ChevronRight, Copy, Download, Flame, Inbox, KanbanSquare, LayoutDashboard,
-  ListChecks, Mail, MessageCircle, NotebookPen, Phone, Plus, RefreshCw, Search, ShieldCheck, ShieldOff, Sparkles, Tag, Trash2, Upload, Users, X,
+  ListChecks, Mail, MessageCircle, NotebookPen, Phone, Plus, RefreshCw, Search, Send, ShieldCheck, ShieldOff, Sparkles, Tag, Trash2, Upload, Users, X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/form';
@@ -39,7 +39,7 @@ export const STAGES: { id: Stage; label: string; short: string; tone: string; do
   { id: 'lost', label: 'Lost', short: 'Lost', tone: 'border-rose-400/60', dot: 'bg-rose-400' },
 ];
 const stageOf = (s: Stage) => STAGES.find((x) => x.id === s) ?? STAGES[0];
-const SOURCES = ['manual', 'services-funnel', 'website', 'signup', 'purchase', 'contact-form', 'import', 'whatsapp', 'youtube-live', 'instagram', 'facebook', 'referral', 'walk-in'];
+const SOURCES = ['manual', 'services-funnel', 'website', 'signup', 'purchase', 'contact-form', 'import', 'whatsapp', 'telegram', 'youtube-live', 'instagram', 'facebook', 'referral', 'walk-in'];
 const LOST_REASONS = ['Price too high', 'Not interested now', 'No response', 'Went to another astrologer', 'Wrong number', 'Only wanted free reading', 'Other'];
 const CALL_OUTCOMES = ['Connected – interested', 'Connected – call back later', 'Connected – not interested', 'No answer', 'Busy', 'Switched off', 'Wrong number'];
 
@@ -72,7 +72,7 @@ function preset(kind: 'later' | 'tomorrow' | '3d' | 'week') {
 const waNumber = (p: string | null) => (p ?? '').replace(/\D/g, '');
 const errText = (e: unknown) => {
   if (!(e instanceof ApiError)) return 'Something went wrong.';
-  const map: Record<string, string> = { DUPLICATE_CONTACT: 'A contact with this phone or email already exists.', PHONE_INVALID: 'Phone number is not valid – use 10 digits or +<country code>.', PHONE_OR_EMAIL_REQUIRED: 'Enter a phone number or an email.', NOTE_EMPTY: 'Write something first.', CONTACT_NOT_FOUND: 'This contact was deleted.' };
+  const map: Record<string, string> = { DUPLICATE_CONTACT: 'A contact with this phone or email already exists.', PHONE_INVALID: 'Phone number is not valid – use 10 digits or +<country code>.', PHONE_OR_EMAIL_REQUIRED: 'Enter a phone number or an email.', NOTE_EMPTY: 'Write something first.', CONTACT_NOT_FOUND: 'This contact was deleted.', TELEGRAM_NOT_PAIRED: 'Contact has not connected Telegram Bot yet — share their pairing link or open in Telegram app.', TELEGRAM_BOT_NOT_CONFIGURED: 'Configure your Telegram Bot token first in Admin → Telegram Bot.', TELEGRAM_SEND_FAILED: 'Telegram Bot could not deliver the message (user may have blocked the bot).' };
   return map[e.body.error ?? ''] ?? e.message;
 };
 
@@ -85,6 +85,7 @@ const TEMPLATES: Tpl[] = [
   { id: 'payment', label: 'Payment reminder', en: 'Namaste {name}, your consultation slot is reserved. You can complete the payment here: https://mynumerologist.com/services . Let us know if you need any help.', hi: 'नमस्ते {name}, आपका परामर्श स्लॉट आरक्षित है। भुगतान यहाँ पूरा करें: https://mynumerologist.com/services । किसी भी सहायता के लिए बताएँ।' },
   { id: 'birthday', label: 'Birthday wish', en: 'Happy Birthday {name}! 🎂✨ From today your Personal Year {py} begins. Wishing you a year of growth and good fortune. – Acharya Nandram, myNumerologist.com', hi: 'जन्मदिन की हार्दिक शुभकामनाएँ {name}! 🎂✨ आज से आपका व्यक्तिगत वर्ष {py} शुरू हो रहा है। आपका यह वर्ष उन्नति और सौभाग्य से भरा हो। – आचार्य नंदराम, myNumerologist.com' },
   { id: 'review', label: 'Ask for review', en: 'Namaste {name}, thank you for consulting with us 🙏 If the guidance helped you, a short review would mean a lot to us. Thank you!', hi: 'नमस्ते {name}, हमसे परामर्श लेने के लिए धन्यवाद 🙏 यदि मार्गदर्शन उपयोगी रहा हो तो कृपया एक छोटा सा रिव्यू दें। धन्यवाद!' },
+  { id: 'sankalp365', label: 'Sankalp 365 Annual', en: 'Namaste {name} 🙏 Unlock Sankalp 365 for your Moolank {moolank} & Bhagyank {bhagyank}: 365-Day Good/Bad Calendar, Start Work Planner, Manifestation & AI Numerology Assistant (₹999/yr): https://www.mynumerologist.com/annual-numerology-package', hi: 'नमस्ते {name} 🙏 अपने मूलांक {moolank} व भाग्यांक {bhagyank} के लिए संकल्प 365 अनलॉक करें: 365-दिन शुभ-अशुभ कैलेंडर, कार्य शुभारंभ मुहूर्त, मेनिफेस्टेशन व पर्सनल असिस्टेंट (₹999/वर्ष): https://www.mynumerologist.com/annual-numerology-package' },
 ];
 function fill(t: string, v: { name: string; moolank?: number | null; bhagyank?: number | null; py?: number | null }) {
   return t.replace(/\{name\}/g, v.name.split(' ')[0]).replace(/\{moolank\}/g, String(v.moolank ?? '–')).replace(/\{bhagyank\}/g, String(v.bhagyank ?? '–')).replace(/\{py\}/g, String(v.py ?? '–'));
@@ -124,6 +125,13 @@ function Modal({ title, onClose, children, wide }: { title: string; onClose: () 
   );
 }
 function openWhatsApp(phone: string | null, text: string) { const n = waNumber(phone); if (n) window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer'); }
+function openTelegramChat(phone: string | null, username?: string | null) {
+  const cleanUser = (username ?? '').trim().replace(/^@/, '').replace(/^https?:\/\/t\.me\//i, '');
+  if (cleanUser) { window.open(`https://t.me/${encodeURIComponent(cleanUser)}`, '_blank', 'noopener,noreferrer'); return true; }
+  const digits = waNumber(phone);
+  if (digits.length >= 7) { window.open(`https://t.me/+${digits}`, '_blank', 'noopener,noreferrer'); return true; }
+  return false;
+}
 
 // ------------------------------------------------------------------ main
 type View = 'dashboard' | 'leads' | 'pipeline' | 'contacts' | 'email-marketing' | 'tasks' | 'birthdays' | 'tags';
@@ -972,10 +980,10 @@ interface Detail {
   consents: { channel: string; status: string; purpose: string; optedInAt: string; optedOutAt: string | null }[]; events: { eventName: string; occurredAt: string }[];
   purchases: { id: string; plan: string; amountPaise: number; currency: string | null; status: string; invoice: string | null; at: string }[];
   orders: { id: string; service: string; status: string; at: string; deliveredAt: string | null }[];
-  account?: { email: string | null; phone: string | null; credits: number; lastLoginAt: string | null; createdAt: string }; reportsCount: number;
+  account?: { email: string | null; phone: string | null; credits: number; lastLoginAt: string | null; createdAt: string; telegramChatId?: string | null; telegramUsername?: string | null; telegramConnectLink?: string | null }; reportsCount: number;
   numerology: { moolank: number | null; bhagyank: number | null; personalYear: number | null; age: number | null };
 }
-const ACT_ICON: Record<string, React.ElementType> = { note: NotebookPen, call: Phone, whatsapp: MessageCircle, email: Mail, meeting: Users, stage: ArrowRight, task: CheckCircle2, system: RefreshCw };
+const ACT_ICON: Record<string, React.ElementType> = { note: NotebookPen, call: Phone, whatsapp: MessageCircle, telegram: Send, email: Mail, meeting: Users, stage: ArrowRight, task: CheckCircle2, system: RefreshCw };
 
 function ContactDrawer({ id, onClose, owners, toast, onChanged }: { id: string; onClose: () => void; owners: Owner[]; toast: (ok: boolean, t: string) => void; onChanged: () => void }) {
   const [d, setD] = React.useState<Detail | null>(null);
@@ -986,6 +994,11 @@ function ContactDrawer({ id, onClose, owners, toast, onChanged }: { id: string; 
   const [edit, setEdit] = React.useState<Record<string, string> | null>(null);
   const [task, setTask] = React.useState({ title: 'Call back', due: toLocal(preset('tomorrow')), priority: 'normal' });
   const [tpl, setTpl] = React.useState(false);
+  const [tgOpen, setTgOpen] = React.useState(false);
+  const [tgText, setTgText] = React.useState('');
+  const [tgTplId, setTgTplId] = React.useState<string | undefined>(undefined);
+  const [tgBusy, setTgBusy] = React.useState(false);
+  const [tgHandle, setTgHandle] = React.useState('');
   const [lost, setLost] = React.useState(false);
   const [newTag, setNewTag] = React.useState('');
   const load = React.useCallback(() => api<Detail>(`/api/admin/crm?view=contact&id=${id}`).then((r) => { setD(r); setEdit(null); }).catch((e) => { toast(false, errText(e)); onClose(); }), [id, onClose, toast]);
@@ -1001,6 +1014,36 @@ function ContactDrawer({ id, onClose, owners, toast, onChanged }: { id: string; 
     if (!c) return;
     openWhatsApp(c.phone, fill(l === 'hi' ? t.hi : t.en, { name: c.name, moolank: d?.numerology.moolank, bhagyank: d?.numerology.bhagyank, py: d?.numerology.personalYear }));
     setTpl(false); await post({ op: 'activity', type: 'whatsapp', body: `WhatsApp: ${t.label}`, template: t.id }, 'WhatsApp opened – logged on the timeline');
+  }
+  function openTgModal() {
+    if (!c) return;
+    const intro = TEMPLATES[0];
+    setTgText(fill(lang === 'hi' ? intro.hi : intro.en, { name: c.name, moolank: d?.numerology.moolank, bhagyank: d?.numerology.bhagyank, py: d?.numerology.personalYear }));
+    setTgTplId(intro.id);
+    setTgHandle(d?.account?.telegramUsername ? `@${d.account.telegramUsername}` : '');
+    setTgOpen(true);
+  }
+  async function sendTg(mode: 'bot' | 'log') {
+    if (!c || !tgText.trim()) return;
+    setTgBusy(true);
+    try {
+      if (mode === 'log') {
+        const opened = openTelegramChat(c.phone, tgHandle || d?.account?.telegramUsername);
+        if (!opened) await navigator.clipboard?.writeText(tgText);
+      }
+      const res = await api<{ ok: boolean; sentVia: 'bot' | 'manual' }>('/api/admin/crm', {
+        method: 'POST',
+        json: { id, op: 'telegram', message: tgText.trim(), template: tgTplId, mode },
+      });
+      setTgOpen(false);
+      toast(true, res.sentVia === 'bot' ? 'Sent directly via Telegram Bot & logged on timeline!' : 'Telegram chat opened & logged on timeline');
+      await load();
+      onChanged();
+    } catch (e) {
+      toast(false, errText(e));
+    } finally {
+      setTgBusy(false);
+    }
   }
 
   return (
@@ -1018,6 +1061,7 @@ function ContactDrawer({ id, onClose, owners, toast, onChanged }: { id: string; 
                   {d.numerology.personalYear && <span className="rounded bg-gold/15 px-2 py-0.5">Personal Year {d.numerology.personalYear}</span>}
                   {d.numerology.age != null && <span className="rounded bg-muted px-2 py-0.5">Age {d.numerology.age}</span>}
                   <span className="rounded bg-muted px-2 py-0.5">{c.source}</span>
+                  {d.account?.telegramChatId && <span className="inline-flex items-center gap-1 rounded bg-sky-500/15 px-2 py-0.5 text-sky-500"><Send className="h-3 w-3" />Telegram Bot{d.account.telegramUsername ? ` @${d.account.telegramUsername}` : ''}</span>}
                   {c.waConsent ? <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-600"><ShieldCheck className="h-3 w-3" />WhatsApp consent</span> : <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-2 py-0.5 text-amber-600"><ShieldOff className="h-3 w-3" />No consent</span>}
                   {c.paidOrders > 0 && <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-600">Paid {inr(c.paidPaise)}</span>}
                 </div>
@@ -1032,6 +1076,7 @@ function ContactDrawer({ id, onClose, owners, toast, onChanged }: { id: string; 
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               {c.phone && <Button size="sm" variant="outline" className="text-emerald-600" onClick={() => setTpl(true)}><MessageCircle />WhatsApp</Button>}
+              <Button size="sm" variant="outline" className="border-sky-500/40 text-sky-500 hover:bg-sky-500/10" onClick={openTgModal}><Send className="h-3.5 w-3.5" />Telegram{d.account?.telegramChatId ? ' ✓' : ''}</Button>
               {c.phone && <a href={`tel:${c.phone}`} onClick={() => { setNoteType('call'); setTab('timeline'); }} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gold/50 px-3 text-xs hover:bg-gold/10"><Phone className="h-4 w-4" />Call</a>}
               {c.email && <a href={`mailto:${c.email}`} onClick={() => setNoteType('email')} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gold/50 px-3 text-xs hover:bg-gold/10"><Mail className="h-4 w-4" />Email</a>}
               <Button size="sm" variant="outline" onClick={() => setTab('tasks')}><CalendarClock />Follow-up{c.nextFollowUpAt && <DueBadge iso={c.nextFollowUpAt} />}</Button>
@@ -1057,7 +1102,7 @@ function ContactDrawer({ id, onClose, owners, toast, onChanged }: { id: string; 
               <ol className="relative space-y-4 border-l border-border pl-5">
                 {d.activities.map((a) => { const Icon = ACT_ICON[a.type] ?? NotebookPen; return (
                   <li key={a.id} className="relative">
-                    <span className="absolute -left-[29px] flex h-6 w-6 items-center justify-center rounded-full border bg-card"><Icon className={cn('h-3.5 w-3.5', a.type === 'whatsapp' ? 'text-emerald-600' : a.type === 'stage' ? 'text-gold' : 'text-muted-foreground')} /></span>
+                    <span className="absolute -left-[29px] flex h-6 w-6 items-center justify-center rounded-full border bg-card"><Icon className={cn('h-3.5 w-3.5', a.type === 'whatsapp' ? 'text-emerald-600' : a.type === 'telegram' ? 'text-sky-500' : a.type === 'stage' ? 'text-gold' : 'text-muted-foreground')} /></span>
                     <p className="text-xs text-muted-foreground"><span className="font-medium capitalize text-foreground">{a.type === 'stage' ? 'Stage changed' : a.type}</span> · {fmtDate(a.createdAt)}{a.by ? ` · ${a.by}` : ''}</p>
                     {a.body && <p className="mt-0.5 whitespace-pre-wrap text-sm">{a.type === 'stage' ? a.body.replace(/\b(new|contacted|interested|consultation|proposal|won|lost)\b/g, (m) => stageOf(m as Stage).short) : a.body}</p>}
                   </li>); })}
@@ -1132,6 +1177,82 @@ function ContactDrawer({ id, onClose, owners, toast, onChanged }: { id: string; 
               </div>))}
             </div>
             <div className="mt-3 flex justify-end"><Button size="sm" variant="ghost" onClick={async () => { openWhatsApp(c.phone, ''); setTpl(false); await post({ op: 'activity', type: 'whatsapp', body: 'WhatsApp chat opened' }); }}>Open chat without a template</Button></div>
+          </Modal>
+        )}
+        {tgOpen && c && (
+          <Modal title={`Telegram ${c.name}`} onClose={() => setTgOpen(false)} wide>
+            <div className="space-y-4">
+              {d?.account?.telegramChatId ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 p-3 text-xs">
+                  <span className="flex items-center gap-1.5 font-medium text-sky-400">
+                    <CheckCircle2 className="h-4 w-4" /> Connected to Telegram Bot{d.account.telegramUsername ? ` (@${d.account.telegramUsername})` : ''} — instant direct delivery enabled!
+                  </span>
+                </div>
+              ) : (
+                <div className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
+                  <p className="font-medium text-amber-400">Not paired with Telegram Bot yet — you can open their Telegram via username/phone below or share their Bot Connect link.</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <Input placeholder="Optional @username (e.g. @rahul)" value={tgHandle} onChange={(e) => setTgHandle(e.target.value)} className="h-8 text-xs" />
+                    {d?.account?.telegramConnectLink && (
+                      <Button type="button" size="sm" variant="outline" onClick={() => { navigator.clipboard?.writeText(d.account!.telegramConnectLink!); toast(true, 'Bot pairing link copied!'); }}>
+                        <Copy className="h-3.5 w-3.5" /> Copy Bot Connect Link
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Quick Templates (click to fill message box):</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {TEMPLATES.map((t) => (
+                    <span key={t.id} className="inline-flex items-center rounded-md border bg-background/60 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => { setTgText(fill(t.en, { name: c.name, moolank: d?.numerology.moolank, bhagyank: d?.numerology.bhagyank, py: d?.numerology.personalYear })); setTgTplId(t.id); }}
+                        className="px-2 py-1 hover:text-gold"
+                      >
+                        {t.label} (EN)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setTgText(fill(t.hi, { name: c.name, moolank: d?.numerology.moolank, bhagyank: d?.numerology.bhagyank, py: d?.numerology.personalYear })); setTgTplId(t.id); }}
+                        className="border-l px-2 py-1 text-gold hover:bg-gold/10"
+                      >
+                        HI
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="crm-tg-msg" className="mb-1 block text-xs font-semibold">Telegram Message</label>
+                <textarea
+                  id="crm-tg-msg"
+                  rows={5}
+                  value={tgText}
+                  onChange={(e) => setTgText(e.target.value)}
+                  maxLength={4000}
+                  className="w-full rounded-md border border-input bg-background/70 p-2.5 text-sm"
+                  placeholder="Write your Telegram message…"
+                />
+              </div>
+
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button type="button" variant="ghost" onClick={() => setTgOpen(false)}>Cancel</Button>
+                {(c.phone || tgHandle.trim() || d?.account?.telegramUsername) && (
+                  <Button type="button" variant="outline" disabled={tgBusy || !tgText.trim()} onClick={() => sendTg('log')}>
+                    <Send className="h-3.5 w-3.5" /> Open Telegram App &amp; Log
+                  </Button>
+                )}
+                {d?.account?.telegramChatId && (
+                  <Button type="button" variant="gold" disabled={tgBusy || !tgText.trim()} onClick={() => sendTg('bot')}>
+                    <Send className="h-3.5 w-3.5" /> {tgBusy ? 'Sending…' : 'Send Now via Bot'}
+                  </Button>
+                )}
+              </div>
+            </div>
           </Modal>
         )}
         {lost && c && <LostDialog name={c.name} onClose={() => setLost(false)} onPick={(r) => { setLost(false); post({ op: 'update', stage: 'lost', lostReason: r }, 'Marked lost'); }} />}
