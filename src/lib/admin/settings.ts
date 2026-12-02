@@ -27,6 +27,18 @@ export interface MetaAdsSettings {
   capiToken: string;
   manualSpendInr: number;
 }
+export interface MetaAutomationSettings {
+  enabled: boolean;
+  dryRun: boolean;
+  maxCpaInr: number;
+  minSpendBeforePauseInr: number;
+  scaleMinRoas: number;
+  scaleStepPct: number;
+  maxDailyBudgetInr: number;
+  minCtrPct: number;
+  highCpcInr: number;
+  testEventCode: string;
+}
 /** Limited-time offer shown on /services and the service pages. Counts down to a REAL end date set by the owner; never resets. */
 export interface OfferSettings { enabled: boolean; endsAt: string; labelEn: string; labelHi: string }
 
@@ -82,6 +94,18 @@ export const SETTING_DEFAULTS = {
     capiToken: process.env.META_CAPI_TOKEN || '',
     manualSpendInr: 0,
   } as MetaAdsSettings,
+  metaAutomation: {
+    enabled: true,
+    dryRun: true,
+    maxCpaInr: 700,
+    minSpendBeforePauseInr: 500,
+    scaleMinRoas: 2.5,
+    scaleStepPct: 20,
+    maxDailyBudgetInr: 5000,
+    minCtrPct: 0.7,
+    highCpcInr: 35,
+    testEventCode: '',
+  } as MetaAutomationSettings,
   offer: { enabled: false, endsAt: '', labelEn: 'Limited-time offer', labelHi: 'सीमित समय का ऑफ़र' } as OfferSettings,
   telegram: {
     enabled: Boolean(process.env.TELEGRAM_BOT_TOKEN),

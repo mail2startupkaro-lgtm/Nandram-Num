@@ -13,14 +13,21 @@ const DEFAULT_PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID || '147751453126
 const PRIVATE = /^\/(admin|888|account|dashboard|settings)(\/|$)/;
 
 const SERVICE_PATHS = [
+  'annual-numerology-package',
+  'annual-package',
+  'personal-numerology-report',
   'complete-life-report',
+  'name-numerology',
   'name-correction',
+  'lo-shu-grid',
   'lo-shu-grid-analysis',
+  'mobile-number-numerology',
   'lucky-mobile-number',
   'baby-name-numerology',
   'couple-compatibility-report',
   'business-name-numerology',
   'business-numerology-report',
+  'business-compatibility-numerology',
   'business-compatibility-report',
   'personal-year-consultancy',
   'signature-analysis',

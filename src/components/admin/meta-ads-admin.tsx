@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/misc';
 import { api } from '@/lib/client/api';
 import { trackMeta } from '@/lib/client/analytics';
 import type { MetaAdsReport } from '@/lib/analytics/meta-ads';
+import { MetaAdsAutomationPanel } from '@/components/admin/meta-ads-automation';
 import { cn } from '@/lib/utils';
 
 const ist = (d: Date) => new Date(d.getTime() + 5.5 * 3600_000).toISOString().slice(0, 10);
@@ -356,6 +357,9 @@ export function MetaAdsAdmin() {
         </div>
       )}
 
+      {/* Automation Suite: Rules Optimizer, Server CAPI & Ad Blueprints */}
+      <MetaAdsAutomationPanel hasCapiToken={Boolean(report?.pixel.hasCapiToken || capiToken)} />
+
       {/* Pixel & Meta Marketing API Configuration */}
       <form onSubmit={saveSettings} className="glass rounded-xl border border-border/70 p-5 space-y-4">
         <div className="flex items-center gap-2">
@@ -372,8 +376,11 @@ export function MetaAdsAdmin() {
           <Field label="Meta Ad Account ID (optional)" hint="e.g. act_1234567890">
             <Input value={adAccountId} onChange={(e) => setAdAccountId(e.target.value)} placeholder="act_1234567890" />
           </Field>
-          <Field label="Marketing API Access Token (optional)" hint="Leave masked to keep existing">
+          <Field label="Marketing API Access Token (optional)" hint="For Spend & Auto-Pause/Scale rules">
             <Input type="password" value={accessToken} onChange={(e) => setAccessToken(e.target.value)} placeholder="EAAB…" />
+          </Field>
+          <Field label="Conversions API (CAPI) Token" hint="For server-side Purchase / Lead tracking">
+            <Input type="password" value={capiToken} onChange={(e) => setCapiToken(e.target.value)} placeholder="EAAB…" />
           </Field>
         </div>
         <div className="flex flex-wrap items-center gap-5 text-xs">

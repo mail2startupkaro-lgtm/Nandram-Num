@@ -1,5 +1,6 @@
 import { getOptionalUser } from '@/lib/auth/current-user';
 import { Beacon, BOT_UA, recordBeacon } from '@/lib/analytics/visits';
+import { readCookie, sendMetaCapiEvent } from '@/lib/analytics/meta-capi';
 import { clientIp, json } from '@/lib/server/http';
 import { rateLimit } from '@/lib/server/rate-limit';
 
@@ -28,6 +29,21 @@ export async function POST(req: Request) {
       userId = user?.id ?? null;
     }
     const r = await recordBeacon(parsed.data, { headers: req.headers, userId });
+    if (parsed.data.t === 'ev' && (parsed.data.n === 'generate_lead' || parsed.data.n === 'contact_submit' || parsed.data.n === 'begin_checkout')) {
+      const ck = req.headers.get('cookie');
+      const capiName = parsed.data.n === 'begin_checkout' ? 'InitiateCheckout' : 'Lead';
+      sendMetaCapiEvent({
+        eventName: capiName,
+        eventId: `${parsed.data.n}_${parsed.data.s}_${parsed.data.lb ?? 'site'}`.slice(0, 80),
+        contentName: parsed.data.lb,
+        value: parsed.data.val,
+        currency: 'INR',
+        clientIp: clientIp(req),
+        userAgent: req.headers.get('user-agent'),
+        fbp: readCookie(ck, '_fbp'),
+        fbc: readCookie(ck, '_fbc'),
+      }).catch(() => {});
+    }
     return r.id ? json({ id: r.id }) : new Response(null, { status: 204 });
   } catch (e) {
     console.error('analytics beacon:', e instanceof Error ? e.message.slice(0, 120) : 'unknown');

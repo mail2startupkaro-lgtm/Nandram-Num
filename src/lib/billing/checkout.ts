@@ -13,6 +13,7 @@ import { attributeCheckout, markCommissionEarned } from '@/lib/affiliate/store';
 import { createRazorpayOrder, getRazorpayOrder, getRazorpayOrderPayments, isRazorpayOrder, razorpayConfig, verifyRazorpayPaymentSignature } from './razorpay';
 import { isMemberPlanCode } from '@/lib/member-care/constants';
 import { activateMemberSubscription, ensureMemberCareTables, memberQuestionLimitFromPlan } from '@/lib/member-care/store';
+import { trackPurchaseCapi } from '@/lib/analytics/meta-capi';
 
 export class CheckoutError extends Error { constructor(public code: string) { super(code); } }
 
@@ -205,6 +206,15 @@ export async function fulfilPayment(orderId: string, paymentId: string, db: Db =
   const r = await fulfilInTx(orderId, paymentId, db);
   // Affiliate commission is earned once the payment is confirmed (idempotent; never blocks the payment).
   await markCommissionEarned(r.payment.id, db).catch((e) => { console.error('affiliate commission failed:', e instanceof Error ? e.message : e); });
+  if (!r.alreadyPaid) {
+    // Non-blocking server-side Meta Purchase CAPI event (only fires when CAPI token is configured).
+    db.select({ name: users.name, email: users.email, phone: users.phone })
+      .from(users)
+      .where(eq(users.id, r.payment.userId))
+      .limit(1)
+      .then(([buyer]) => trackPurchaseCapi(r.payment, buyer, db))
+      .catch((e) => { console.error('meta CAPI purchase failed:', e instanceof Error ? e.message : e); });
+  }
   return r;
 }
 
