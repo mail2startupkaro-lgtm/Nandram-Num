@@ -127,6 +127,13 @@
       "when": 1796160000000,
       "tag": "0017_telegram_delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796246400000,
+      "tag": "0018_member_annual_care",
+      "breakpoints": true
     }
   ]
 }

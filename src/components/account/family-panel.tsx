@@ -1,36 +1,85 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { Pencil, Sparkles, Trash2, UserPlus, Users, X } from 'lucide-react';
+import { Crown, Lock, Pencil, Sparkles, Trash2, UserPlus, Users, X } from 'lucide-react';
 import { useApp } from '@/components/layout/providers';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ChipGroup, Field, Input, Select } from '@/components/ui/form';
+import { Badge } from '@/components/ui/misc';
 import { api, ApiError } from '@/lib/client/api';
 import { todayIST, toIso } from '@/lib/numerology';
 import { FAMILY_RELATIONS, type FamilyRelation } from '@/lib/numerology/schemas';
 import { toIsoDate, type PersonLite } from '@/lib/reading/intake';
 import { RELATION_LABEL } from '@/components/reading/labels';
+import { formatMoney } from '@/lib/billing/currency';
+import type { MemberSubSummary } from '@/lib/member-care/store';
+import { MemberCareDrawer, MemberSubscribeModal, type MemberPlanInfo } from '@/components/account/member-care-hub';
 
 type Person = PersonLite & { id: string };
+interface MemberRow { person: Person; subscription: MemberSubSummary }
 interface Form { relation: FamilyRelation; fullName: string; gender: 'male' | 'female' | 'other'; dob: string; timeOfBirth: string; placeOfBirth: string; mobile: string; signedName: string }
 const EMPTY: Form = { relation: 'spouse', fullName: '', gender: 'male', dob: '', timeOfBirth: '', placeOfBirth: '', mobile: '', signedName: '' };
 
 const T = {
-  en: { title: 'My family', sub: 'People saved on your account – you and your family members. Their details are filled in automatically when you book a reading for them.', add: 'Add family member', edit: 'Edit', del: 'Remove', save: 'Save', cancel: 'Cancel', reading: 'Get a reading', none: 'No one saved yet. Your details are saved automatically when you book your first reading, or add them here.', relation: 'Relation', name: 'Full name (English letters)', gender: 'Gender', male: 'Male', female: 'Female', dob: 'Date of birth', tob: 'Time of birth (optional)', pob: 'Place of birth (optional)', mobile: 'Mobile number (optional)', signed: 'Name as signed (optional)', confirm: (n: string) => `Remove ${n}? Their saved readings will be deleted too. Paid orders are kept.`, err: 'Could not save. Please write the name in English letters (A–Z) and check the date of birth.', limit: 'You have reached the limit of saved people.', born: 'Born' },
-  hi: { title: 'मेरा परिवार', sub: 'आपके खाते में सहेजे गए लोग – आप और आपके परिवार के सदस्य। उनके लिए रीडिंग बुक करते समय उनका विवरण अपने आप भर जाता है।', add: 'परिवार का सदस्य जोड़ें', edit: 'बदलें', del: 'हटाएं', save: 'सहेजें', cancel: 'रद्द करें', reading: 'रीडिंग लें', none: 'अभी कोई सहेजा नहीं गया। पहली रीडिंग बुक करने पर आपका विवरण अपने आप सहेज लिया जाता है, या यहाँ जोड़ें।', relation: 'संबंध', name: 'पूरा नाम (अंग्रेज़ी अक्षरों में)', gender: 'लिंग', male: 'पुरुष', female: 'महिला', dob: 'जन्म तिथि', tob: 'जन्म समय (वैकल्पिक)', pob: 'जन्म स्थान (वैकल्पिक)', mobile: 'मोबाइल नंबर (वैकल्पिक)', signed: 'हस्ताक्षर में नाम (वैकल्पिक)', confirm: (n: string) => `${n} को हटाएं? उनकी सहेजी गई रीडिंग भी हट जाएंगी। भुगतान किए गए ऑर्डर बने रहेंगे।`, err: 'सहेजा नहीं जा सका। कृपया नाम अंग्रेज़ी अक्षरों (A–Z) में लिखें और जन्म तिथि जाँचें।', limit: 'सहेजे गए व्यक्तियों की सीमा पूरी हो गई।', born: 'जन्म' },
+  en: {
+    title: 'My family & Annual Numerology Care',
+    sub: 'Manage family profiles and unlock a dedicated Annual Numerology Subscription per member: Work Start Planning, Monthly & Personal Year Guidance, Remedies & Q&A by Acharya Prashant.',
+    add: 'Add family member', edit: 'Edit', del: 'Remove', save: 'Save', cancel: 'Cancel', reading: 'Get a reading',
+    none: 'No one saved yet. Add yourself or family members here to get readings and unlock Member Annual Numerology Care.',
+    relation: 'Relation', name: 'Full name (English letters)', gender: 'Gender', male: 'Male', female: 'Female', dob: 'Date of birth',
+    tob: 'Time of birth (optional)', pob: 'Place of birth (optional)', mobile: 'Mobile number (optional)', signed: 'Name as signed (optional)',
+    confirm: (n: string) => `Remove ${n}? Their saved readings will be deleted too. Paid orders are kept.`,
+    err: 'Could not save. Please write the name in English letters (A–Z) and check the date of birth.',
+    limit: 'You have reached the limit of saved people.', born: 'Born',
+    openHub: 'Open Annual Hub', unlock: 'Unlock Annual Pass', active: 'Annual Pass Active', locked: 'Subscription Locked', expired: 'Subscription Expired',
+  },
+  hi: {
+    title: 'मेरा परिवार एवं वार्षिक अंकज्योतिष पैकेज',
+    sub: 'परिवार के सदस्यों का विवरण सहेजें और प्रत्येक सदस्य के लिए वार्षिक सदस्यता अनलॉक करें: कार्य शुभारंभ योजना, मासिक व व्यक्तिगत वर्ष मार्गदर्शन, उपाय और आचार्य प्रशांत से प्रश्न-उत्तर।',
+    add: 'परिवार का सदस्य जोड़ें', edit: 'बदलें', del: 'हटाएं', save: 'सहेजें', cancel: 'रद्द करें', reading: 'रीडिंग लें',
+    none: 'अभी कोई सहेजा नहीं गया। रीडिंग व सदस्य-वार वार्षिक पैकेज के लिए यहाँ परिवार के सदस्य जोड़ें।',
+    relation: 'संबंध', name: 'पूरा नाम (अंग्रेज़ी अक्षरों में)', gender: 'लिंग', male: 'पुरुष', female: 'महिला', dob: 'जन्म तिथि',
+    tob: 'जन्म समय (वैकल्पिक)', pob: 'जन्म स्थान (वैकल्पिक)', mobile: 'मोबाइल नंबर (वैकल्पिक)', signed: 'हस्ताक्षर में नाम (वैकल्पिक)',
+    confirm: (n: string) => `${n} को हटाएं? उनकी सहेजी गई रीडिंग भी हट जाएंगी। भुगतान किए गए ऑर्डर बने रहेंगे।`,
+    err: 'सहेजा नहीं जा सका। कृपया नाम अंग्रेज़ी अक्षरों (A–Z) में लिखें और जन्म तिथि जाँचें।',
+    limit: 'सहेजे गए व्यक्तियों की सीमा पूरी हो गई।', born: 'जन्म',
+    openHub: 'वार्षिक हब खोलें', unlock: 'वार्षिक पास अनलॉक करें', active: 'वार्षिक पास सक्रिय', locked: 'सदस्यता लॉक', expired: 'सदस्यता समाप्त',
+  },
 };
 
-/** "My family" on My account: the customer and family members whose details are kept for readings. */
+const EMPTY_SUB: MemberSubSummary = {
+  subscribed: false, expired: false, subscriptionId: null, planCode: null,
+  startsAt: null, endsAt: null, questionLimit: 0, questionsUsed: 0, questionsRemaining: 0,
+};
+
+/** "My family" on My account: the customer and family members whose details are kept for readings and Member Annual Care. */
 export function FamilyPanel() {
   const { lang } = useApp();
+  const hi = lang === 'hi';
   const t = T[lang];
-  const [people, setPeople] = React.useState<Person[] | null>(null);
+  const [members, setMembers] = React.useState<MemberRow[] | null>(null);
+  const [plan, setPlan] = React.useState<MemberPlanInfo | null>(null);
   const [editing, setEditing] = React.useState<string | null>(null); // id, 'new' or null
   const [f, setF] = React.useState<Form>(EMPTY);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const load = () => api<{ people: Person[] }>('/api/people').then((r) => setPeople(r.people)).catch(() => setPeople([]));
-  React.useEffect(() => { load(); }, []);
+  const [hubMember, setHubMember] = React.useState<MemberRow | null>(null);
+  const [subTarget, setSubTarget] = React.useState<Person | null>(null);
+
+  const load = React.useCallback(async () => {
+    try {
+      const r = await api<{ plan: MemberPlanInfo | null; members: MemberRow[] }>('/api/member-care');
+      setPlan(r.plan);
+      setMembers(r.members);
+    } catch {
+      const fallback = await api<{ people: Person[] }>('/api/people').catch(() => ({ people: [] }));
+      setMembers(fallback.people.map((person) => ({ person, subscription: EMPTY_SUB })));
+    }
+  }, []);
+
+  React.useEffect(() => { load(); }, [load]);
+
+  const people = members ? members.map((m) => m.person) : null;
 
   function open(p: Person | null) {
     setError(null);
@@ -57,9 +106,26 @@ export function FamilyPanel() {
 
   return (
     <section id="family" className="glass scroll-mt-24 rounded-lg p-5">
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-xl font-semibold"><Users className="h-5 w-5 text-gold" />{t.title}</h2>
-        {editing === null && <Button size="sm" variant="gold" onClick={() => open(null)}><UserPlus className="h-4 w-4" />{t.add}</Button>}</div>
-      <p className="mb-4 text-sm text-muted-foreground">{t.sub}</p>
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-xl font-semibold"><Users className="h-5 w-5 text-gold" />{t.title}</h2>
+        {editing === null && <Button size="sm" variant="gold" onClick={() => open(null)}><UserPlus className="h-4 w-4" />{t.add}</Button>}
+      </div>
+      <p className="mb-3 text-sm text-muted-foreground">{t.sub}</p>
+
+      {plan && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold/30 bg-gold/5 px-3.5 py-2.5 text-xs">
+          <span>
+            <strong className="text-gold">{hi ? 'सदस्य-वार वार्षिक पैकेज:' : 'Member Annual Care Package:'}</strong>{' '}
+            {hi ? `कार्य शुभारंभ मुहूर्त, मासिक व वार्षिक मार्गदर्शन, उपाय + आचार्य प्रशांत से ${plan.questionLimit} प्रश्न`
+              : `Work Start Planning, Monthly & Personal Year Guidance, Remedies + ${plan.questionLimit} Q&A by Acharya Prashant`}
+          </span>
+          <span className="font-semibold text-gold">
+            <span className="mr-1.5 font-normal text-muted-foreground line-through">{formatMoney(plan.price.real, plan.price.currency)}</span>
+            {formatMoney(plan.price.price, plan.price.currency)} / {hi ? 'सदस्य / वर्ष' : 'member / yr'}
+          </span>
+        </div>
+      )}
+
       {editing !== null && (
         <div className="mb-4 space-y-3 rounded-lg border border-gold/40 p-4">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -76,22 +142,85 @@ export function FamilyPanel() {
           <div className="flex gap-2"><Button variant="gold" size="sm" disabled={!ok || busy} onClick={save}>{t.save}</Button><Button variant="ghost" size="sm" onClick={() => setEditing(null)}><X className="h-4 w-4" />{t.cancel}</Button></div>
         </div>
       )}
-      {people === null ? <div className="h-16 animate-pulse rounded-md bg-muted/40" /> : people.length === 0 ? <p className="text-sm text-muted-foreground">{t.none}</p> : (
+      {members === null ? <div className="h-16 animate-pulse rounded-md bg-muted/40" /> : members.length === 0 ? <p className="text-sm text-muted-foreground">{t.none}</p> : (
         <ul className="grid gap-3 sm:grid-cols-2">
-          {people.map((p) => (
-            <li key={p.id} className="rounded-lg border border-border/60 p-3">
-              <p className="font-semibold">{p.fullName} <span className="ml-1 rounded-full bg-gold/15 px-2 py-0.5 text-xs font-medium text-gold">{RELATION_LABEL[p.relation][lang]}</span></p>
-              <p className="text-xs text-muted-foreground">{t.born} {toIsoDate(p.dob).split('-').reverse().join('-')}{p.placeOfBirth ? ` · ${p.placeOfBirth}` : ''}{p.mobile ? ` · ${p.mobile}` : ''}</p>
-              <div className="mt-2 flex flex-wrap gap-1">
-                <Link href={`/reading?for=${encodeURIComponent(p.id)}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}><Sparkles className="h-4 w-4" />{t.reading}</Link>
-                <Button size="sm" variant="ghost" onClick={() => open(p)}><Pencil className="h-4 w-4" />{t.edit}</Button>
-                <Button size="sm" variant="ghost" onClick={() => remove(p)} className="text-danger"><Trash2 className="h-4 w-4" />{t.del}</Button>
-              </div>
-            </li>
-          ))}
+          {members.map((row) => {
+            const { person: p, subscription: s } = row;
+            return (
+              <li key={p.id} className="flex flex-col justify-between rounded-lg border border-border/60 p-3.5">
+                <div>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="font-semibold">
+                      {p.fullName}{' '}
+                      <span className="ml-1 rounded-full bg-gold/15 px-2 py-0.5 text-xs font-medium text-gold">{RELATION_LABEL[p.relation][lang]}</span>
+                    </p>
+                    {s.subscribed ? (
+                      <Badge tone="good">{t.active}</Badge>
+                    ) : (
+                      <Badge tone={s.expired ? 'bad' : 'warn'}><Lock className="mr-1 inline h-3 w-3" />{s.expired ? t.expired : t.locked}</Badge>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {t.born} {toIsoDate(p.dob).split('-').reverse().join('-')}{p.placeOfBirth ? ` · ${p.placeOfBirth}` : ''}{p.mobile ? ` · ${p.mobile}` : ''}
+                  </p>
+                  {s.subscribed && s.endsAt ? (
+                    <p className="mt-1.5 text-xs text-emerald-400">
+                      {hi ? `वैध: ${new Date(s.endsAt).toLocaleDateString('hi-IN')} · ${s.questionsRemaining}/${s.questionLimit} प्रश्न शेष`
+                        : `Valid till ${new Date(s.endsAt).toLocaleDateString('en-IN')} · ${s.questionsRemaining}/${s.questionLimit} Qs left`}
+                    </p>
+                  ) : (
+                    <p className="mt-1.5 text-[11px] text-muted-foreground">
+                      {hi ? 'कार्य शुभारंभ, मासिक/वार्षिक मार्गदर्शन व आचार्य प्रशांत से प्रश्न केवल सदस्यता पर।'
+                        : 'Work Start Planner, Monthly/Yearly Guidance & Acharya Prashant Q&A unlock with Annual Pass.'}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-1.5 pt-2 border-t border-border/40">
+                  {s.subscribed ? (
+                    <Button size="sm" variant="gold" onClick={() => setHubMember(row)}>
+                      <Crown className="h-3.5 w-3.5" /> {t.openHub}
+                    </Button>
+                  ) : (
+                    <Button size="sm" variant="gold" onClick={() => setSubTarget(p)} disabled={!plan}>
+                      <Crown className="h-3.5 w-3.5" /> {t.unlock} {plan ? `(${formatMoney(plan.price.price, plan.price.currency)})` : ''}
+                    </Button>
+                  )}
+                  <Link href={`/reading?for=${encodeURIComponent(p.id)}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}><Sparkles className="h-4 w-4" />{t.reading}</Link>
+                  <Button size="sm" variant="ghost" onClick={() => open(p)}><Pencil className="h-4 w-4" />{t.edit}</Button>
+                  <Button size="sm" variant="ghost" onClick={() => remove(p)} className="text-danger"><Trash2 className="h-4 w-4" />{t.del}</Button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
-      {editing === null && error && <p className="mt-2 text-sm text-danger" role="alert">{error}</p>}
+
+      {hubMember && (
+        <MemberCareDrawer
+          person={hubMember.person}
+          initialSub={hubMember.subscription}
+          plan={plan}
+          onClose={() => setHubMember(null)}
+          onOpenSubscribe={() => { setHubMember(null); setSubTarget(hubMember.person); }}
+        />
+      )}
+
+      {subTarget && plan && (
+        <MemberSubscribeModal
+          person={subTarget}
+          plan={plan}
+          onClose={() => setSubTarget(null)}
+          onSubscribed={async () => {
+            const targetId = subTarget.id;
+            setSubTarget(null);
+            await load();
+            const r = await api<{ members: MemberRow[] }>('/api/member-care').catch(() => null);
+            const found = r?.members.find((m) => m.person.id === targetId);
+            if (found?.subscription.subscribed) setHubMember(found);
+          }}
+        />
+      )}
     </section>
   );
 }

@@ -11,6 +11,8 @@ import { createServiceOrder, getService, isPayable, isServiceCode, markServiceOr
 import { CASHFREE_ORDER_PREFIX, cashfreeConfig, cashfreePhone, createCashfreeOrder, getCashfreeOrder, getCashfreePayments, isCashfreeOrder, newCashfreeOrderId, toPaise } from './cashfree';
 import { attributeCheckout, markCommissionEarned } from '@/lib/affiliate/store';
 import { createRazorpayOrder, getRazorpayOrder, getRazorpayOrderPayments, isRazorpayOrder, razorpayConfig, verifyRazorpayPaymentSignature } from './razorpay';
+import { isMemberPlanCode } from '@/lib/member-care/constants';
+import { activateMemberSubscription, ensureMemberCareTables, memberQuestionLimitFromPlan } from '@/lib/member-care/store';
 
 export class CheckoutError extends Error { constructor(public code: string) { super(code); } }
 
@@ -77,17 +79,26 @@ export async function createCheckout(user: User, input: CheckoutInput, opts: { f
   if (!plan) throw new CheckoutError('PLAN_UNAVAILABLE');
   const currency = plan.currency;
   if (currency === 'USD') input = { ...input, gstin: undefined }; // GSTIN is for Indian business invoices only
+  const isMemberSub = isMemberPlanCode(plan.code);
+  let memberProfileId: string | null = null;
+  if (isMemberSub) {
+    if (!input.profileId) throw new CheckoutError('PERSON_NOT_FOUND');
+    await ensureMemberCareTables(db);
+    const person = await getPerson(user.id, input.profileId, db).catch(() => { throw new CheckoutError('PERSON_NOT_FOUND'); });
+    memberProfileId = person.id;
+  }
   // Services need the client's details (name, date of birth…) before payment, validated per service.
   const intake = plan.kind === 'service' ? (() => { try { return parseIntake(plan.service, input.intake); } catch { throw new CheckoutError('DETAILS_INVALID'); } })() : null;
   if (intake && input.profileId) {
     const person = await getPerson(user.id, input.profileId, db).catch(() => { throw new CheckoutError('PERSON_NOT_FOUND'); });
     intake.forProfileId = person.id; intake.forRelation = person.relation;
+    memberProfileId = person.id;
   }
   // Added after parseIntake on purpose: its number masking must not touch the image data.
   if (intake && plan.kind === 'service' && plan.service.code === 'SVC_SIGNATURE' && input.signatureImage) intake.signatureImage = input.signatureImage;
   if (intake && plan.kind === 'service' && (plan.service.code === 'SVC_BUSINESS_COMPLETE' || plan.service.code === 'SVC_BUSINESS_NAME') && input.logoImage) intake.logoImage = input.logoImage;
-  // After a bank / UPI redirect the client lands where the order is shown: My reports (live status) for services.
-  const returnPath = plan.kind === 'service' ? '/dashboard' : '/pricing';
+  // After a bank / UPI redirect the client lands where the order is shown: My Account for member care, My reports for services.
+  const returnPath = isMemberSub ? '/account' : plan.kind === 'service' ? '/dashboard' : '/pricing';
   const gstin = input.gstin?.trim().toUpperCase() || undefined;
   if (gstin && !GSTIN_RE.test(gstin)) throw new CheckoutError('GSTIN_INVALID');
   if (input.billingState === OUTSIDE_INDIA && gstin) throw new CheckoutError('GSTIN_INVALID');
@@ -97,7 +108,7 @@ export async function createCheckout(user: User, input: CheckoutInput, opts: { f
   const gst = splitGstInclusive(amountPaise, input.billingState, seller.state);
   const billingName = input.billingName?.trim().slice(0, 120) || user.name;
   const row = {
-    userId: user.id, planCode: plan.code, currency, listPricePaise: plan.pricePaise, discountPaise, amountPaise,
+    userId: user.id, planCode: plan.code, profileId: memberProfileId, currency, listPricePaise: plan.pricePaise, discountPaise, amountPaise,
     taxablePaise: gst.taxablePaise, cgstPaise: gst.cgstPaise, sgstPaise: gst.sgstPaise, igstPaise: gst.igstPaise,
     couponCode: coupon?.code ?? null, billingName, billingState: input.billingState, gstin,
   };
@@ -220,7 +231,19 @@ function fulfilInTx(orderId: string, paymentId: string, db: Db) {
       await tx.update(users).set({ credits: sql`${users.credits} + ${plan.credits}` }).where(eq(users.id, p.userId));
       await tx.insert(creditLedger).values({ userId: p.userId, delta: plan.credits, reason: 'purchase', paymentId: p.id });
     }
-    if (plan.intervalDays) {
+    if (isMemberPlanCode(p.planCode)) {
+      if (p.profileId) {
+        const fullPlan = 'features' in plan ? plan : null;
+        await activateMemberSubscription({
+          userId: p.userId,
+          profileId: p.profileId,
+          planCode: p.planCode,
+          paymentId: paid.id,
+          durationDays: plan.intervalDays ?? 365,
+          questionLimit: memberQuestionLimitFromPlan(fullPlan),
+        }, tx as unknown as Db);
+      }
+    } else if (plan.intervalDays) {
       const [sub] = await tx.select().from(subscriptions).where(eq(subscriptions.userId, p.userId)).limit(1);
       const base = sub && sub.currentPeriodEnd.getTime() > Date.now() ? sub.currentPeriodEnd.getTime() : Date.now(); // renewals extend
       const end = new Date(base + plan.intervalDays * 86_400_000);

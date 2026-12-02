@@ -28,7 +28,7 @@ export const GET = withAdmin(async () => {
 
 const minor = z.number().int().min(100).max(10_000_000).nullable().optional(); // ₹1 / $1 minimum
 const Features = z.object({ fullReports: z.boolean(), whiteLabel: z.boolean(), bulk: z.boolean(), share: z.boolean(), watermark: z.boolean(), maxProfiles: z.number().int().positive().max(100000).nullable(),
-  mrpPaise: minor, usdCents: minor, usdMrpCents: minor });
+  mrpPaise: minor, usdCents: minor, usdMrpCents: minor, questionLimit: z.number().int().min(1).max(200).nullable().optional() });
 const Body = z.object({
   code: z.string().trim().toUpperCase().pipe(z.string().regex(/^[A-Z0-9_]{2,30}$/, 'Code: 2–30 letters, digits or _')),
   name: z.string().trim().min(2).max(60), description: z.string().max(300).default(''),

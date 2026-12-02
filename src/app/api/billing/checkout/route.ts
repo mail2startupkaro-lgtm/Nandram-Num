@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { rateLimit, tooMany } from '@/lib/server/rate-limit';
 import { CheckoutError, createCheckout } from '@/lib/billing/checkout';
 import { isServiceCode, LogoImage, SignatureImage } from '@/lib/billing/services';
+import { isMemberPlanCode } from '@/lib/member-care/constants';
 import { cashfreePhone } from '@/lib/billing/cashfree';
 import { currencyForRequest, intlPhone, OUTSIDE_INDIA } from '@/lib/billing/currency';
 import { INDIAN_STATES } from '@/components/wizard/state';
@@ -34,8 +35,8 @@ export async function POST(req: Request) {
       logoImage: LogoImage.optional(),
     }).parse(await readJson(req));
 
-    // Readings (services) need a registered account first, so the client's details stay saved for later readings.
-    if (!user && isServiceCode(body.planCode)) {
+    // Readings (services) and member annual passes need a registered account first, so the member's profile stays scoped securely.
+    if (!user && (isServiceCode(body.planCode) || isMemberPlanCode(body.planCode))) {
       return json({ error: 'LOGIN_REQUIRED', issues: [{ path: 'account', message: 'Please create an account or sign in before paying for a reading.' }] }, 401);
     }
 

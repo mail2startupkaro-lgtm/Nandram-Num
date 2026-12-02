@@ -59,6 +59,7 @@ export const STANDARD_USD: Record<string, [number, number]> = {
   SVC_SIGNATURE: [29_00, 59_00], SVC_MOBILE_NUMBER: [19_00, 39_00], SVC_DESTINY_MATRIX: [49_00, 99_00], SVC_BIRTH_CHART: [19_00, 39_00],
   // Report plans
   SINGLE: [19_00, 39_00], PACK5: [69_00, 129_00], PRO_MONTHLY: [49_00, 79_00], PRO_YEARLY: [490_00, 948_00],
+  MEMBER_ANNUAL: [29_00, 59_00],
 };
 
 /** $ price of a service: the admin's $ price, else the standard one. `standard` = no admin price was set. */
@@ -76,7 +77,7 @@ export const usdPrice = (p: PlanLike) => n(f(p).usdCents) ?? STANDARD_USD[p.code
 export function inrRealPrice(p: PlanLike): number {
   const mrp = n(f(p).mrpPaise);
   if (mrp && mrp > p.pricePaise) return mrp;
-  const defaults: Record<string, number> = { SINGLE: 99_900, PACK5: 4_99_500, PRO_MONTHLY: 4_99_900, PRO_YEARLY: 59_98_800 };
+  const defaults: Record<string, number> = { SINGLE: 99_900, PACK5: 4_99_500, PRO_MONTHLY: 4_99_900, PRO_YEARLY: 59_98_800, MEMBER_ANNUAL: 2_49_900 };
   if (defaults[p.code] && defaults[p.code] > p.pricePaise) return defaults[p.code];
   if (p.credits && p.credits > 1) return Math.max(Math.round(p.pricePaise * 1.5), p.credits * 99_900);
   return p.pricePaise * 2;

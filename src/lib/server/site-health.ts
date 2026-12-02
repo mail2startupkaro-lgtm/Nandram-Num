@@ -11,7 +11,7 @@ import { ensureDeliveryColumns } from '@/lib/billing/services';
 import { existsSync } from 'node:fs';
 
 /** Number of migrations in drizzle/meta/_journal.json (kept in step by tests/site-health.test.ts). */
-export const EXPECTED_MIGRATIONS = 18;
+export const EXPECTED_MIGRATIONS = 19;
 
 export type CheckStatus = 'ok' | 'warn' | 'fail' | 'info';
 export interface Check { id: string; group: string; label: string; status: CheckStatus; detail: string; fix?: string }

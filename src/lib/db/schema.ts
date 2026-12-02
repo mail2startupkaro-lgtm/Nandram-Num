@@ -125,6 +125,7 @@ export interface PlanFeatures {
   mrpPaise?: number | null;    // real (struck-through) ₹ price
   usdCents?: number | null;    // $ price for visitors outside India (null = ₹ only)
   usdMrpCents?: number | null; // real (struck-through) $ price
+  questionLimit?: number | null; // annual questions quota for member-wise plans
 }
 
 export const plans = pgTable('plans', {
@@ -155,6 +156,7 @@ export const payments = pgTable('payments', {
   id: id(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   planCode: varchar('plan_code', { length: 30 }).notNull(),
+  profileId: text('profile_id'), // optional client_profiles.id for member-wise annual subscriptions
   gatewayOrderId: varchar('razorpay_order_id', { length: 60 }).notNull().unique(),
   gatewayPaymentId: varchar('razorpay_payment_id', { length: 60 }).unique(),
   status: paymentStatusEnum('status').notNull().default('created'),
@@ -568,3 +570,41 @@ export const siteErrorDays = pgTable('site_error_days', {
   level: varchar('level', { length: 10 }).notNull(),
   count: integer('count').notNull().default(0),
 }, (t) => ({ pk: primaryKey({ columns: [t.day, t.source, t.level] }) }));
+
+/** Member-wise Annual Numerology Care subscriptions (strictly scoped to one client_profiles member). */
+export const memberSubscriptions = pgTable('member_subscriptions', {
+  id: id(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  profileId: text('profile_id').notNull().unique().references(() => clientProfiles.id, { onDelete: 'cascade' }),
+  planCode: varchar('plan_code', { length: 30 }).notNull().default('MEMBER_ANNUAL'),
+  paymentId: text('payment_id'),
+  startsAt: timestamp('starts_at', { withTimezone: true }).notNull().defaultNow(),
+  endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
+  questionLimit: integer('question_limit').notNull().default(12),
+  questionsUsed: integer('questions_used').notNull().default(0),
+  grantedBy: text('granted_by'),
+  createdAt: created(),
+  updatedAt: updated(),
+}, (t) => ({ userIdx: index('member_subs_user_idx').on(t.userId, t.endsAt) }));
+export type MemberSubscription = typeof memberSubscriptions.$inferSelect;
+
+/** Limited Q&A submitted by subscribed members and personally answered by Acharya Prashant. */
+export const memberQuestions = pgTable('member_questions', {
+  id: id(),
+  subscriptionId: text('subscription_id').notNull().references(() => memberSubscriptions.id, { onDelete: 'cascade' }),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  profileId: text('profile_id').notNull().references(() => clientProfiles.id, { onDelete: 'cascade' }),
+  memberName: text('member_name').notNull(),
+  topic: varchar('topic', { length: 40 }).notNull().default('general'),
+  question: text('question').notNull(),
+  answer: text('answer'),
+  answeredBy: text('answered_by').notNull().default('Acharya Prashant'),
+  answeredAt: timestamp('answered_at', { withTimezone: true }),
+  status: varchar('status', { length: 20 }).notNull().default('pending'),
+  createdAt: created(),
+  updatedAt: updated(),
+}, (t) => ({
+  profileIdx: index('member_questions_profile_idx').on(t.profileId, t.createdAt),
+  statusIdx: index('member_questions_status_idx').on(t.status, t.createdAt),
+}));
+export type MemberQuestion = typeof memberQuestions.$inferSelect;

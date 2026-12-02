@@ -23,9 +23,9 @@ const inr = (p: number) => `₹${(p / 100).toLocaleString('en-IN', { minimumFrac
 const HI_WORDS: Record<string, string> = {
   paid: 'भुगतान हुआ', failed: 'विफल', pending: 'लंबित', created: 'बनाया गया', refunded: 'रिफ़ंड हुआ',
   purchase: 'खरीद', unlock: 'रिपोर्ट अनलॉक', admin: 'एडमिन द्वारा', refund: 'रिफ़ंड',
-  SINGLE: 'एकल रिपोर्ट', PACK5: '5 रिपोर्ट क्रेडिट', PRO_MONTHLY: 'प्रो मासिक', PRO_YEARLY: 'प्रो वार्षिक',
+  SINGLE: 'एकल रिपोर्ट', PACK5: '5 रिपोर्ट क्रेडिट', PRO_MONTHLY: 'प्रो मासिक', PRO_YEARLY: 'प्रो वार्षिक', MEMBER_ANNUAL: 'सदस्य वार्षिक पैकेज',
 };
-const PLAN_EN: Record<string, string> = { SINGLE: 'Single Report', PACK5: '5 Report Credits', PRO_MONTHLY: 'Pro Monthly', PRO_YEARLY: 'Pro Yearly' };
+const PLAN_EN: Record<string, string> = { SINGLE: 'Single Report', PACK5: '5 Report Credits', PRO_MONTHLY: 'Pro Monthly', PRO_YEARLY: 'Pro Yearly', MEMBER_ANNUAL: 'Member Annual Package' };
 
 export default function AccountPage() {
   const { t, lang } = useApp();

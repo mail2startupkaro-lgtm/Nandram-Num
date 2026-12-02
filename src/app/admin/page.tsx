@@ -20,6 +20,7 @@ import { BusinessStudio } from '@/components/admin/business-studio';
 import { BusinessReportStudio } from '@/components/admin/business-report-studio';
 import { ChartReportStudio } from '@/components/admin/chart-report-studio';
 import { MessagesTab } from '@/components/admin/messages';
+import { MemberCareAdmin } from '@/components/admin/member-care-admin';
 import { ServicesAdmin, type Order } from '@/components/admin/services-admin';
 import { ReportQueueAdmin } from '@/components/admin/report-queue-admin';
 import { AnalyticsAdmin } from '@/components/admin/analytics-admin';
@@ -73,6 +74,7 @@ const ADMIN_SECTIONS = [
       { id: 'queue', label: 'Automated report queue', icon: ListChecks },
     ] },
     { label: 'Client Relations', tabs: [
+      { id: 'membercare', label: 'Acharya Prashant Q&A', icon: MessageSquareQuote },
       { id: 'messages', label: 'Messages', icon: Inbox },
       { id: 'crm', label: 'CRM & leads', icon: Contact2 },
     ] },
@@ -170,6 +172,7 @@ export default function AdminPage() {
   const [tab, setTabState] = React.useState<TabId>('overview');
   const [preloadedOrder, setPreloadedOrder] = React.useState<Order | null>(null);
   const [newMsgs, setNewMsgs] = React.useState(0);
+  const [memberQs, setMemberQs] = React.useState(0);
   const [ordersToDo, setOrdersToDo] = React.useState(0);
   const [affToReview, setAffToReview] = React.useState(0);
   const [openErrors, setOpenErrors] = React.useState(0);
@@ -192,6 +195,7 @@ export default function AdminPage() {
   React.useEffect(() => {
     if (me?.user?.role !== 'super_admin') return;
     api<{ counts: { new: number } }>('/api/admin/messages?status=new').then((r) => setNewMsgs(r.counts.new)).catch(() => {});
+    api<{ counts: { pending: number } }>('/api/admin/member-care').then((r) => setMemberQs(r.counts.pending)).catch(() => {});
     api<{ orders: unknown[] }>('/api/admin/service-orders?status=paid').then((r) => setOrdersToDo(r.orders.length)).catch(() => {});
     api<{ totals: { affiliates: { pending: number } } }>('/api/admin/affiliates').then((r) => setAffToReview(r.totals.affiliates.pending)).catch(() => {});
     api<{ open: number }>('/api/admin/health?view=badge').then((r) => setOpenErrors(r.open)).catch(() => {});
@@ -200,8 +204,8 @@ export default function AdminPage() {
   React.useEffect(() => { if (me && (!me.user || me.user.role !== 'super_admin')) window.location.replace('/'); }, [me]);
   if (!me?.user || me.user.role !== 'super_admin') return null;
 
-  const badge = (id: string) => (id === 'messages' ? newMsgs : id === 'services' ? ordersToDo : id === 'affiliates' ? affToReview : id === 'health' ? openErrors : 0);
-  const sectionBadge = (id: SectionId) => (id === 'orders' ? ordersToDo + newMsgs : id === 'growth' ? affToReview : id === 'health' ? openErrors : 0);
+  const badge = (id: string) => (id === 'messages' ? newMsgs : id === 'membercare' ? memberQs : id === 'services' ? ordersToDo : id === 'affiliates' ? affToReview : id === 'health' ? openErrors : 0);
+  const sectionBadge = (id: SectionId) => (id === 'orders' ? ordersToDo + newMsgs + memberQs : id === 'growth' ? affToReview : id === 'health' ? openErrors : 0);
   const Pill = ({ n }: { n: number }) => (n > 0 ? <span className="ml-auto rounded-full bg-gold px-1.5 text-[11px] font-bold text-[hsl(250_45%_10%)]">{n}</span> : null);
   const current = ADMIN_SECTIONS.find((s) => s.id === section)!;
 
@@ -223,6 +227,9 @@ export default function AdminPage() {
           <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
             <button type="button" onClick={() => setTab('services')} className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition', ordersToDo > 0 ? 'border-gold bg-gold/20 font-semibold text-gold' : 'border-border text-muted-foreground hover:border-gold/50')}>
               <Briefcase className="h-3 w-3" /> {ordersToDo} paid order{ordersToDo === 1 ? '' : 's'} waiting
+            </button>
+            <button type="button" onClick={() => setTab('membercare')} className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition', memberQs > 0 ? 'border-gold bg-gold/20 font-semibold text-gold' : 'border-border text-muted-foreground hover:border-gold/50')}>
+              <MessageSquareQuote className="h-3 w-3" /> {memberQs} member Q&amp;A waiting
             </button>
             <button type="button" onClick={() => setTab('messages')} className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition', newMsgs > 0 ? 'border-gold bg-gold/20 font-semibold text-gold' : 'border-border text-muted-foreground hover:border-gold/50')}>
               <Inbox className="h-3 w-3" /> {newMsgs} unread message{newMsgs === 1 ? '' : 's'}
@@ -331,7 +338,7 @@ export default function AdminPage() {
         <div className="min-w-0">
           {tab === 'overview' && <><QuickLinks onOpen={setTab} ordersToDo={ordersToDo} newMsgs={newMsgs} /><PendingConsultations onOpenOrders={() => setTab('services')} onGenerateReport={openOrderInStudio} /><Overview onOpenReportHub={() => setTab('reports-hub')} /></>}
           {tab === 'reports-hub' && <ExecutiveReport onOpenTab={(t) => setTab(t)} />}
-          {tab === 'visitors' && <VisitorAnalytics />}{tab === 'crm' && <CrmAdmin />}{tab === 'testimonials' && <TestimonialsAdmin />}{tab === 'analytics' && <AnalyticsAdmin />}{tab === 'messages' && <MessagesTab onCounts={setNewMsgs} />}
+          {tab === 'visitors' && <VisitorAnalytics />}{tab === 'crm' && <CrmAdmin />}{tab === 'testimonials' && <TestimonialsAdmin />}{tab === 'analytics' && <AnalyticsAdmin />}{tab === 'membercare' && <MemberCareAdmin onCounts={setMemberQs} />}{tab === 'messages' && <MessagesTab onCounts={setNewMsgs} />}
           {tab === 'services' && <ServicesAdmin onGenerateReport={openOrderInStudio} />}{tab === 'queue' && <ReportQueueAdmin />}{tab === 'health' && <SiteHealth onOpen={(t) => setTab(t as TabId)} />}
           {tab === 'destiny' && <ChartReportStudio kind="destiny" preloadedOrder={preloadedOrder?.serviceCode === 'SVC_DESTINY_MATRIX' ? preloadedOrder : null} onClearPreloadedOrder={() => setPreloadedOrder(null)} />}
           {tab === 'psychomatrix' && <ChartReportStudio kind="psychomatrix" preloadedOrder={preloadedOrder?.serviceCode === 'SVC_BIRTH_CHART' ? preloadedOrder : null} onClearPreloadedOrder={() => setPreloadedOrder(null)} />}
@@ -509,7 +516,7 @@ function UsersTab() {
   );
 }
 
-const EMPTY_PLAN = { code: '', name: '', description: '', pricePaise: 49_900, intervalDays: null as number | null, credits: 1, active: true, sort: 10, features: { fullReports: false, whiteLabel: false, bulk: false, share: false, watermark: true, maxProfiles: 25 as number | null, mrpPaise: null as number | null, usdCents: null as number | null, usdMrpCents: null as number | null } };
+const EMPTY_PLAN = { code: '', name: '', description: '', pricePaise: 49_900, intervalDays: null as number | null, credits: 1, active: true, sort: 10, features: { fullReports: false, whiteLabel: false, bulk: false, share: false, watermark: true, maxProfiles: 25 as number | null, mrpPaise: null as number | null, usdCents: null as number | null, usdMrpCents: null as number | null, questionLimit: null as number | null } };
 type PlanRow = typeof EMPTY_PLAN & { usage?: { orders: number; paid: number; revenue: number; revenueUsd?: number; activeSubs: number } };
 const FEATURE_LABELS: Record<string, string> = { fullReports: 'Full reports without credits', whiteLabel: 'White-label PDFs', bulk: 'Bulk import/export', share: 'Share links', watermark: 'Watermark on PDFs' };
 
@@ -538,6 +545,9 @@ function PlanForm({ p, onChange, isNew }: { p: PlanRow; onChange: (patch: Partia
       <Field label="Description (shown on pricing page)" className="md:col-span-4"><Input value={p.description} onChange={(e) => onChange({ description: e.target.value })} /></Field>
       <Field label="Max saved clients" hint="Blank = unlimited"><Input type="number" min={1} value={p.features.maxProfiles ?? ''} onChange={(e) => onChange({ features: { ...p.features, maxProfiles: e.target.value ? Number(e.target.value) : null } })} /></Field>
       <Field label="Display order"><Input type="number" min={0} value={p.sort} onChange={(e) => onChange({ sort: Number(e.target.value) })} /></Field>
+      {p.code === 'MEMBER_ANNUAL' && (
+        <Field label="Annual Q&A Limit" hint="Questions per year"><Input type="number" min={1} max={200} value={p.features.questionLimit ?? 12} onChange={(e) => onChange({ features: { ...p.features, questionLimit: e.target.value ? Number(e.target.value) : 12 } })} /></Field>
+      )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs md:col-span-6">
         {(['fullReports', 'whiteLabel', 'bulk', 'share', 'watermark'] as const).map((f) => <label key={f} className="flex items-center gap-1"><input type="checkbox" checked={p.features[f]} onChange={(e) => onChange({ features: { ...p.features, [f]: e.target.checked } })} />{FEATURE_LABELS[f]}</label>)}
         <label className="flex items-center gap-1 font-semibold"><input type="checkbox" checked={p.active} onChange={(e) => onChange({ active: e.target.checked })} />Active (shown on pricing page)</label>

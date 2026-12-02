@@ -74,8 +74,9 @@ export default function PricingPage() {
   }, [me?.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isPro = (p: Plan) => !!p.features.fullReports;
-  const credit = plans.filter((p) => !isPro(p));
-  const pro = plans.filter(isPro);
+  const publicPlans = plans.filter((p) => p.code !== 'MEMBER_ANNUAL');
+  const credit = publicPlans.filter((p) => !isPro(p));
+  const pro = publicPlans.filter(isPro);
   const single = credit.filter((p) => p.credits === 1).sort((x, y) => x.price.price - y.price.price)[0];
   const monthly = pro.find((p) => p.intervalDays && p.intervalDays <= 31);
   const perReport = (p: Plan) => (p.credits > 0 ? Math.round(p.price.price / p.credits) : 0);

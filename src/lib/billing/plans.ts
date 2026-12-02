@@ -12,6 +12,7 @@ export const DEFAULT_PLANS: (typeof plans.$inferInsert)[] = [
   { code: 'PACK5', name: '5 Report Credits', description: 'Five full reports – for families or occasional consultations.', pricePaise: 1_99_900, intervalDays: null, credits: 5, features: { ...CREDIT_FEATURES, mrpPaise: 4_99_500 }, sort: 2 },
   { code: 'PRO_MONTHLY', name: 'Pro Monthly', description: 'For consultants: unlimited reports, white-label PDFs, bulk import/export, share links.', pricePaise: 2_49_900, intervalDays: 30, credits: 0, features: { ...PRO_FEATURES, mrpPaise: 4_99_900 }, sort: 3 },
   { code: 'PRO_YEARLY', name: 'Pro Yearly', description: 'Everything in Pro Monthly, billed yearly (two months free).', pricePaise: 24_99_900, intervalDays: 365, credits: 0, features: { ...PRO_FEATURES, mrpPaise: 59_98_800 }, sort: 4 },
+  { code: 'MEMBER_ANNUAL', name: 'Member Annual Numerology Care', description: 'Member-wise 1-year subscription: Work Start Muhurta Planner, Monthly & Personal Year Guidance, Lucky Remedies, Kua Vastu & 12 personal Q&A answered by Acharya Prashant.', pricePaise: 99_900, intervalDays: 365, credits: 0, features: { ...FREE_FEATURES, mrpPaise: 2_49_900, usdCents: 29_00, usdMrpCents: 59_00, questionLimit: 12 }, sort: 5 },
 ];
 
 let seeded = false;
@@ -31,7 +32,14 @@ export async function listPlans(opts: { includeInactive?: boolean } = {}, db: Db
 
 export async function getPlan(code: string, db: Db = getDb()): Promise<Plan | undefined> {
   await ensurePlans(db);
-  return (await db.select().from(plans).where(eq(plans.code, code)).limit(1))[0];
+  const found = (await db.select().from(plans).where(eq(plans.code, code)).limit(1))[0];
+  if (found) return found;
+  if (code === 'MEMBER_ANNUAL') {
+    const memberPlan = DEFAULT_PLANS.find((p) => p.code === 'MEMBER_ANNUAL');
+    if (memberPlan) await db.insert(plans).values(memberPlan).onConflictDoNothing();
+    return (await db.select().from(plans).where(eq(plans.code, code)).limit(1))[0];
+  }
+  return undefined;
 }
 
 export interface PlanPrices {
@@ -64,6 +72,8 @@ export function getPlanPrices(p: {
     realPrice = 4_99_900; // Real: ₹4,999, Offer: ₹2,499 (50% OFF)
   } else if (p.code === 'PRO_YEARLY') {
     realPrice = 59_98_800; // Real: ₹59,988, Offer: ₹24,999 (58% OFF)
+  } else if (p.code === 'MEMBER_ANNUAL') {
+    realPrice = 2_49_900; // Real: ₹2,499, Offer: ₹999 (60% OFF)
   } else if (p.credits && p.credits > 1) {
     realPrice = Math.max(p.pricePaise * 1.5, p.credits * 99_900);
   } else {
