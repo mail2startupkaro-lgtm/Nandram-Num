@@ -66,6 +66,7 @@ export function bizBlockHtml(b: BizBlk): string {
     case 'tiles': return `<div class="k">${b.items.map((x) => `<div>${esc(x.label)}<b>${esc(x.value)}</b></div>`).join('')}</div>`;
     case 'bars': return b.items.map((x) => `<div class="bar"><span>${esc(x.label)}</span><b>${x.value}</b><i style="width:${Math.max(2, Math.min(100, x.value))}%"></i></div>`).join('');
     case 'table': return `<table><thead><tr>${b.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    case 'image': return b.src.startsWith('data:image/') ? `<div style="margin:10px 0;text-align:center"><img src="${esc(b.src)}" alt="${esc(b.alt)}" style="max-height:110px;max-width:260px;object-fit:contain;border:1px solid #e5d3a1;border-radius:8px;padding:6px;background:#fff" /></div>` : '';
   }
 }
 

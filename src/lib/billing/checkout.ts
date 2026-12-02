@@ -27,7 +27,7 @@ export async function validateCoupon(code: string, plan: Pick<Plan, 'code' | 'pr
   return { coupon: c, discountPaise: Math.max(0, discountPaise) };
 }
 
-export interface CheckoutInput { planCode: string; coupon?: string; billingName?: string; billingState: string; gstin?: string; phone?: string; intake?: unknown; currency?: Currency; /** Saved person (self / family member) the service is for. */ profileId?: string; /** One signature photo (data URL), Signature Analysis only. */ signatureImage?: string; /** The visitor's affiliate referral cookie (mn_ref), if any. */ refCookie?: string | null }
+export interface CheckoutInput { planCode: string; coupon?: string; billingName?: string; billingState: string; gstin?: string; phone?: string; intake?: unknown; currency?: Currency; /** Saved person (self / family member) the service is for. */ profileId?: string; /** One signature photo (data URL), Signature Analysis only. */ signatureImage?: string; /** One business/brand logo image (data URL), Business report services. */ logoImage?: string; /** The visitor's affiliate referral cookie (mn_ref), if any. */ refCookie?: string | null }
 
 /** What is being bought: a report plan (credits / Pro) or an expert service (SVC_…). */
 export async function getPurchasable(code: string, db: Db = getDb(), want: Currency = 'INR') {
@@ -85,6 +85,7 @@ export async function createCheckout(user: User, input: CheckoutInput, opts: { f
   }
   // Added after parseIntake on purpose: its number masking must not touch the image data.
   if (intake && plan.kind === 'service' && plan.service.code === 'SVC_SIGNATURE' && input.signatureImage) intake.signatureImage = input.signatureImage;
+  if (intake && plan.kind === 'service' && (plan.service.code === 'SVC_BUSINESS_COMPLETE' || plan.service.code === 'SVC_BUSINESS_NAME') && input.logoImage) intake.logoImage = input.logoImage;
   // After a bank / UPI redirect the client lands where the order is shown: My reports (live status) for services.
   const returnPath = plan.kind === 'service' ? '/dashboard' : '/pricing';
   const gstin = input.gstin?.trim().toUpperCase() || undefined;

@@ -1,6 +1,6 @@
 import { after } from 'next/server';
 import { z } from 'zod';
-import { getServiceOrderImage, getServiceOrderReport, listServiceOrders, removeServiceOrderReport, resetServiceOrderDelivery, saveServiceOrderReport, SERVICE_REPORT_MAX_BYTES, ServiceOrderUpdate, updateServiceOrder } from '@/lib/billing/services';
+import { getServiceOrderImage, getServiceOrderLogo, getServiceOrderReport, listServiceOrders, removeServiceOrderReport, resetServiceOrderDelivery, saveServiceOrderReport, SERVICE_REPORT_MAX_BYTES, ServiceOrderUpdate, updateServiceOrder } from '@/lib/billing/services';
 import { NotFoundError } from '@/lib/db/repo/profiles';
 import { withAdmin } from '@/lib/server/admin';
 import { json, pdfResponse, readJson } from '@/lib/server/http';
@@ -20,6 +20,13 @@ export const GET = withAdmin(async (req) => {
   if (imageFor) {
     const image = await getServiceOrderImage(imageFor);
     if (!image) throw new NotFoundError('IMAGE_NOT_FOUND');
+    return json({ image });
+  }
+  // ?logo=<order id> → the business logo the client uploaded with that order.
+  const logoFor = q.get('logo');
+  if (logoFor) {
+    const image = await getServiceOrderLogo(logoFor);
+    if (!image) throw new NotFoundError('LOGO_NOT_FOUND');
     return json({ image });
   }
   // ?report=<order id>&lang=en|hi → the finished report PDF stored on the order.

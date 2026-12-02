@@ -2,7 +2,8 @@
 import { ClientQuestionsField, fetchAnswers, orderQuestions } from '@/components/admin/client-questions-field';
 import { withTitleCase } from '@/lib/report/title-case';
 import * as React from 'react';
-import { ClipboardList, Landmark, Loader2, Plus, Printer, Trash2 } from 'lucide-react';
+import { ClipboardList, ImageUp, Landmark, Loader2, Plus, Printer, Trash2, X } from 'lucide-react';
+import { shrink } from '@/lib/client/signature-image';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/form';
 import { api, ApiError } from '@/lib/client/api';
@@ -15,7 +16,7 @@ import { bizCoverRequest, bizReportHtml } from '@/lib/report/print-html';
 type Written = { title: string; subtitle: string; summary: string; sections: BizSection[] };
 interface Result { data: CompleteBizData; report: { en: Written; hi: Written }; generatedAt: string }
 
-const BLANK = { ownerName: '', dob: '', gender: 'male', names: '', businessType: '', launchDate: '', tagline: '', brandColours: '', businessMobile: '', lang: 'en' as 'en' | 'hi', preparedBy: 'Acharya Nandram' };
+const BLANK = { ownerName: '', dob: '', gender: 'male', names: '', businessType: '', location: '', launchDate: '', tagline: '', brandColours: '', businessMobile: '', lang: 'en' as 'en' | 'hi', preparedBy: 'Acharya Nandram' };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /* ---------- screen rendering ---------- */
@@ -27,6 +28,7 @@ function BlockView({ b }: { b: Blk }) {
     case 'tiles': return <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">{b.items.map((x) => <div key={x.label} className="rounded-lg border border-gold/30 bg-background/40 p-2 text-center"><p className="text-[11px] text-muted-foreground">{x.label}</p><p className="font-serif text-xl font-bold text-gold">{x.value}</p></div>)}</div>;
     case 'bars': return <div className="space-y-1.5">{b.items.map((x) => <div key={x.label} className="text-sm"><div className="flex justify-between gap-2"><span className="truncate">{x.label}</span><b>{x.value}</b></div><div className="h-1.5 rounded bg-muted"><div className="h-1.5 rounded bg-gold" style={{ width: `${Math.max(2, Math.min(100, x.value))}%` }} /></div></div>)}</div>;
     case 'table': return <div className="overflow-x-auto"><table className="w-full min-w-[520px] border-collapse text-sm"><thead><tr>{b.head.map((h) => <th key={h} className="border border-border bg-muted/40 px-2 py-1 text-left">{h}</th>)}</tr></thead><tbody>{b.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className="border border-border px-2 py-1 align-top">{c}</td>)}</tr>)}</tbody></table></div>;
+    case 'image': return b.src.startsWith('data:image/') ? <figure className="my-2 flex justify-center"><img src={b.src} alt={b.alt} className="max-h-36 max-w-xs rounded-lg border border-gold/40 bg-white object-contain p-2" /></figure> : null;
   }
 }
 
@@ -44,6 +46,7 @@ export function BusinessReportStudio({ preloadedOrder, onClearPreloadedOrder }: 
   const [f, setF] = React.useState(BLANK);
   const [partners, setPartners] = React.useState<{ name: string; dob: string }[]>([]);
   const [cq, setCq] = React.useState('');
+  const [logoImage, setLogoImage] = React.useState<string | null>(null);
   const [fromOrder, setFromOrder] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState('');
@@ -54,19 +57,31 @@ export function BusinessReportStudio({ preloadedOrder, onClearPreloadedOrder }: 
     if (!preloadedOrder) return;
     const dt = preloadedOrder.details ?? {};
     const brand = dt.brand ?? '';
-    setF({ ...BLANK, ownerName: dt.clientName ?? '', dob: dt.dob ?? '', gender: dt.gender ?? 'male', names: splitNames(dt.businessName ?? dt.currentName ?? '').join('\n'), businessType: dt.businesses ?? '',
+    const loc = [dt.city, dt.state, dt.country && dt.country !== 'India' ? dt.country : ''].filter(Boolean).join(', ');
+    setF({ ...BLANK, ownerName: dt.clientName ?? '', dob: dt.dob ?? '', gender: dt.gender ?? 'male', names: splitNames(dt.businessName ?? dt.currentName ?? '').join('\n'), businessType: dt.businesses ?? '', location: loc,
       launchDate: dt.launchDate ?? '', brandColours: brand, businessMobile: dt.mobile ?? '' });
-    setPartners(parsePartners(dt.partners ?? '')); setCq(orderQuestions(dt));
+    setPartners(parsePartners(dt.partners ?? '')); setCq(orderQuestions(dt)); setLogoImage(null);
     setFromOrder(`${dt.clientName ?? 'Client'} · ordered ${new Date(preloadedOrder.createdAt).toLocaleDateString('en-IN')}${dt.partners ? ` · partners as typed: ${dt.partners.replace(/\n/g, '; ')}` : ''}${dt.questions ? ` · notes: ${dt.questions}` : ''}`);
+    if (preloadedOrder.hasLogoImage) {
+      api<{ image: string }>(`/api/admin/service-orders?logo=${encodeURIComponent(preloadedOrder.id)}`)
+        .then(({ image }) => setLogoImage(image))
+        .catch(() => {});
+    }
     setRes(null); onClearPreloadedOrder?.();
   }, [preloadedOrder]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function onLogoFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]; e.target.value = '';
+    if (!file || !/^image\//.test(file.type)) return;
+    try { setLogoImage(await shrink(file)); } catch { /* ignore */ }
+  }
 
   async function run(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr(''); setRes(null);
     try {
       const r = await api<Result>('/api/admin/business-report', { method: 'POST', json: {
-        ownerName: f.ownerName, dob: f.dob, gender: f.gender, names: splitNames(f.names), businessType: f.businessType || undefined, launchDate: f.launchDate || undefined,
-        partners: partners.filter((p) => p.name.trim() && p.dob), tagline: f.tagline || undefined, brandColours: f.brandColours || undefined, businessMobile: f.businessMobile || undefined, lang: f.lang } });
+        ownerName: f.ownerName, dob: f.dob, gender: f.gender, names: splitNames(f.names), businessType: f.businessType || undefined, location: f.location || undefined, launchDate: f.launchDate || undefined,
+        partners: partners.filter((p) => p.name.trim() && p.dob), tagline: f.tagline || undefined, brandColours: f.brandColours || undefined, businessMobile: f.businessMobile || undefined, logoImage: logoImage || undefined, lang: f.lang } });
       setRes(r); setTimeout(() => document.getElementById('bzr-result')?.scrollIntoView({ behavior: 'smooth' }), 50);
     } catch (x) {
       setErr(x instanceof ApiError ? (x.body.error === 'RATE_LIMITED' ? 'Too many reports – please wait a few minutes.' : (x.body.issues as { message: string }[] | undefined)?.map((i) => i.message).join(' · ') || x.message) : 'Something went wrong. Please try again.');
@@ -96,13 +111,38 @@ export function BusinessReportStudio({ preloadedOrder, onClearPreloadedOrder }: 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Business / brand names (up to 5, one per line)" htmlFor="bzr-names" required hint="The first one is treated as the current name for corrections"><textarea id="bzr-names" rows={4} value={f.names} onChange={set('names')} required className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" placeholder={'Sharma Interiors\nNest Design Studio'} /></Field>
             <div className="grid gap-4">
-              <Field label="Type of business" htmlFor="bzr-t" hint="Matched to the 1000+ category catalogue"><Input id="bzr-t" value={f.businessType} onChange={set('businessType')} placeholder="e.g. interior design, café, CA practice" /></Field>
+              <Field label="Type / Category of business" htmlFor="bzr-t" hint="Matched to the 1000+ category catalogue"><Input id="bzr-t" value={f.businessType} onChange={set('businessType')} placeholder="e.g. interior design, café, CA practice" /></Field>
+              <Field label="Business location" htmlFor="bzr-loc" hint="City / State / Market"><Input id="bzr-loc" value={f.location} onChange={set('location')} placeholder="e.g. Jaipur, Rajasthan" /></Field>
               <Field label="Opening date (done or planned)" htmlFor="bzr-ld" hint="Gives the business its own growth cycle"><Input id="bzr-ld" type="date" value={f.launchDate} onChange={set('launchDate')} /></Field>
             </div>
             <Field label="Tagline" htmlFor="bzr-tag"><Input id="bzr-tag" value={f.tagline} onChange={set('tagline')} maxLength={160} /></Field>
             <Field label="Current brand colours" htmlFor="bzr-c"><Input id="bzr-c" value={f.brandColours} onChange={set('brandColours')} maxLength={200} placeholder="e.g. green and gold" /></Field>
             <Field label="Business mobile number" htmlFor="bzr-m"><Input id="bzr-m" value={f.businessMobile} onChange={set('businessMobile')} inputMode="numeric" maxLength={20} /></Field>
             <Field label="Prepared by" htmlFor="bzr-by"><Input id="bzr-by" value={f.preparedBy} onChange={set('preparedBy')} /></Field>
+            <div className="sm:col-span-2 rounded-lg border border-gold/35 bg-gold/5 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium">Business / Brand Logo (for Numerology + Design Logo Agent)</p>
+                  <p className="text-xs text-muted-foreground">Optional PNG/JPG/WEBP logo image — preloaded automatically if uploaded by the client.</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-gold/50 px-3 py-1.5 text-xs font-medium text-gold hover:bg-gold/10">
+                    <ImageUp className="h-4 w-4" /> {logoImage ? 'Replace logo' : 'Upload logo'}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={onLogoFile} />
+                  </label>
+                  {logoImage && (
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setLogoImage(null)}>
+                      <X className="h-4 w-4" /> Remove
+                    </Button>
+                  )}
+                </div>
+              </div>
+              {logoImage && (
+                <div className="mt-2">
+                  <img src={logoImage} alt="Uploaded business logo" className="max-h-24 rounded border border-gold/40 bg-white object-contain p-1" />
+                </div>
+              )}
+            </div>
             <div className="sm:col-span-2"><ClientQuestionsField id="bzr-cq" value={cq} onChange={setCq} /></div>
           </div>
         </section>

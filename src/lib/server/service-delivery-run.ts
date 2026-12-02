@@ -71,7 +71,7 @@ export async function deliverServiceOrder(id: string, opts: { by: 'admin' | 'aut
       for (const lang of REPORT_LANGS) {
         if (have[lang]) continue;
         try {
-          const r = await generate({ serviceCode: o.serviceCode, details: o.details, signatureImage: o.signatureImage }, lang, { email: o.user.email });
+          const r = await generate({ serviceCode: o.serviceCode, details: o.details, signatureImage: o.signatureImage, logoImage: o.logoImage }, lang, { email: o.user.email });
           await saveServiceOrderReport(id, r.pdf, r.fileName, { lang }, db);
           have[lang] = true; generated.push(lang);
         } catch (e) { errors.push(`${lang.toUpperCase()}: ${errText(e)}`); console.error(`[delivery] ${id} ${lang} report failed:`, e); }

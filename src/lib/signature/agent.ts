@@ -291,13 +291,13 @@ ${obs.length ? obs.join('\n') : '(none)'}
 ${imgs.length ? `${imgs.length} signature sample${imgs.length > 1 ? 's are' : ' is'} attached${i.views?.some((v) => v.kind === 'clean' || v.kind === 'end') ? ' (followed by cleaned high-contrast / ending close-up views to inspect dots, full stops and underlines)' : ''}.${cross ? ' Treat the CROSS-CHECKED FEATURES as final; where the readings differed, word that point carefully (\"appears\", \"seems\").' : ''}` : 'NO IMAGE PROVIDED – base the analysis on the observations and numbers, and say that an image would improve accuracy.'}`;
 }
 
-function extractJson(text: string): unknown {
+export function extractJson(text: string): unknown {
   const s = text.indexOf('{'), e = text.lastIndexOf('}');
   if (s < 0 || e <= s) throw new Error('NO_JSON');
   return JSON.parse(text.slice(s, e + 1));
 }
 
-async function callVision(cfg: LlmConfig, model: string, system: string, text: string, images: SigImage[], fetchImpl: typeof fetch): Promise<string> {
+export async function callVision(cfg: LlmConfig, model: string, system: string, text: string, images: SigImage[], fetchImpl: typeof fetch): Promise<string> {
   const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), Math.max(cfg.timeoutMs, 90000));
   try {
     if (cfg.provider === 'gemini') {

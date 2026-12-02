@@ -54,7 +54,7 @@ export const FLOW = {
 /** Labels for the booking boxes (same wording as the service pages). */
 export const FIELD_LABEL = {
   en: {
-    businessName: 'Business / brand names (current or proposed, up to 5 – one per line)', launchDate: 'Business opening date – done or planned (optional)', partners: 'Business partners – name and date of birth, one per line (optional)', brand: 'Brand colours, logo idea or tagline (optional)', mobileBiz: 'Business mobile number (optional)', bizType: 'Type of business (optional)', clientName: 'Full name (spelling you use)', dob: 'Date of birth', dobBaby: "Baby's date of birth", gender: 'Gender',
+    businessName: 'Business / brand names (current or proposed, up to 5 – one per line)', launchDate: 'Business opening date – done or planned (optional)', partners: 'Business partners – name and date of birth, one per line (optional)', brand: 'Brand colours, logo idea or tagline (optional)', mobileBiz: 'Business mobile number (optional)', bizType: 'Business Category / Business Activities (optional)', bizLocation: 'Business Location — City / Market (optional)', bizState: 'Business State / Region (optional)', clientName: 'Full name (spelling you use)', dob: 'Date of birth', dobBaby: "Baby's date of birth", gender: 'Gender',
     maritalStatus: 'Marital Status',
     country: 'Country', education: 'Education / Qualification (optional)',
     city: 'City', state: 'State / Province', email: 'Email ID (for PDF report delivery)', profession: 'Profession / Work', concerns: 'Key Life Concerns', language: 'Report Language',
@@ -65,7 +65,7 @@ export const FIELD_LABEL = {
     bizQuestions: 'Capital you can invest, current work and your questions (optional)', signedAs: 'Name exactly as you sign it (e.g. R. Sharma)', sigQuestions: 'Profession, goals and questions (optional)', male: 'Male', female: 'Female'
   },
   hi: {
-    businessName: 'व्यवसाय / ब्रांड के नाम (वर्तमान या प्रस्तावित, अधिकतम 5 – हर पंक्ति में एक)', launchDate: 'व्यवसाय शुरू होने की तिथि – हो चुकी या योजना (वैकल्पिक)', partners: 'व्यवसाय साझेदार – नाम और जन्म तिथि, हर पंक्ति में एक (वैकल्पिक)', brand: 'ब्रांड रंग, लोगो विचार या टैगलाइन (वैकल्पिक)', mobileBiz: 'व्यवसायिक मोबाइल नंबर (वैकल्पिक)', bizType: 'व्यवसाय का प्रकार (वैकल्पिक)', clientName: 'पूरा नाम (जिस वर्तनी में आप लिखते हैं)', dob: 'जन्म तिथि', dobBaby: 'शिशु की जन्म तिथि', gender: 'लिंग',
+    businessName: 'व्यवसाय / ब्रांड के नाम (वर्तमान या प्रस्तावित, अधिकतम 5 – हर पंक्ति में एक)', launchDate: 'व्यवसाय शुरू होने की तिथि – हो चुकी या योजना (वैकल्पिक)', partners: 'व्यवसाय साझेदार – नाम और जन्म तिथि, हर पंक्ति में एक (वैकल्पिक)', brand: 'ब्रांड रंग, लोगो विचार या टैगलाइन (वैकल्पिक)', mobileBiz: 'व्यवसायिक मोबाइल नंबर (वैकल्पिक)', bizType: 'व्यवसाय श्रेणी / मुख्य गतिविधियाँ (वैकल्पिक)', bizLocation: 'व्यवसाय स्थान — शहर / बाज़ार (वैकल्पिक)', bizState: 'व्यवसाय राज्य / क्षेत्र (वैकल्पिक)', clientName: 'पूरा नाम (जिस वर्तनी में आप लिखते हैं)', dob: 'जन्म तिथि', dobBaby: 'शिशु की जन्म तिथि', gender: 'लिंग',
     maritalStatus: 'वैवाहिक स्थिति',
     country: 'देश', education: 'शिक्षा / योग्यता (वैकल्पिक)',
     city: 'शहर', state: 'राज्य / प्रांत', email: 'ईमेल आईडी (PDF रिपोर्ट पाने के लिए)', profession: 'पेशा / काम', concerns: 'प्रमुख जीवन क्षेत्र / चिंताएं', language: 'रिपोर्ट की भाषा',

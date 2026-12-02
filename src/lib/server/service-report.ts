@@ -24,6 +24,7 @@ import { renderBabyNamePdf } from '@/lib/baby-name/report';
 import { analyseDestiny, writeDestiny } from '@/lib/destiny/report';
 import { analysePsychomatrix, writePsychomatrix } from '@/lib/psychomatrix/report';
 import { analyseCompleteBusiness, parsePartners, splitNames, writeCompleteBusiness } from '@/lib/business/complete';
+import { runLogoAgent, type LogoAgentResult } from '@/lib/business/logo-agent';
 import { businessAnalytics } from '@/lib/business/engine';
 import { runBusinessAgent } from '@/lib/business/agent';
 import { matchCategories } from '@/lib/business/match';
@@ -48,7 +49,7 @@ export interface GeneratedReport { pdf: Uint8Array; fileName: string; pageCount:
 export class DetailsIncompleteError extends Error { constructor() { super('DETAILS_INCOMPLETE'); } }
 
 /** Writes the report of one order in one language. Throws DetailsIncompleteError when the details are not enough. */
-export async function generateServiceReport(order: { serviceCode: string; details: Details; signatureImage?: string | null }, lang: ReportLang, account: { email?: string | null } = {}): Promise<GeneratedReport> {
+export async function generateServiceReport(order: { serviceCode: string; details: Details; signatureImage?: string | null; logoImage?: string | null }, lang: ReportLang, account: { email?: string | null } = {}): Promise<GeneratedReport> {
   const code = order.serviceCode, d = order.details;
   if (!canAutoGenerate(code, d, { hasSignatureImage: !!order.signatureImage })) throw new DetailsIncompleteError();
   const who = personName(d) || 'client';
@@ -106,13 +107,35 @@ export async function generateServiceReport(order: { serviceCode: string; detail
     }
     case 'SVC_BUSINESS_NAME': case 'SVC_BUSINESS_COMPLETE': {
       const full = code === 'SVC_BUSINESS_COMPLETE';
+      const location = [d.city, d.state, d.country && d.country !== 'India' ? d.country : ''].filter(Boolean).join(', ') || undefined;
       const data = analyseCompleteBusiness({
         owner: { name: d.clientName!.trim(), dob, gender: gender3(d.gender) }, names: splitNames(d.businessName || d.currentName || ''),
-        businessType: full ? d.businesses : undefined, launchDate: full && d.launchDate ? d.launchDate : undefined,
+        businessType: d.businesses || undefined, location, launchDate: full && d.launchDate ? d.launchDate : undefined,
         partners: full ? parsePartners(d.partners ?? '') : [], brandColours: full ? d.brand : undefined, businessMobile: full ? d.mobile : undefined, asOf: todayIST(),
       });
+      let logoEn: LogoAgentResult | undefined;
+      let logoHi: LogoAgentResult | undefined;
+      if (full && order.logoImage) {
+        const logoInput = {
+          logoImage: order.logoImage,
+          brandName: data.best.text,
+          businessType: data.businessTypeText || undefined,
+          location: data.location || undefined,
+          tagline: data.tagline?.text,
+          brandColoursText: data.brandColours || undefined,
+          brandNumber: data.best.single,
+          ownerName: data.owner.name,
+          moolank: data.owner.moolank,
+          bhagyank: data.owner.bhagyank,
+          kuaSuccess: data.owner.kuaGood.success,
+          avoidNums: data.avoidNums,
+        };
+        if (lang === 'hi') logoHi = await runLogoAgent({ ...logoInput, lang: 'hi' }).catch(() => undefined);
+        else logoEn = await runLogoAgent({ ...logoInput, lang: 'en' }).catch(() => undefined);
+      }
       const write = (l: ReportLang) => {
-        const w = writeCompleteBusiness(data, l);
+        const logoRes = l === 'hi' ? logoHi : logoEn;
+        const w = writeCompleteBusiness(data, l, logoRes ? { res: logoRes, imageDataUrl: order.logoImage } : null);
         if (full) return w;
         // Business Name service: the name chapters of the business engine, under the service's own title.
         return { ...w, title: reportTitle(code, l), subtitle: l === 'hi' ? 'नाम विश्लेषण · नाम सुधार · ब्रांड और लोगो' : 'Name analysis · Name correction · Brand & logo', sections: w.sections.filter((s) => ['overview', 'names', 'correction', 'brand', 'remedies'].includes(s.id)) };

@@ -13,6 +13,7 @@ import { tr } from '@/lib/i18n/hi-terms';
 import { businessAnalytics } from './engine';
 import { YEAR_TIMING } from './catalogue';
 import { matchCategory } from './match';
+import type { LogoAgentResult } from './logo-agent';
 
 export type Lang = 'en' | 'hi';
 const NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -31,6 +32,8 @@ export interface CompleteBizInput {
   names: string[];
   /** Free text, e.g. "café", "CA practice" – matched to the business catalogue. */
   businessType?: string;
+  /** City / State / Market location of the business (optional). */
+  location?: string;
   /** Date the business opened or is planned to open (YYYY-MM-DD / DD-MM-YYYY). */
   launchDate?: string;
   partners?: { name: string; dob: string }[];
@@ -145,7 +148,7 @@ export function analyseCompleteBusiness(i: CompleteBizInput) {
   return {
     asOf: iso(i.asOf), owner: { name: i.owner.name, dob: iso(dobP), gender: i.owner.gender, moolank: M, bhagyank: B, master: dob.bhagyank.master ?? null, nameNo: ownerName.nameNumber.single, nameCompound: ownerName.nameNumber.compound,
       missing: dob.loShu.missing, kua: dob.kua.value, kuaGood: dob.kua.favourable, personalYear: personalYear(dobP, i.asOf.year) },
-    item: item ? { label: item.label, group: item.group, numbers: item.numbers } : null, businessTypeText: i.businessType?.trim() || '',
+    item: item ? { label: item.label, group: item.group, numbers: item.numbers } : null, businessTypeText: i.businessType?.trim() || '', location: i.location?.trim() || '',
     names, best, corrections: corr, partners, partnerAvg, launch: launch ? iso(launch) : null, years, dates, mobileTotals, mobile: mobile ? { number: mobile.number ?? i.businessMobile, compound: mobile.total.compound, single: mobile.total.single, score: mobile.score } : null,
     tagline, brandColours: i.brandColours?.trim() || '', avoidNums, sectors, topBiz, overall,
   };
@@ -160,7 +163,8 @@ export type Blk =
   | { k: 'table'; head: string[]; rows: string[][] }
   | { k: 'tiles'; items: { label: string; value: string }[] }
   | { k: 'bars'; items: { label: string; value: number }[] }
-  | { k: 'tip'; t: string };
+  | { k: 'tip'; t: string }
+  | { k: 'image'; src: string; alt: string };
 export interface BizSection { id: string; title: string; blocks: Blk[] }
 
 const LEAD: Record<Lang, Record<number, string>> = {
@@ -208,7 +212,11 @@ export function verdictFor(score: number, lang: Lang) {
 const MONTHS = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], hi: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'] };
 export const fmtDate = (s: string, lang: Lang) => { const [y, m, d] = s.split('-').map(Number); return `${d} ${MONTHS[lang][m - 1]} ${y}`; };
 
-export function writeCompleteBusiness(d: CompleteBizData, lang: Lang): { title: string; subtitle: string; summary: string; sections: BizSection[] } {
+export function writeCompleteBusiness(
+  d: CompleteBizData,
+  lang: Lang,
+  logo?: { res: LogoAgentResult; imageDataUrl?: string | null } | null,
+): { title: string; subtitle: string; summary: string; sections: BizSection[] } {
   const hi = lang === 'hi';
   const T = (s: string) => tr(lang, s);
   const pl = (n: number) => (hi ? PL_HI[n - 1] : planetOf(n).name);
@@ -294,6 +302,41 @@ export function writeCompleteBusiness(d: CompleteBizData, lang: Lang): { title: 
     ...(d.tagline ? [{ k: 'p' as const, t: hi ? `टैगलाइन “${d.tagline.text}” – अंक ${d.tagline.compound}/${d.tagline.single}, ${RELL.hi[d.tagline.toBhagyank]} (भाग्यांक से), स्कोर ${d.tagline.score}।` : `Tagline “${d.tagline.text}” – number ${d.tagline.compound}/${d.tagline.single}, ${RELL.en[d.tagline.toBhagyank].toLowerCase()} with the Bhagyank, score ${d.tagline.score}.` }] : []),
     ...(d.mobile ? [{ k: 'p' as const, t: hi ? `व्यवसायिक मोबाइल का योग ${d.mobile.compound}/${d.mobile.single}, स्कोर ${d.mobile.score}/100 – ${d.mobile.score >= 65 ? 'अनुकूल' : 'नया नंबर लेने पर विचार करें'}।` : `Business mobile total ${d.mobile.compound}/${d.mobile.single}, score ${d.mobile.score}/100 – ${d.mobile.score >= 65 ? 'supportive' : 'consider a better-matched number'}.` }] : []),
     { k: 'p', t: hi ? `लॉन्च, उद्घाटन या नए उत्पाद के लिए अगले 60 दिनों की शुभ तिथियाँ: ${d.dates.map((x) => fmtDate(x, lang)).join(', ') || '—'}।` : `Lucky dates in the next 60 days for a launch, opening or new product: ${d.dates.map((x) => fmtDate(x, lang)).join(', ') || '—'}.` },
+    ...(d.location ? [{ k: 'p' as const, t: hi ? `व्यवसाय स्थान (${d.location}): मुख्य प्रवेश और साइनबोर्ड के लिए शुभ दिशा ${T(o.kuaGood.success)} है।` : `Business location (${d.location}): orient signage, cash desk and primary customer entrance towards ${o.kuaGood.success} for maximum flow.` }] : []),
+    ...(logo ? (() => {
+      const lr = logo.res;
+      const a = lr.analysis;
+      const blocks: Blk[] = [
+        ...(logo.imageDataUrl && logo.imageDataUrl.startsWith('data:image/')
+          ? [{ k: 'image' as const, src: logo.imageDataUrl, alt: hi ? `${d.best.text} लोगो` : `${d.best.text} logo` }]
+          : []),
+        { k: 'tiles', items: [
+          { label: hi ? 'लोगो समग्र स्कोर' : 'Logo Overall', value: `${lr.scores.overall}/100` },
+          { label: hi ? 'रंग सामंजस्य' : 'Colour Harmony', value: `${lr.scores.colourHarmony}/100` },
+          { label: hi ? 'डिज़ाइन स्पष्टता' : 'Design Clarity', value: `${lr.scores.designClarity}/100` },
+          { label: hi ? 'ज्यामिति / समरूपता' : 'Geometry Fit', value: `${lr.scores.geometryFit}/100` },
+        ] },
+        { k: 'p', t: `${a.headline} — ${a.summary}` },
+        ...(lr.metrics.dominantColours.length ? [{
+          k: 'table' as const,
+          head: hi ? ['पहचाना गया रंग', 'हिस्सा', 'ग्रह संबंध'] : ['Detected Colour', 'Share', 'Brand Planet Fit'],
+          rows: lr.metrics.dominantColours.map((c) => [
+            hi ? c.labelHi : c.labelEn,
+            `${c.pct}%`,
+            RELL[lang][c.relation],
+          ]),
+        }] : []),
+        { k: 'p', t: `${hi ? 'आकृति और प्रतीकवाद' : 'Shape & Symbolism'}: ${a.shapeSymbolism}` },
+        { k: 'p', t: `${hi ? 'टाइपोग्राफी और पठनीयता' : 'Typography & Readability'}: ${a.typographyFeedback}` },
+        { k: 'p', t: `${hi ? 'रंग समीक्षा' : 'Colour Audit'}: ${a.colourAudit}` },
+        { k: 'list', items: [
+          ...a.strengths.map((s) => (hi ? `सकारात्मक: ${s}` : `Strength: ${s}`)),
+          ...a.corrections.map((c) => (hi ? `सुधार: ${c}` : `Adjustment: ${c}`)),
+        ] },
+        { k: 'tip', t: a.idealBlueprint },
+      ];
+      return blocks;
+    })() : []),
   ] });
 
   /* 6 Partners */

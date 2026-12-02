@@ -67,11 +67,12 @@ export function intakeToPerson(code: string, d: Record<string, string>, relation
 }
 
 /** Required boxes still empty for this reading type. */
-export function missingIntake(fields: ServiceIntakeField[], d: Record<string, string>): ServiceIntakeField[] {
+export function missingIntake(fields: ServiceIntakeField[], d: Record<string, string>, code?: string): ServiceIntakeField[] {
   const missing = fields.filter((k) => REQUIRED_INTAKE.includes(k) && !(d[k] ?? '').trim());
 
-  // Services with partner details (e.g. couple compatibility)
-  if (fields.includes('partnerName')) {
+  // Partner details are required only for Couple readings, never for business consultations (business partners are optional).
+  const isBusiness = code ? code.startsWith('SVC_BUSINESS') : fields.includes('businessName') || fields.includes('partners');
+  if (fields.includes('partnerName') && !isBusiness) {
     const hasMarital = fields.includes('maritalStatus');
     const status = d.maritalStatus || 'married';
     const coupled = !hasMarital || status === 'married' || status === 'relationship';

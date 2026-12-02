@@ -49,10 +49,41 @@ const SIG_T = {
   hi: { title: 'अपना हस्ताक्षर अपलोड करें (एक फ़ोटो)', hint: 'सादे सफ़ेद, बिना लाइन वाले काग़ज़ पर अपना सामान्य हस्ताक्षर करें और अच्छी रोशनी में ठीक ऊपर से एक साफ़ फ़ोटो लें। JPG, PNG या WEBP।', choose: 'फ़ोटो चुनें', replace: 'फ़ोटो बदलें', remove: 'हटाएँ', only: 'केवल एक फ़ोटो अपलोड हो सकती है – दूसरी चुनने पर यह बदल जाएगी।', optional: 'हस्ताक्षर चित्र उपयोग की घोषणा: आपके हस्ताक्षर की फ़ोटो एन्क्रिप्टेड रहती है और इसका उपयोग केवल आचार्य नंदराम द्वारा आपकी व्यक्तिगत हस्तलेख एवं अंक ज्योतिष रिपोर्ट तैयार करने के लिए किया जाता है। इसे कभी साझा, प्रकाशित या किसी कानूनी/तृतीय-पक्ष कार्य में उपयोग नहीं किया जाता।', notImage: 'कृपया JPG, PNG या WEBP फ़ोटो चुनें।', tooBig: 'यह फ़ोटो बहुत बड़ी है। कृपया 15 MB से छोटी फ़ोटो चुनें।', bad: 'यह फ़ोटो पढ़ी नहीं जा सकी। कृपया दूसरी फ़ोटो (JPG या PNG) आज़माएँ।', ready: 'हस्ताक्षर की फ़ोटो जुड़ गई', received: 'आपके हस्ताक्षर की फ़ोटो ऑर्डर के साथ मिल गई है।' },
 };
 
-/** Single signature photo for a Signature Analysis booking: one image only, downsized in the browser before upload. */
-function SignaturePhoto({ value, onChange }: { value: string | null; onChange: (v: string | null) => void }) {
+const LOGO_T = {
+  en: {
+    title: 'Upload your business / brand logo (optional)',
+    hint: 'Upload your current or draft logo (PNG, JPG or WEBP) for our Numerology + Design Logo Analysis Agent (shapes, colours, symbolism & brand harmony).',
+    choose: 'Choose logo',
+    replace: 'Replace logo',
+    remove: 'Remove',
+    only: 'Only one logo can be uploaded – choosing another replaces this one.',
+    optional: 'Your logo image is encrypted and used by Acharya Nandram & our Logo Analysis Agent to inspect colours, geometry and brand alignment.',
+    notImage: 'Please choose a JPG, PNG or WEBP image.',
+    tooBig: 'This logo image is too large. Please choose an image under 15 MB.',
+    bad: 'This logo image could not be read. Please try another file (JPG or PNG).',
+    ready: 'Logo attached for Numerology + Design analysis',
+    received: 'Your business logo has been received for Numerology + Design analysis.',
+  },
+  hi: {
+    title: 'अपना व्यवसाय / ब्रांड लोगो अपलोड करें (वैकल्पिक)',
+    hint: 'हमारे अंक ज्योतिष + डिज़ाइन लोगो विश्लेषण एजेंट (आकृति, रंग, प्रतीक व ब्रांड सामंजस्य) के लिए अपना वर्तमान या ड्राफ़्ट लोगो (PNG, JPG या WEBP) अपलोड करें।',
+    choose: 'लोगो चुनें',
+    replace: 'लोगो बदलें',
+    remove: 'हटाएँ',
+    only: 'केवल एक लोगो अपलोड हो सकता है – दूसरा चुनने पर यह बदल जाएगा।',
+    optional: 'आपकी लोगो छवि एन्क्रिप्टेड रहती है और इसका उपयोग आचार्य नंदराम व लोगो विश्लेषण एजेंट द्वारा रंग, ज्यामिति और ब्रांड सामंजस्य की जाँच के लिए किया जाता है।',
+    notImage: 'कृपया JPG, PNG या WEBP छवि चुनें।',
+    tooBig: 'यह छवि बहुत बड़ी है। कृपया 15 MB से छोटी छवि चुनें।',
+    bad: 'यह छवि पढ़ी नहीं जा सकी। कृपया दूसरी फ़ाइल (JPG या PNG) आज़माएँ।',
+    ready: 'अंक ज्योतिष + डिज़ाइन विश्लेषण हेतु लोगो जुड़ गया',
+    received: 'आपका व्यवसाय लोगो अंक ज्योतिष + डिज़ाइन विश्लेषण के लिए प्राप्त हो गया है।',
+  },
+};
+
+/** Single image uploader shared by Signature Photo and Business Logo bookings (downsized in browser). */
+function ImageUploadBox({ value, onChange, copy }: { value: string | null; onChange: (v: string | null) => void; copy: typeof SIG_T }) {
   const { lang } = useApp();
-  const t = SIG_T[lang];
+  const t = copy[lang];
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
   const input = React.useRef<HTMLInputElement>(null);
@@ -113,6 +144,8 @@ export function OrderFlow({ code, forId, onChangeReading }: { code: string; forI
   const [babyName, setBabyName] = React.useState('');
   const [partnerPick, setPartnerPick] = React.useState('');
   const [sigImage, setSigImage] = React.useState<string | null>(null);
+  const [logoImage, setLogoImage] = React.useState<string | null>(null);
+  const [bizPartnerDraft, setBizPartnerDraft] = React.useState({ name: '', dob: '' });
   const [step, setStep] = React.useState<Step>('details');
   const [personId, setPersonId] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -159,7 +192,9 @@ export function OrderFlow({ code, forId, onChangeReading }: { code: string; forI
   const sig = svc.code === 'SVC_SIGNATURE';
   const baby = svc.code === 'SVC_BABY_NAME';
   const bizFull = svc.code === 'SVC_BUSINESS_COMPLETE';
-  const label = (k: ServiceIntakeField) => (bizFull && k === 'mobile' ? L.mobileBiz : bizFull && k === 'businesses' ? L.bizType : sig && k === 'currentName' ? L.signedAs : sig && k === 'questions' ? L.sigQuestions : k === 'dob' && has('parents') ? L.dobBaby : k === 'mobile' && svc.code === 'SVC_MOBILE_NUMBER' ? L.mobileMain : k === 'currentName' && svc.code === 'SVC_BUSINESS_NAME' ? L.business : k === 'questions' && has('businesses') ? L.bizQuestions : (L as Record<string, string>)[k] ?? k);
+  const bizName = svc.code === 'SVC_BUSINESS_NAME';
+  const isBiz = bizFull || bizName;
+  const label = (k: ServiceIntakeField) => (bizFull && k === 'mobile' ? L.mobileBiz : isBiz && k === 'businesses' ? L.bizType : isBiz && k === 'city' ? L.bizLocation : sig && k === 'currentName' ? L.signedAs : sig && k === 'questions' ? L.sigQuestions : k === 'dob' && has('parents') ? L.dobBaby : k === 'mobile' && svc.code === 'SVC_MOBILE_NUMBER' ? L.mobileMain : k === 'currentName' && svc.code === 'SVC_BUSINESS_NAME' ? L.business : k === 'questions' && has('businesses') ? L.bizQuestions : (L as Record<string, string>)[k] ?? k);
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setD((x) => ({ ...x, [k]: e.target.value }));
   const spouseCandidates = people.filter((p) => p.id !== pick);
 
@@ -170,7 +205,7 @@ export function OrderFlow({ code, forId, onChangeReading }: { code: string; forI
   }
 
   // The baby's current name is optional ("if any") – many babies are not named yet.
-  const missing = missingIntake(fields, d).length > 0;
+  const missing = missingIntake(fields, d, svc.code).length > 0;
 
   /** Saves the person (new or existing) to the account – details are always kept for later readings. */
   async function savePerson(list: Person[]): Promise<string | null> {
@@ -284,7 +319,7 @@ export function OrderFlow({ code, forId, onChangeReading }: { code: string; forI
                 </Field>
               )}
               {has('state') && (
-                <Field label={isIndia(d.country) ? L.state : (lang === 'hi' ? 'राज्य / प्रांत' : 'State / Province')} htmlFor="of-state">
+                <Field label={isBiz ? L.bizState : (isIndia(d.country) ? L.state : (lang === 'hi' ? 'राज्य / प्रांत' : 'State / Province'))} htmlFor="of-state">
                   {isIndia(d.country) ? (
                     <Select id="of-state" value={d.state ?? ''} onChange={set('state')}>
                       <option value="">{lang === 'hi' ? 'चुनें…' : 'Select…'}</option>
@@ -295,7 +330,7 @@ export function OrderFlow({ code, forId, onChangeReading }: { code: string; forI
                   )}
                 </Field>
               )}
-              {has('city') && <Field label={L.city} htmlFor="of-city"><Input id="of-city" placeholder={lang === 'hi' ? 'जैसे: जयपुर, मुंबई' : 'e.g. Jaipur, Mumbai'} value={d.city ?? ''} onChange={set('city')} maxLength={80} /></Field>}
+              {has('city') && <Field label={isBiz ? L.bizLocation : L.city} htmlFor="of-city"><Input id="of-city" placeholder={lang === 'hi' ? 'जैसे: जयपुर, मुंबई, दुबई' : 'e.g. Jaipur, Mumbai, Dubai'} value={d.city ?? ''} onChange={set('city')} maxLength={80} /></Field>}
               {has('dob') && <Field label={label('dob')} htmlFor="of-dob" required><Input id="of-dob" type="date" min="1900-01-01" max={toIso(todayIST())} value={d.dob ?? ''} onChange={set('dob')} /></Field>}
               {has('gender') && <Field label={L.gender}><ChipGroup options={[{ value: 'male', label: L.male }, { value: 'female', label: L.female }]} value={[d.gender ?? 'male']} onChange={(v) => setD((x) => ({ ...x, gender: v[0] ?? 'male' }))} /></Field>}
               {has('maritalStatus') && (
@@ -337,7 +372,7 @@ export function OrderFlow({ code, forId, onChangeReading }: { code: string; forI
               )}
               {has('letters') && <Field label={L.letters} htmlFor="of-let"><Input id="of-let" value={d.letters ?? ''} onChange={set('letters')} maxLength={60} /></Field>}
             </div>
-            {has('partnerName') && (!has('maritalStatus') || d.maritalStatus === 'married' || d.maritalStatus === 'relationship') && (
+            {has('partnerName') && !svc.code.startsWith('SVC_BUSINESS') && (!has('maritalStatus') || d.maritalStatus === 'married' || d.maritalStatus === 'relationship') && (
               <div className="space-y-3 rounded-lg border border-gold/40 bg-gold/5 p-3.5">
                 <p className="text-sm font-semibold text-foreground flex items-center gap-1.5">
                   <Heart className="h-4 w-4 text-gold" />
@@ -417,10 +452,42 @@ export function OrderFlow({ code, forId, onChangeReading }: { code: string; forI
             )}
             {has('businessName') && <Field label={L.businessName} htmlFor="of-bn" required hint={lang === 'hi' ? 'अंग्रेज़ी अक्षरों में, जैसे: Sharma Interiors' : 'In English letters, e.g. Sharma Interiors'}><textarea id="of-bn" rows={3} maxLength={400} value={d.businessName ?? ''} onChange={set('businessName')} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>}
             {has('launchDate') && <Field label={L.launchDate} htmlFor="of-ld"><Input id="of-ld" type="date" min="1900-01-01" max="2045-12-31" value={d.launchDate ?? ''} onChange={set('launchDate')} /></Field>}
-            {has('partners') && <Field label={L.partners} htmlFor="of-pt" hint={lang === 'hi' ? 'जैसे: Arjun Mehta – 03-01-1990' : 'e.g. Arjun Mehta – 03-01-1990'}><textarea id="of-pt" rows={2} maxLength={800} value={d.partners ?? ''} onChange={set('partners')} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></Field>}
+            {has('partners') && (
+              <div className="space-y-3 rounded-lg border border-border/80 bg-background/40 p-3.5">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                  <Users className="h-4 w-4 text-gold" />
+                  {lang === 'hi' ? 'व्यवसाय साझेदार विवरण (वैकल्पिक)' : 'Business Partners Details (Optional)'}
+                </p>
+                <div className="grid gap-2 sm:grid-cols-[1fr_170px_auto] sm:items-end">
+                  <Field label={lang === 'hi' ? 'साझेदार जोड़ें (वैकल्पिक)' : 'Add a partner (optional)'} htmlFor="of-bpn">
+                    <Input id="of-bpn" placeholder={lang === 'hi' ? 'साझेदार का पूरा नाम' : "Partner's full name"} value={bizPartnerDraft.name} onChange={(e) => setBizPartnerDraft((p) => ({ ...p, name: e.target.value }))} maxLength={120} />
+                  </Field>
+                  <Field label={lang === 'hi' ? 'जन्म तिथि' : 'Date of birth'} htmlFor="of-bpd">
+                    <Input id="of-bpd" type="date" min="1900-01-01" max={toIso(todayIST())} value={bizPartnerDraft.dob} onChange={(e) => setBizPartnerDraft((p) => ({ ...p, dob: e.target.value }))} />
+                  </Field>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={!bizPartnerDraft.name.trim() || !bizPartnerDraft.dob}
+                    onClick={() => {
+                      const line = `${bizPartnerDraft.name.trim()} – ${bizPartnerDraft.dob.split('-').reverse().join('-')}`;
+                      setD((x) => ({ ...x, partners: [x.partners?.trim(), line].filter(Boolean).join('\n') }));
+                      setBizPartnerDraft({ name: '', dob: '' });
+                    }}
+                  >
+                    + {lang === 'hi' ? 'जोड़ें' : 'Add'}
+                  </Button>
+                </div>
+                <Field label={L.partners} htmlFor="of-pt" hint={lang === 'hi' ? 'जैसे: Arjun Mehta – 03-01-1990 (वैकल्पिक)' : 'e.g. Arjun Mehta – 03-01-1990 (optional)'}>
+                  <textarea id="of-pt" rows={2} maxLength={800} value={d.partners ?? ''} onChange={set('partners')} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                </Field>
+              </div>
+            )}
             {has('brand') && <Field label={L.brand} htmlFor="of-br"><Input id="of-br" value={d.brand ?? ''} onChange={set('brand')} maxLength={400} /></Field>}
-            {has('businesses') && <Field label={label('businesses')} htmlFor="of-biz" hint={lang === 'hi' ? 'जैसे: कैफ़े, कपड़े की दुकान, CA प्रैक्टिस' : 'e.g. café, clothing store, CA practice'}><Input id="of-biz" value={d.businesses ?? ''} onChange={set('businesses')} maxLength={600} /></Field>}
-            {sig && <SignaturePhoto value={sigImage} onChange={setSigImage} />}
+            {has('businesses') && <Field label={label('businesses')} htmlFor="of-biz" hint={lang === 'hi' ? 'जैसे: कैफ़े, कपड़े की दुकान, CA प्रैक्टिस, ई-कॉमर्स' : 'e.g. café, clothing store, CA practice, software consulting'}><Input id="of-biz" value={d.businesses ?? ''} onChange={set('businesses')} maxLength={600} /></Field>}
+            {sig && <ImageUploadBox value={sigImage} onChange={setSigImage} copy={SIG_T} />}
+            {bizFull && <ImageUploadBox value={logoImage} onChange={setLogoImage} copy={LOGO_T} />}
             {has('challenges') && (
               <Field label={L.challenges} htmlFor="of-ch" hint={L.challengesHint}>
                 <textarea
@@ -460,7 +527,7 @@ export function OrderFlow({ code, forId, onChangeReading }: { code: string; forI
 
       {step === 'account' && <AccountStep prefill={{ name: relation === 'self' ? forName : '', mobile: relation === 'self' ? d.mobile ?? '' : '' }} onBack={() => setStep('details')} onDone={afterAuth} />}
 
-      {step === 'pay' && u && <PayStep svc={svc} details={d} forName={forName} relation={relation} personId={personId} onBack={() => setStep('details')} onDone={() => setStep('done')} sig={sig} signatureImage={sig ? sigImage : null} />}
+      {step === 'pay' && u && <PayStep svc={svc} details={d} forName={forName} relation={relation} personId={personId} onBack={() => setStep('details')} onDone={() => setStep('done')} sig={sig} signatureImage={sig ? sigImage : null} logoImage={bizFull ? logoImage : null} />}
 
       {step === 'done' && (
         <section className="glass mt-4 space-y-4 rounded-xl p-6 text-center" role="status">
@@ -472,6 +539,7 @@ export function OrderFlow({ code, forId, onChangeReading }: { code: string; forI
           <div className="text-left"><PurchasedServices compact /></div>
 
           {sig && sigImage && <p className="text-sm text-success">{SIG_T[lang].received}</p>}
+          {bizFull && logoImage && <p className="text-sm text-success">{LOGO_T[lang].received}</p>}
           <div className="flex flex-wrap justify-center gap-2 pt-2">
             {sig && !sigImage && <a href={telegramUrl(lang === 'hi' ? `नमस्ते, मैंने हस्ताक्षर विश्लेषण बुक किया है (${forName})। मेरे हस्ताक्षर की फ़ोटो भेज रहा/रही हूँ।` : `Hello, I have booked Signature Analysis (${forName}). Sending my signature photos.`)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline' })}><Send className="h-4 w-4 text-[#229ED9]" />{t.sigPhotos}</a>}
             <Link href="/dashboard" className={buttonVariants({ variant: 'gold' })}>{t.myReports}</Link>
@@ -616,7 +684,7 @@ function AccountStep({ prefill, onBack, onDone }: { prefill: { name: string; mob
   );
 }
 
-function PayStep({ svc, details, forName, relation, personId, onBack, onDone, sig, signatureImage }: { svc: PublicService; details: Record<string, string>; forName: string; relation: FamilyRelation; personId: string | null; onBack: () => void; onDone: () => void; sig: boolean; signatureImage?: string | null }) {
+function PayStep({ svc, details, forName, relation, personId, onBack, onDone, sig, signatureImage, logoImage }: { svc: PublicService; details: Record<string, string>; forName: string; relation: FamilyRelation; personId: string | null; onBack: () => void; onDone: () => void; sig: boolean; signatureImage?: string | null; logoImage?: string | null }) {
   const { lang, me, t: dict } = useApp();
   const t = FLOW[lang]; const L = FIELD_LABEL[lang];
   const u = me!.user!;
@@ -631,13 +699,13 @@ function PayStep({ svc, details, forName, relation, personId, onBack, onDone, si
   const [error, setError] = React.useState<string | null>(null);
   const missing = !bill.state || (!u.phone && !bill.phone.trim());
   const shown = cleanIntake(svc.intake, details);
-  const lab = (k: string) => (k === 'babyName' ? (lang === 'hi' ? 'शिशु का वर्तमान नाम' : 'Baby current name') : k === 'nameType' ? (lang === 'hi' ? 'नाम का प्रकार' : 'Name type') : k === 'country' ? (lang === 'hi' ? 'देश' : 'Country') : k === 'mobile' && svc.code === 'SVC_BUSINESS_COMPLETE' ? L.mobileBiz : k === 'businesses' && svc.code === 'SVC_BUSINESS_COMPLETE' ? L.bizType : k === 'currentName' && sig ? L.signedAs : k === 'currentName' && svc.code === 'SVC_BUSINESS_NAME' ? L.business : k === 'dob' && svc.intake.includes('parents') ? L.dobBaby : (L as Record<string, string>)[k] ?? k).replace(/ \((optional|वैकल्पिक)\)$/, '');
+  const lab = (k: string) => (k === 'babyName' ? (lang === 'hi' ? 'शिशु का वर्तमान नाम' : 'Baby current name') : k === 'nameType' ? (lang === 'hi' ? 'नाम का प्रकार' : 'Name type') : k === 'country' ? (lang === 'hi' ? 'देश' : 'Country') : k === 'mobile' && svc.code === 'SVC_BUSINESS_COMPLETE' ? L.mobileBiz : k === 'businesses' && (svc.code === 'SVC_BUSINESS_COMPLETE' || svc.code === 'SVC_BUSINESS_NAME') ? L.bizType : k === 'city' && (svc.code === 'SVC_BUSINESS_COMPLETE' || svc.code === 'SVC_BUSINESS_NAME') ? L.bizLocation : k === 'currentName' && sig ? L.signedAs : k === 'currentName' && svc.code === 'SVC_BUSINESS_NAME' ? L.business : k === 'dob' && svc.intake.includes('parents') ? L.dobBaby : (L as Record<string, string>)[k] ?? k).replace(/ \((optional|वैकल्पिक)\)$/, '');
   const show = (k: string, v: string) => (k === 'nameType' ? (v === 'formal' ? (lang === 'hi' ? 'औपचारिक नाम' : 'Formal name') : v === 'nickname' ? (lang === 'hi' ? 'निकनेम' : 'Nickname') : (lang === 'hi' ? 'दोनों (औपचारिक नाम व निकनेम)' : 'Both (formal name & nickname)')) : k === 'gender' ? (v === 'female' ? L.female : L.male) : /Dob$|^dob$/.test(k) ? v.split('-').reverse().join('-') : v);
 
   async function pay() {
     setBusy(true); setError(null);
     try {
-      const o = await api<Order>('/api/billing/checkout', { method: 'POST', json: { planCode: svc.code, intake: shown, profileId: personId ?? undefined, billingState: bill.state, billingName: bill.name || undefined, phone: bill.phone || undefined, gstin: abroad ? undefined : bill.gstin || undefined, signatureImage: signatureImage || undefined } });
+      const o = await api<Order>('/api/billing/checkout', { method: 'POST', json: { planCode: svc.code, intake: shown, profileId: personId ?? undefined, billingState: bill.state, billingName: bill.name || undefined, phone: bill.phone || undefined, gstin: abroad ? undefined : bill.gstin || undefined, signatureImage: signatureImage || undefined, logoImage: logoImage || undefined } });
       setOrder(o);
       const cur = o.currency || (usd ? 'USD' : 'INR');
       trackCheckoutStarted(svc.code, o.amountPaise, cur);
@@ -702,6 +770,7 @@ function PayStep({ svc, details, forName, relation, personId, onBack, onDone, si
         <div className="mb-2 flex items-center justify-between gap-2"><p><span className="text-muted-foreground">{t.readingFor}:</span> <b>{forName || '—'}</b> <span className="text-xs text-muted-foreground">· {RELATION_LABEL[relation][lang]}</span></p><button type="button" onClick={onBack} className="text-xs text-gold underline-offset-2 hover:underline">{t.change2}</button></div>
         <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-2">{Object.entries(shown).filter(([k]) => k !== 'clientName').map(([k, v]) => <div key={k} className={['questions', 'businesses', 'businessName', 'partners', 'brand'].includes(k) ? 'sm:col-span-2' : ''}><dt className="inline text-muted-foreground">{lab(k)}: </dt><dd className="inline whitespace-pre-wrap break-words">{show(k, v)}</dd></div>)}</dl>
         {sig && signatureImage && <div className="mt-2 flex items-center gap-2"><img src={signatureImage} alt="" className="h-12 rounded border border-gold/40 bg-white p-0.5" /><span className="text-xs text-success">{SIG_T[lang].ready}</span></div>}
+        {logoImage && <div className="mt-2 flex items-center gap-2"><img src={logoImage} alt="" className="h-12 rounded border border-gold/40 bg-white p-0.5" /><span className="text-xs text-success">{LOGO_T[lang].ready}</span></div>}
       </div>
       <p className="text-xs text-muted-foreground">{t.signedInAs} <b>{u.name ?? u.email ?? u.phone}</b></p>
       <div className="grid gap-3 sm:grid-cols-2">

@@ -85,7 +85,7 @@ export const DEFAULT_SERVICES: (typeof services.$inferInsert)[] = [
       ['दोनों साथियों के मूलांक, भाग्यांक और नामांक का सामंजस्य', 'संयुक्त लो शू ग्रिड: हर साथी क्या जोड़ता है', 'ख़ूबियाँ और संभावित टकराव के क्षेत्र', 'विवाह की शुभ तिथियाँ और वर्ष', 'संतुलित रिश्ते के लिए उपाय'], '3 घंटे के भीतर'),
   },
   {
-    code: 'SVC_BUSINESS_NAME', sort: 7, featured: false, pricePaise: 2_100_00, mrpPaise: 4_200_00, intake: ['clientName', 'dob', 'gender', 'currentName', 'questions'],
+    code: 'SVC_BUSINESS_NAME', sort: 7, featured: false, pricePaise: 2_100_00, mrpPaise: 4_200_00, intake: ['clientName', 'dob', 'gender', 'currentName', 'businesses', 'city', 'state', 'questions'],
     en: t('Business Name Numerology', 'A business or brand name whose number supports the owner\'s date of birth – checked before you register, print or launch.',
       ['Analysis of your current or proposed names (up to 5)', 'Best spelling options with their numbers', 'Fit with the owner\'s Moolank and Bhagyank', 'Lucky launch dates and business mobile number totals', 'Brand colour suggestions'], 'Delivered within 3 hours'),
     hi: t('व्यवसाय नाम अंक ज्योतिष', 'ऐसा व्यवसाय या ब्रांड नाम जिसका अंक मालिक की जन्म तिथि का साथ दे – पंजीकरण, छपाई या लॉन्च से पहले जाँचा हुआ।',
@@ -99,7 +99,7 @@ export const DEFAULT_SERVICES: (typeof services.$inferInsert)[] = [
       ['1000+ व्यवसाय श्रेणियों के लिए आपका अनुकूलता स्कोर, क्रम सहित', 'शीर्ष सुझाव – कैसे शुरू करें और किन बातों का ध्यान रखें', 'जिन व्यवसायों पर आप पहले से विचार कर रहे हैं, हर एक पर स्पष्ट निर्णय', 'सर्वोत्तम क्षेत्र और सबसे कम अनुकूल व्यवसाय', 'शुरुआत या विस्तार के शुभ वर्ष, व्यवसाय नाम के योग, शुभ दिशा और उपाय', 'आचार्य नंदराम द्वारा तैयार डाउनलोड योग्य PDF रिपोर्ट'], '3 घंटे के भीतर'),
   },
   {
-    code: 'SVC_BUSINESS_COMPLETE', sort: 7, featured: true, pricePaise: 5_100_00, mrpPaise: 11_000_00, intake: ['clientName', 'dob', 'gender', 'businessName', 'businesses', 'launchDate', 'partners', 'brand', 'mobile', 'questions'],
+    code: 'SVC_BUSINESS_COMPLETE', sort: 7, featured: true, pricePaise: 5_100_00, mrpPaise: 11_000_00, intake: ['clientName', 'dob', 'gender', 'businessName', 'businesses', 'city', 'state', 'launchDate', 'partners', 'brand', 'mobile', 'questions'],
     en: t('Complete Business Numerology Report', 'Business numerology for business name selection, brand name correction, startup dates, partnership compatibility and entrepreneur numerology – one personalised report for the owner and the business.',
       ['Business Name Analysis – every name you send, scored against the owner\'s numbers', 'Business Name Correction – small spelling changes that make the number lucky', 'Brand & Logo Numerology – brand colours, logo shape, lettering, tagline and lucky launch dates', 'Business Partner Compatibility – each partner matched with the owner and the business, with best roles', 'Business growth cycle forecast – the business\'s year-by-year cycle for the next 9 years', 'CEO Numerology Report – leadership style, best sectors, lucky days and directions for the owner', 'Remedies and a 90-day action plan in a designed PDF by Acharya Nandram'], 'Delivered within 3 hours'),
     hi: t('संपूर्ण व्यवसाय अंक ज्योतिष रिपोर्ट', 'व्यवसाय नाम चयन, ब्रांड नाम सुधार, स्टार्टअप तिथि, साझेदारी अनुकूलता और उद्यमी अंक ज्योतिष – मालिक और व्यवसाय दोनों के लिए एक व्यक्तिगत रिपोर्ट।',
@@ -232,11 +232,12 @@ const FIELD: Record<ServiceIntakeField, z.ZodTypeAny> = {
 };
 const OPTIONAL: ServiceIntakeField[] = ['maritalStatus', 'partnerName', 'partnerDob', 'tob', 'pob', 'city', 'state', 'country', 'mobile', 'email', 'profession', 'education', 'concerns', 'language', 'currentName', 'parents', 'letters', 'businesses', 'launchDate', 'partners', 'brand', 'challenges', 'questions'];
 /** Booking details; `forProfileId` / `forRelation` link the order to the saved person (self or a family member). */
-export type IntakeDetails = Partial<Record<ServiceIntakeField | 'forProfileId' | 'forRelation' | 'signatureImage' | 'babyName' | 'nameType' | 'nameStyle' | 'surname' | 'fatherName' | 'motherName' | 'consideredNames' | 'professionType', string>>;
+export type IntakeDetails = Partial<Record<ServiceIntakeField | 'forProfileId' | 'forRelation' | 'signatureImage' | 'logoImage' | 'babyName' | 'nameType' | 'nameStyle' | 'surname' | 'fatherName' | 'motherName' | 'consideredNames' | 'professionType', string>>;
 
-/** One signature photo sent with a Signature Analysis booking: a JPEG/PNG/WEBP data URL, at most ~1 MB. */
+/** One signature photo or brand logo sent with a booking: a JPEG/PNG/WEBP data URL, at most ~1 MB. */
 export const SIGNATURE_IMAGE_MAX = 1_400_000;
 export const SignatureImage = z.string().max(SIGNATURE_IMAGE_MAX).regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/, 'Upload a JPG, PNG or WEBP image');
+export const LogoImage = SignatureImage;
 
 /** Validates exactly the fields this service asks for; unknown keys are dropped. Aadhaar-like numbers are masked. */
 export function parseIntake(svc: Service, raw: unknown): IntakeDetails {
@@ -306,10 +307,10 @@ export async function listServiceOrders(filter: { status?: string; userId?: stri
     .where(and(filter.userId ? eq(serviceOrders.userId, filter.userId) : undefined,
       filter.status && filter.status !== 'all' ? eq(serviceOrders.status, filter.status) : filter.userId ? undefined : inArray(serviceOrders.status, ['paid', 'in_progress', 'delivered', 'cancelled'])))
     .orderBy(desc(serviceOrders.createdAt)).limit(300);
-  // The signature photo is left out of the list (it can be ~1 MB per order) and fetched on its own with getServiceOrderImage.
+  // The signature / logo photo is left out of the list (it can be ~1 MB per order) and fetched on its own.
   return rows.map(({ o: { detailsEnc, reportPdf, reportPdfHi, notifyLog, ...o }, p }) => {
-    const { signatureImage, ...details } = decryptJson<IntakeDetails>(detailsEnc);
-    return { ...o, payment: p, details, hasSignatureImage: !!signatureImage, hasReportFile: !!(reportPdf || reportPdfHi), hasReportEn: !!reportPdf, hasReportHi: !!reportPdfHi, notify: parseNotifyLog(notifyLog) };
+    const { signatureImage, logoImage, ...details } = decryptJson<IntakeDetails>(detailsEnc);
+    return { ...o, payment: p, details, hasSignatureImage: !!signatureImage, hasLogoImage: !!logoImage, hasReportFile: !!(reportPdf || reportPdfHi), hasReportEn: !!reportPdf, hasReportHi: !!reportPdfHi, notify: parseNotifyLog(notifyLog) };
   });
 }
 
@@ -321,9 +322,9 @@ export async function getUserServiceOrder(userId: string, id: string, db: Db = g
     .where(and(eq(serviceOrders.id, id), eq(serviceOrders.userId, userId))).limit(1);
   if (!row) return null;
   const { detailsEnc, reportPdf, reportPdfHi, notifyLog: _log, ...o } = row.o;
-  const { signatureImage: _img, ...details } = decryptJson<IntakeDetails>(detailsEnc);
-  void _img; void _log;
-  return { ...o, details, paidAt: row.paidAt, invoiceNumber: row.invoiceNumber, hasReportFile: !!(reportPdf || reportPdfHi), hasReportEn: !!reportPdf, hasReportHi: !!reportPdfHi, hasSignatureImage: !!_img };
+  const { signatureImage: _img, logoImage: _logo, ...details } = decryptJson<IntakeDetails>(detailsEnc);
+  void _img; void _logo; void _log;
+  return { ...o, details, paidAt: row.paidAt, invoiceNumber: row.invoiceNumber, hasReportFile: !!(reportPdf || reportPdfHi), hasReportEn: !!reportPdf, hasReportHi: !!reportPdfHi, hasSignatureImage: !!_img, hasLogoImage: !!_logo };
 }
 
 export type ReportLanguage = 'en' | 'hi';
@@ -375,6 +376,12 @@ export async function getServiceOrderImage(id: string, db: Db = getDb()): Promis
   return row ? decryptJson<IntakeDetails>(row.detailsEnc).signatureImage ?? null : null;
 }
 
+/** The business logo the client uploaded with the order, or null. */
+export async function getServiceOrderLogo(id: string, db: Db = getDb()): Promise<string | null> {
+  const [row] = await db.select({ detailsEnc: serviceOrders.detailsEnc }).from(serviceOrders).where(eq(serviceOrders.id, id)).limit(1);
+  return row ? decryptJson<IntakeDetails>(row.detailsEnc).logoImage ?? null : null;
+}
+
 export const ServiceOrderUpdate = z.object({ id: z.string().min(1), status: z.enum(SERVICE_ORDER_STATUSES).optional(), adminNote: z.string().max(2000).nullable().optional(), onHold: z.boolean().optional() });
 export async function updateServiceOrder(u: z.infer<typeof ServiceOrderUpdate>, db: Db = getDb()) {
   await ensureDeliveryColumns(db);
@@ -412,8 +419,8 @@ export async function getServiceOrderForDelivery(id: string, db: Db = getDb()) {
     .where(eq(serviceOrders.id, id)).limit(1);
   if (!row) return null;
   const { detailsEnc, reportPdf, reportPdfHi, notifyLog, ...o } = row.o;
-  const { signatureImage, ...details } = decryptJson<IntakeDetails>(detailsEnc);
-  return { ...o, details, signatureImage: signatureImage ?? null, hasReportEn: !!reportPdf, hasReportHi: !!reportPdfHi, notify: parseNotifyLog(notifyLog), paidAt: row.paidAt, paymentStatus: row.payStatus,
+  const { signatureImage, logoImage, ...details } = decryptJson<IntakeDetails>(detailsEnc);
+  return { ...o, details, signatureImage: signatureImage ?? null, logoImage: logoImage ?? null, hasReportEn: !!reportPdf, hasReportHi: !!reportPdfHi, notify: parseNotifyLog(notifyLog), paidAt: row.paidAt, paymentStatus: row.payStatus,
     user: { email: row.userEmail, phone: row.userPhone, name: row.userName, telegramChatId: row.userTelegramChatId, telegramUsername: row.userTelegramUsername } };
 }
 export type DeliveryOrder = NonNullable<Awaited<ReturnType<typeof getServiceOrderForDelivery>>>;
