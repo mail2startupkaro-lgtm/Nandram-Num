@@ -53,9 +53,10 @@ const THEMES = ['royal-gold-maroon', 'cosmic-blue', 'saffron-cream', 'minimal-wh
 const SECTIONS = ['intro', 'moolank', 'bhagyank', 'combination', 'loshu', 'missing', 'kua', 'forecast', 'lifePeriods', 'career', 'relationships', 'wellbeing', 'name', 'mobile', 'aadhaar', 'couple', 'remedies', 'closing'];
 
 /**
- * Rearranged Admin architecture into 6 focused workspaces:
+ * Rearranged Admin architecture into 7 focused workspaces:
  * 1. Dashboard & Reports  2. Orders & Clients  3. Report Studios
- * 4. Growth & Pricing     5. Bot, PDF & Setup  6. Website Health
+ * 4. Analytics            5. Growth & Pricing  6. Bot, PDF & Setup
+ * 7. Website Health
  * All existing URL hash tab IDs remain preserved for bookmarks and deep links.
  */
 const ADMIN_SECTIONS = [
@@ -98,7 +99,16 @@ const ADMIN_SECTIONS = [
       { id: 'celebrity', label: 'Celebrity studio', icon: Star },
     ] },
   ] },
-  { id: 'growth', label: 'Growth & Pricing', desc: 'Users, Affiliates, Funnel & Traffic', icon: TrendingUp, groups: [
+  { id: 'analytics-hub', label: 'Analytics', desc: 'Visitors, Meta Ads & GA4', icon: BarChart3, groups: [
+    { label: 'Traffic & Ad Performance', tabs: [
+      { id: 'visitors', label: 'Visitor analytics', icon: Globe2 },
+      { id: 'meta-ads', label: 'Meta Ads analytics', icon: Megaphone },
+    ] },
+    { label: 'Tag & Tracking Setup', tabs: [
+      { id: 'analytics', label: 'Google Analytics', icon: Activity },
+    ] },
+  ] },
+  { id: 'growth', label: 'Growth & Pricing', desc: 'Users, Affiliates, Funnel & Plans', icon: TrendingUp, groups: [
     { label: 'Accounts & Team', tabs: [
       { id: 'users', label: 'Users', icon: Users },
       { id: 'experts', label: 'Experts', icon: UserCheck },
@@ -114,11 +124,6 @@ const ADMIN_SECTIONS = [
       { id: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote },
       { id: 'plans', label: 'Plan editor', icon: CreditCard },
       { id: 'coupons', label: 'Coupons', icon: Tag },
-    ] },
-    { label: 'Traffic Analytics', tabs: [
-      { id: 'visitors', label: 'Visitor analytics', icon: Globe2 },
-      { id: 'meta-ads', label: 'Meta Ads analytics', icon: Megaphone },
-      { id: 'analytics', label: 'Google Analytics', icon: Activity },
     ] },
   ] },
   { id: 'setup', label: 'Bot, PDF & Setup', desc: 'Telegram, Knowledge, Prompts & GST', icon: Settings2, groups: [
@@ -284,8 +289,8 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* Balanced 6-Workspace Switcher */}
-      <nav aria-label="Admin sections" className="mb-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+      {/* Balanced 7-Workspace Switcher */}
+      <nav aria-label="Admin sections" className="mb-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
         {ADMIN_SECTIONS.map((s) => (
           <button
             key={s.id}
@@ -423,6 +428,8 @@ function QuickLinks({ onOpen, ordersToDo, newMsgs }: { onOpen: (t: TabId) => voi
     { id: 'babyname', label: 'Baby name analysis', note: 'Rank names by DOB → EN/HI PDF', icon: Baby },
     { id: 'telegram', label: 'Telegram bot', note: 'Client PDF delivery & Admin alerts', icon: Send },
     { id: 'messages', label: 'Messages', note: newMsgs ? `${newMsgs} unread` : 'Inbox clear', icon: Inbox, n: newMsgs },
+    { id: 'meta-ads', label: 'Meta Ads analytics', note: 'Pixel, campaigns, funnel & ROAS', icon: Megaphone },
+    { id: 'visitors', label: 'Visitor analytics', note: 'Live traffic, countries, sources & tools', icon: Globe2 },
     { id: 'sales', label: 'Sales & GST report', note: 'Revenue, GST returns, top customers', icon: BarChart3 },
   ];
   return (
