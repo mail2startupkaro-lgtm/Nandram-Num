@@ -120,12 +120,12 @@ export default async function ServicesPage() {
         </div>
         <div className="glass flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold/50 bg-gold/10 p-5">
           <div className="max-w-2xl space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold"><Bi en="Automated 365-Day Member Care · Most Popular" hi="स्वचालित 365-दिन सदस्य पैकेज · लोकप्रिय" /></p>
-            <h3 className="font-cinzel text-xl font-bold"><Bi en="Annual Numerology Package (Good/Bad Calendar + AI Assistant)" hi="वार्षिक अंकज्योतिष पैकेज (शुभ-अशुभ कैलेंडर + पर्सनल असिस्टेंट)" /></h3>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold"><Bi en="Sankalp 365 · Automated 365-Day Member Care" hi="संकल्प 365 · स्वचालित 365-दिन सदस्य पैकेज" /></p>
+            <h3 className="font-cinzel text-xl font-bold"><Bi en="Sankalp 365 — Annual Numerology Suite (Calendar + AI Assistant)" hi="संकल्प 365 — वार्षिक अंकज्योतिष पैकेज (कैलेंडर + पर्सनल असिस्टेंट)" /></h3>
             <p className="text-sm text-muted-foreground"><Bi en="Daily Good & Caution day scores, Best Work Start Muhurta planner, Manifestation guide, .ics phone reminders, Remedies & Rules-Based Assistant for each member." hi="दैनिक शुभ व सावधानी अंक, कार्य शुभारंभ मुहूर्त, मेनिफेस्टेशन गाइड, .ics फोन रिमाइंडर, उपाय व नियम-आधारित असिस्टेंट।" /></p>
           </div>
           <Link href="/annual-numerology-package" className="inline-flex h-11 items-center gap-2 rounded-md bg-gradient-to-r from-gold to-amber-500 px-5 text-sm font-semibold text-black shadow hover:brightness-110">
-            <Bi en="Explore Annual Package" hi="वार्षिक पैकेज देखें" /> <ArrowRight className="h-4 w-4" />
+            <Bi en="Explore Sankalp 365" hi="संकल्प 365 देखें" /> <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
         <div className="grid gap-6 md:grid-cols-2">

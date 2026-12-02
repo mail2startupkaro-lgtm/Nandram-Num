@@ -9,6 +9,8 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/form';
 import { Badge } from '@/components/ui/misc';
 import { FamilyPanel } from '@/components/account/family-panel';
+import { api } from '@/lib/client/api';
+import { toIsoDate, type PersonLite } from '@/lib/reading/intake';
 import { analyseDob, todayIST, toIso, type Gender } from '@/lib/numerology';
 import { buildAnnualCalendar, buildManifestationGuide } from '@/lib/member-care/agent';
 import { formatMoney, type Currency } from '@/lib/billing/currency';
@@ -37,6 +39,21 @@ export function AnnualPackageInteractive({ pricing }: { pricing: PriceSummary })
       if (m?.[1] === 'USD' && pricing.usd) setCurrency('USD');
     } catch { /* ignore */ }
   }, [pricing.usd]);
+
+  React.useEffect(() => {
+    if (!me?.user) return;
+    let id: string | null = null;
+    try { id = new URLSearchParams(window.location.search).get('member'); } catch { /* ignore */ }
+    if (!id) return;
+    api<{ people: (PersonLite & { id: string })[] }>('/api/people').then((res) => {
+      const target = res.people.find((p) => p.id === id);
+      if (target) {
+        setName(target.fullName);
+        setDob(toIsoDate(target.dob));
+        setGender(target.gender);
+      }
+    }).catch(() => {});
+  }, [me?.user]);
 
   const preview = React.useMemo(() => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) return null;
@@ -209,22 +226,22 @@ export function AnnualPackageInteractive({ pricing }: { pricing: PriceSummary })
       {/* Member Activation Box */}
       <section id="activate-annual" className="scroll-mt-24 space-y-3">
         {me?.user ? (
-          <FamilyPanel />
+          <FamilyPanel mode="checkout" />
         ) : (
           <div className="glass flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold/40 bg-gold/5 p-6">
             <div className="max-w-xl space-y-1">
-              <Badge tone="gold"><Bot className="mr-1 inline h-3 w-3" /> {L('Per-Member 365-Day Pass', 'सदस्य-वार 365-दिन पास')}</Badge>
+              <Badge tone="gold"><Bot className="mr-1 inline h-3 w-3" /> {L('Sankalp 365 · 365-Day Pass', 'संकल्प 365 · 365-दिन पास')}</Badge>
               <h3 className="font-serif text-2xl font-bold">
-                {L('Ready to Activate Your Member Annual Numerology Package?', 'क्या आप अपना वार्षिक अंकज्योतिष पैकेज सक्रिय करने के लिए तैयार हैं?')}
+                {L('Ready to Activate Sankalp 365 for Yourself or Family?', 'क्या आप अपने या परिवार के लिए संकल्प 365 सक्रिय करने के लिए तैयार हैं?')}
               </h3>
               <p className="text-sm text-muted-foreground">
-                {L(`Sign in or create a free account in 10 seconds to add yourself or family members and unlock the full automated calendar, assistant & ${pricing.questionLimit} expert Q&As.`,
-                  `स्वयं या परिवार के सदस्यों को जोड़ने और पूरा स्वचालित कैलेंडर, असिस्टेंट व ${pricing.questionLimit} विशेषज्ञ प्रश्न-उत्तर अनलॉक करने के लिए साइन इन करें।`)}
+                {L(`Sign in or create a free account in 10 seconds to add family members and unlock the full automated calendar, assistant & ${pricing.questionLimit} expert Q&As.`,
+                  `परिवार के सदस्यों को जोड़ने और पूरा स्वचालित कैलेंडर, असिस्टेंट व ${pricing.questionLimit} विशेषज्ञ प्रश्न-उत्तर अनलॉक करने के लिए साइन इन करें।`)}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Link href="/login?next=/annual-numerology-package" className={buttonVariants({ variant: 'gold', size: 'lg' })}>
-                <Sparkles className="h-4 w-4" /> {L(`Unlock for ${formatMoney(activePrice.price, activeCur)} / yr`, `${formatMoney(activePrice.price, activeCur)} / वर्ष में अनलॉक करें`)}
+                <Sparkles className="h-4 w-4" /> {L(`Unlock Sankalp 365 · ${formatMoney(activePrice.price, activeCur)} / yr`, `संकल्प 365 अनलॉक करें · ${formatMoney(activePrice.price, activeCur)} / वर्ष`)}
               </Link>
               <Link href="/dashboard" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
                 {L('Go to My Reading', 'मेरी रीडिंग पर जाएँ')}

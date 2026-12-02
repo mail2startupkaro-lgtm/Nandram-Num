@@ -68,8 +68,8 @@ function otherServiceCards(boughtCode: string, baseUrl: string): PromoCard[] {
   if (annual && boughtCode !== 'MEMBER_ANNUAL') {
     cards.push({
       code: annual.code,
-      name: 'Member Annual Care',
-      blurb: 'Work Start Planner, Monthly & Year Guidance + 12 expert Q&As.',
+      name: 'Sankalp 365 · Annual Suite',
+      blurb: '365-Day Good/Bad Calendar, AI Assistant, Manifestation & 12 Q&As.',
       tag: '365 Days Pass',
       pricePaise: annual.pricePaise,
       usdCents: annual.features.usdCents ?? undefined,
@@ -240,7 +240,7 @@ export function buildInvoiceHtml(
         <p>Explore tailored reports for your family, name, business, signature &amp; annual guidance with Acharya Nandram.</p>
         <div class="inv-btns">
           <a class="inv-btn gold" href="${esc(siteUrl)}/services">Book Next Service →</a>
-          <a class="inv-btn ghost" href="${esc(siteUrl)}/annual-numerology-package">Annual Care Package →</a>
+          <a class="inv-btn ghost" href="${esc(siteUrl)}/annual-numerology-package">Sankalp 365 (Annual Suite) →</a>
           <a class="inv-btn ghost" href="${esc(tgUrl)}">Telegram ${esc(tgHandle)} →</a>
         </div>
       </div>

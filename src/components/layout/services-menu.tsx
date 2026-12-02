@@ -47,7 +47,7 @@ export function ServicesMenu() {
               <li className="sm:col-span-2"><Link href="/annual-numerology-package" onClick={() => setOpen(false)} className="group flex items-center justify-between gap-3 rounded-lg border border-gold/35 bg-gold/10 p-2.5 hover:bg-gold/15">
                 <span className="flex items-start gap-3">
                   <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md border border-gold/40 bg-gold/15"><Crown className="h-4 w-4 text-gold" /></span>
-                  <span><span className="block text-sm font-semibold text-gold">{hi ? 'वार्षिक अंकज्योतिष पैकेज (365 दिन)' : 'Annual Numerology Package (365 Days)'}</span><span className="block text-xs text-muted-foreground">{hi ? 'शुभ-अशुभ कैलेंडर, कार्य शुभारंभ, पर्सनल असिस्टेंट, मेनिफेस्टेशन व रिमाइंडर' : 'Good/Bad Day Calendar, Work Start Planner, Automated Assistant, Manifestation & .ics Reminders'}</span></span>
+                  <span><span className="block text-sm font-semibold text-gold">{hi ? 'संकल्प 365 · वार्षिक अंकज्योतिष पैकेज' : 'Sankalp 365 · Annual Numerology Suite'}</span><span className="block text-xs text-muted-foreground">{hi ? 'शुभ-अशुभ कैलेंडर, कार्य शुभारंभ, पर्सनल असिस्टेंट, मेनिफेस्टेशन व रिमाइंडर' : '365-Day Good/Bad Calendar, Work Start Planner, Automated Assistant & .ics Reminders'}</span></span>
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0 text-gold" />
               </Link></li>

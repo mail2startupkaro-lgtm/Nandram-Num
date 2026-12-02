@@ -224,7 +224,7 @@ export function MemberSubscribeModal({
         <div className="mb-3 flex items-start justify-between gap-2">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-gold">
-              {L('Member-Wise Annual Subscription', 'सदस्य-वार वार्षिक सदस्यता')}
+              {L('Sankalp 365 · Annual Numerology Suite', 'संकल्प 365 · वार्षिक अंकज्योतिष पैकेज')}
             </p>
             <h2 className="font-serif text-xl font-bold">{person.fullName}</h2>
             <p className="text-xs text-muted-foreground">
@@ -405,7 +405,7 @@ export function MemberCareDrawer({
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-serif text-xl font-bold sm:text-2xl">{person.fullName}</h2>
               {sub.subscribed ? (
-                <Badge tone="good">{L('Annual Pass Active', 'वार्षिक पास सक्रिय')}</Badge>
+                <Badge tone="good">{L('Sankalp 365 Active', 'संकल्प 365 सक्रिय')}</Badge>
               ) : (
                 <Badge tone="warn"><Lock className="mr-1 inline h-3 w-3" /> {L('Subscription Required', 'सदस्यता आवश्यक')}</Badge>
               )}
@@ -432,7 +432,7 @@ export function MemberCareDrawer({
                 <Lock className="h-7 w-7" />
               </div>
               <h3 className="font-serif text-2xl font-bold">
-                {L(`Annual Numerology Package for ${person.fullName}`, `${person.fullName} के लिए वार्षिक अंकज्योतिष पैकेज`)}
+                {L(`Sankalp 365 for ${person.fullName}`, `${person.fullName} के लिए संकल्प 365`)}
               </h3>
               <p className="text-sm text-muted-foreground">
                 {L('All member features (Work Start Muhurta Planning, Monthly & Personal Year Guidance, Remedies & Q&A by Acharya Prashant) are strictly available to actively subscribed members.',
@@ -454,7 +454,7 @@ export function MemberCareDrawer({
                   </p>
                   <Button variant="gold" size="lg" onClick={onOpenSubscribe}>
                     <Crown className="h-4 w-4" />
-                    {L(`Subscribe Annual Package for ${person.fullName.split(' ')[0]}`, `${person.fullName.split(' ')[0]} के लिए वार्षिक पैकेज लें`)}
+                    {L(`Activate Sankalp 365 for ${person.fullName.split(' ')[0]}`, `${person.fullName.split(' ')[0]} के लिए संकल्प 365 सक्रिय करें`)}
                   </Button>
                 </div>
               )}

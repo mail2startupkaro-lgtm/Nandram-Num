@@ -306,7 +306,7 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-[12px]">
               <li><Link href="/pricing" className="hover:text-gold transition-colors font-medium text-foreground/90"><Bi en="Complete Life Report (PDF)" hi="संपूर्ण जीवन रिपोर्ट (PDF)" /></Link></li>
-              <li><Link href="/annual-numerology-package" className="hover:text-gold transition-colors font-medium text-gold"><Bi en="Annual Numerology Package (365 Days)" hi="वार्षिक अंकज्योतिष पैकेज (365 दिन)" /></Link></li>
+              <li><Link href="/annual-numerology-package" className="hover:text-gold transition-colors font-medium text-gold"><Bi en="Sankalp 365 (Annual Suite)" hi="संकल्प 365 (वार्षिक पैकेज)" /></Link></li>
               {SERVICE_PAGES.map((p) => (
                 <li key={p.slug}><Link href={`/${p.slug}`} className="hover:text-gold transition-colors">{p.menu[lang]}</Link></li>
               ))}

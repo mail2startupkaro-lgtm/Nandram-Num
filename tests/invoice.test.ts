@@ -53,8 +53,8 @@ describe('invoice design, CTA and Other Services', () => {
     expect(html).toContain('Continue Your Numerology Journey');
     expect(html).toContain('Other Services You May Like');
     expect(html).toContain('Book Next Service');
-    expect(html).toContain('Annual Care Package');
-    expect(html).toContain('Member Annual Care');
+    expect(html).toContain('Sankalp 365 (Annual Suite)');
+    expect(html).toContain('Sankalp 365 · Annual Suite');
     expect(html).toContain('Complete Life Report by Acharya Nandram');
     expect(html).not.toContain('<h4>Signature Analysis &amp; Correction</h4>');
   });

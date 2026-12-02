@@ -15,8 +15,8 @@ import { memberQuestionLimitFromPlan } from '@/lib/member-care/store';
 import { abs, EXPERT, jsonLd as toLd } from '@/lib/seo/site';
 
 const PATH = '/annual-numerology-package';
-const TITLE = 'Annual Numerology Package (365 Days) – Calendar, AI Assistant & Remedies';
-const DESC = 'Member-wise 365-day automated numerology package: Good & Bad Day Calendar, Best Work Start Muhurta Planner, Rules-Based Personal Assistant, Manifestation Guide, .ics Reminders & Expert Q&A.';
+const TITLE = 'Sankalp 365 – Annual Numerology Suite (Calendar, AI Assistant & Remedies)';
+const DESC = 'Sankalp 365 by myNumerologist: Member-wise 365-day Good & Bad Day Calendar, Best Work Start Muhurta Planner, Rules-Based Personal Assistant, Manifestation Guide, .ics Reminders & Expert Q&A.';
 
 export const revalidate = 300;
 
@@ -169,7 +169,7 @@ export default async function AnnualPackageServicePage() {
         <div className="space-y-5 text-center lg:text-left">
           <div className="inline-flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-gold">
-              <Crown className="h-3.5 w-3.5" /> <Bi en="365-Day Member Pass · Automated Agent" hi="365-दिन सदस्य पास · स्वचालित एजेंट" />
+              <Crown className="h-3.5 w-3.5" /> <Bi en="Sankalp 365 · Automated Suite" hi="संकल्प 365 · स्वचालित पैकेज" />
             </span>
             {pricing.inr.percent > 0 && (
               <span className="rounded-full bg-danger/15 px-3 py-1 text-xs font-bold text-danger">
@@ -179,7 +179,10 @@ export default async function AnnualPackageServicePage() {
           </div>
 
           <h1 className="font-cinzel text-3xl font-bold leading-tight sm:text-5xl">
-            <span className="gold-text"><Bi en="Annual Numerology Package" hi="वार्षिक अंकज्योतिष पैकेज" /></span>
+            <span className="gold-text"><Bi en="Sankalp 365" hi="संकल्प 365" /></span>{' '}
+            <span className="block text-2xl sm:text-3xl font-semibold text-foreground/90 mt-1">
+              <Bi en="Personal Annual Numerology Suite" hi="व्यक्तिगत वार्षिक अंकज्योतिष पैकेज" />
+            </span>
           </h1>
 
           <p className="text-base text-muted-foreground sm:text-lg">
@@ -205,7 +208,7 @@ export default async function AnnualPackageServicePage() {
               className="inline-flex h-12 items-center gap-2 rounded-md bg-gradient-to-r from-gold to-amber-500 px-6 font-semibold text-black shadow-lg hover:brightness-110"
             >
               <Crown className="h-4 w-4" />
-              <Bi en="Unlock Annual Pass" hi="वार्षिक पास अनलॉक करें" />
+              <Bi en="Unlock Sankalp 365" hi="संकल्प 365 अनलॉक करें" />
               <ArrowRight className="h-4 w-4" />
             </a>
             <a

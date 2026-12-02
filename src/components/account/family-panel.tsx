@@ -22,28 +22,28 @@ const EMPTY: Form = { relation: 'spouse', fullName: '', gender: 'male', dob: '',
 
 const T = {
   en: {
-    title: 'My family & Annual Numerology Care',
-    sub: 'Manage family profiles and unlock a dedicated Automated Annual Numerology Package per member: 365-Day Good/Bad Calendar, Work Start Planner, Manifestation & Remedies, Reminders & Rules-Based Numerologist Assistant + Q&A.',
+    title: 'Sankalp 365 · My Family & Annual Numerology Suite',
+    sub: 'Manage family profiles and unlock Sankalp 365 per member: 365-Day Good/Bad Calendar, Work Start Planner, Manifestation & Remedies, Reminders & Rules-Based Numerologist Assistant + Q&A.',
     add: 'Add family member', edit: 'Edit', del: 'Remove', save: 'Save', cancel: 'Cancel', reading: 'Get a reading',
-    none: 'No one saved yet. Add yourself or family members here to get readings and unlock Member Annual Numerology Care.',
+    none: 'No one saved yet. Add yourself or family members here to unlock Sankalp 365 (Annual Numerology Suite).',
     relation: 'Relation', name: 'Full name (English letters)', gender: 'Gender', male: 'Male', female: 'Female', dob: 'Date of birth',
     tob: 'Time of birth (optional)', pob: 'Place of birth (optional)', mobile: 'Mobile number (optional)', signed: 'Name as signed (optional)',
     confirm: (n: string) => `Remove ${n}? Their saved readings will be deleted too. Paid orders are kept.`,
     err: 'Could not save. Please write the name in English letters (A–Z) and check the date of birth.',
     limit: 'You have reached the limit of saved people.', born: 'Born',
-    openHub: 'Open Annual Hub', unlock: 'Unlock Annual Pass', active: 'Annual Pass Active', locked: 'Subscription Locked', expired: 'Subscription Expired',
+    openHub: 'Open Sankalp 365 Hub', unlock: 'Explore Sankalp 365', activate: 'Activate Sankalp 365', active: 'Sankalp 365 Active', locked: 'Sankalp 365 Locked', expired: 'Sankalp 365 Expired',
   },
   hi: {
-    title: 'मेरा परिवार एवं वार्षिक अंकज्योतिष पैकेज',
-    sub: 'परिवार के सदस्यों का विवरण सहेजें और प्रत्येक सदस्य के लिए स्वचालित वार्षिक अंकज्योतिष पैकेज अनलॉक करें: 365-दिन शुभ-अशुभ कैलेंडर, कार्य शुभारंभ योजना, मेनिफेस्टेशन गाइड, रिमाइंडर, उपाय और नियम-आधारित पर्सनल असिस्टेंट।',
+    title: 'संकल्प 365 · मेरा परिवार एवं वार्षिक अंकज्योतिष पैकेज',
+    sub: 'परिवार के सदस्यों का विवरण सहेजें और प्रत्येक सदस्य के लिए संकल्प 365 अनलॉक करें: 365-दिन शुभ-अशुभ कैलेंडर, कार्य शुभारंभ योजना, मेनिफेस्टेशन गाइड, रिमाइंडर, उपाय और नियम-आधारित पर्सनल असिस्टेंट।',
     add: 'परिवार का सदस्य जोड़ें', edit: 'बदलें', del: 'हटाएं', save: 'सहेजें', cancel: 'रद्द करें', reading: 'रीडिंग लें',
-    none: 'अभी कोई सहेजा नहीं गया। रीडिंग व सदस्य-वार वार्षिक पैकेज के लिए यहाँ परिवार के सदस्य जोड़ें।',
+    none: 'अभी कोई सहेजा नहीं गया। संकल्प 365 (वार्षिक अंकज्योतिष पैकेज) के लिए यहाँ परिवार के सदस्य जोड़ें।',
     relation: 'संबंध', name: 'पूरा नाम (अंग्रेज़ी अक्षरों में)', gender: 'लिंग', male: 'पुरुष', female: 'महिला', dob: 'जन्म तिथि',
     tob: 'जन्म समय (वैकल्पिक)', pob: 'जन्म स्थान (वैकल्पिक)', mobile: 'मोबाइल नंबर (वैकल्पिक)', signed: 'हस्ताक्षर में नाम (वैकल्पिक)',
     confirm: (n: string) => `${n} को हटाएं? उनकी सहेजी गई रीडिंग भी हट जाएंगी। भुगतान किए गए ऑर्डर बने रहेंगे।`,
     err: 'सहेजा नहीं जा सका। कृपया नाम अंग्रेज़ी अक्षरों (A–Z) में लिखें और जन्म तिथि जाँचें।',
     limit: 'सहेजे गए व्यक्तियों की सीमा पूरी हो गई।', born: 'जन्म',
-    openHub: 'वार्षिक हब खोलें', unlock: 'वार्षिक पास अनलॉक करें', active: 'वार्षिक पास सक्रिय', locked: 'सदस्यता लॉक', expired: 'सदस्यता समाप्त',
+    openHub: 'संकल्प 365 हब खोलें', unlock: 'संकल्प 365 देखें', activate: 'संकल्प 365 सक्रिय करें', active: 'संकल्प 365 सक्रिय', locked: 'संकल्प 365 लॉक', expired: 'संकल्प 365 समाप्त',
   },
 };
 
@@ -52,8 +52,8 @@ const EMPTY_SUB: MemberSubSummary = {
   startsAt: null, endsAt: null, questionLimit: 0, questionsUsed: 0, questionsRemaining: 0,
 };
 
-/** "My family" on My account: the customer and family members whose details are kept for readings and Member Annual Care. */
-export function FamilyPanel() {
+/** "My family" card grid: displays Sankalp 365 (Annual Numerology Suite) per member. */
+export function FamilyPanel({ mode = 'browse' }: { mode?: 'browse' | 'checkout' }) {
   const { lang } = useApp();
   const hi = lang === 'hi';
   const t = T[lang];
@@ -65,6 +65,14 @@ export function FamilyPanel() {
   const [error, setError] = React.useState<string | null>(null);
   const [hubMember, setHubMember] = React.useState<MemberRow | null>(null);
   const [subTarget, setSubTarget] = React.useState<Person | null>(null);
+  const [highlightId, setHighlightId] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    try {
+      const m = new URLSearchParams(window.location.search).get('member');
+      if (m) setHighlightId(m);
+    } catch { /* ignore */ }
+  }, []);
 
   const load = React.useCallback(async () => {
     try {
@@ -115,7 +123,7 @@ export function FamilyPanel() {
       {plan && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold/30 bg-gold/5 px-3.5 py-2.5 text-xs">
           <span>
-            <strong className="text-gold">{hi ? 'सदस्य-वार वार्षिक पैकेज:' : 'Member Annual Care Package:'}</strong>{' '}
+            <strong className="text-gold">{hi ? 'संकल्प 365 (वार्षिक पैकेज):' : 'Sankalp 365 Annual Suite:'}</strong>{' '}
             {hi ? `365-दिन शुभ-अशुभ कैलेंडर, कार्य शुभारंभ, मेनिफेस्टेशन, रिमाइंडर व पर्सनल असिस्टेंट + आचार्य प्रशांत से ${plan.questionLimit} प्रश्न`
               : `365-Day Good/Bad Calendar, Work Start Planner, Manifestation, Reminders & Automated Assistant + ${plan.questionLimit} Expert Q&As`}
           </span>
@@ -147,7 +155,7 @@ export function FamilyPanel() {
           {members.map((row) => {
             const { person: p, subscription: s } = row;
             return (
-              <li key={p.id} className="flex flex-col justify-between rounded-lg border border-border/60 p-3.5">
+              <li key={p.id} className={`flex flex-col justify-between rounded-lg border p-3.5 ${highlightId === p.id ? 'border-gold ring-2 ring-gold/60 bg-gold/5' : 'border-border/60'}`}>
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <p className="font-semibold">
@@ -170,8 +178,8 @@ export function FamilyPanel() {
                     </p>
                   ) : (
                     <p className="mt-1.5 text-[11px] text-muted-foreground">
-                      {hi ? 'कार्य शुभारंभ, मासिक/वार्षिक मार्गदर्शन व आचार्य प्रशांत से प्रश्न केवल सदस्यता पर।'
-                        : 'Work Start Planner, Monthly/Yearly Guidance & Acharya Prashant Q&A unlock with Annual Pass.'}
+                      {hi ? 'कार्य शुभारंभ, शुभ-अशुभ कैलेंडर व पर्सनल असिस्टेंट संकल्प 365 से अनलॉक होते हैं।'
+                        : 'Good/Bad Calendar, Work Start Planner & Assistant unlock with Sankalp 365.'}
                     </p>
                   )}
                 </div>
@@ -181,9 +189,16 @@ export function FamilyPanel() {
                     <Button size="sm" variant="gold" onClick={() => setHubMember(row)}>
                       <Crown className="h-3.5 w-3.5" /> {t.openHub}
                     </Button>
+                  ) : mode === 'browse' ? (
+                    <Link
+                      href={`/annual-numerology-package?member=${encodeURIComponent(p.id)}#activate-annual`}
+                      className={buttonVariants({ size: 'sm', variant: 'gold' })}
+                    >
+                      <Crown className="h-3.5 w-3.5" /> {t.unlock} {plan ? `(${formatMoney(plan.price.price, plan.price.currency)})` : ''}
+                    </Link>
                   ) : (
                     <Button size="sm" variant="gold" onClick={() => setSubTarget(p)} disabled={!plan}>
-                      <Crown className="h-3.5 w-3.5" /> {t.unlock} {plan ? `(${formatMoney(plan.price.price, plan.price.currency)})` : ''}
+                      <Crown className="h-3.5 w-3.5" /> {t.activate} {plan ? `(${formatMoney(plan.price.price, plan.price.currency)})` : ''}
                     </Button>
                   )}
                   <Link href={`/reading?for=${encodeURIComponent(p.id)}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}><Sparkles className="h-4 w-4" />{t.reading}</Link>
