@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { Baby, Briefcase, Orbit, Sigma, Building2, CalendarDays, Gift, Grid3x3, Heart, Landmark, MessageCircle, PenLine, Signature, Smartphone, Sparkles, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Baby, Briefcase, Crown, Orbit, Sigma, Building2, CalendarDays, Gift, Grid3x3, Heart, Landmark, MessageCircle, PenLine, Signature, Smartphone, Sparkles, UserRound, type LucideIcon } from 'lucide-react';
 import { useApp } from '@/components/layout/providers';
 import { buttonVariants } from '@/components/ui/button';
 import { api } from '@/lib/client/api';
@@ -35,8 +35,26 @@ function asks(s: PublicService, lang: 'en' | 'hi') {
   return s.intake.filter((k) => k !== 'partnerDob').map((k) => short[k] ?? k);
 }
 
+export interface AnnualCardPricing {
+  inr: { price: number; real: number; percent: number };
+  usd: { price: number; real: number; percent: number } | null;
+}
+
+const DEFAULT_ANNUAL_PRICING: AnnualCardPricing = {
+  inr: { price: 99_900, real: 2_49_900, percent: 60 },
+  usd: { price: 29_00, real: 59_00, percent: 51 },
+};
+
 /** Step 1 of "Get your reading": choose the type of reading. */
-export function ReadingPicker({ onPick, initialServices }: { onPick: (code: string) => void; initialServices?: PublicService[] }) {
+export function ReadingPicker({
+  onPick,
+  initialServices,
+  annualPricing = DEFAULT_ANNUAL_PRICING,
+}: {
+  onPick: (code: string) => void;
+  initialServices?: PublicService[];
+  annualPricing?: AnnualCardPricing;
+}) {
   const { lang } = useApp();
   const t = FLOW[lang];
   const usd = useDisplayCurrency() === 'USD';
@@ -71,6 +89,46 @@ export function ReadingPicker({ onPick, initialServices }: { onPick: (code: stri
           <p className="relative z-10 mt-3 font-serif text-2xl font-bold text-success">{lang === 'hi' ? '₹0' : 'Free'}</p>
           <button type="button" onClick={() => onPick('free')} className={buttonVariants({ variant: 'outline', className: 'relative z-10 mt-4 w-full' })}>{t.freeCta}</button>
         </article>
+        {(() => {
+          const ap = usd && annualPricing.usd ? annualPricing.usd : annualPricing.inr;
+          const ac = usd && annualPricing.usd ? 'USD' : 'INR';
+          return (
+            <article
+              style={{ '--d': '0.4s' } as React.CSSProperties}
+              className="cz-card cz-mod cz-ex group relative flex flex-col !rounded-xl border-2 !border-gold/70 bg-gold/5 !p-5 transition-all duration-300 hover:-translate-y-1.5 hover:!border-gold"
+            >
+              <Link href="/annual-numerology-package" className="absolute inset-0 z-0 rounded-xl focus:outline-none" aria-label="Sankalp 365 Annual Numerology Suite" tabIndex={-1} />
+              {ap.percent > 0 && (
+                <span className="pointer-events-none absolute right-4 top-4 z-10 rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-black">
+                  {ap.percent}% {t.off}
+                </span>
+              )}
+              <span className="cz-ic cz-ex-ic relative z-10 !mb-3 !border-gold/60 !text-gold"><Crown className="h-6 w-6" aria-hidden /></span>
+              <h2 className="relative z-10 pr-14 font-serif text-lg font-semibold leading-snug text-gold transition-colors">
+                {lang === 'hi' ? 'संकल्प 365 · वार्षिक अंकज्योतिष पैकेज' : 'Sankalp 365 · Annual Numerology Suite'}
+              </h2>
+              <p className="relative z-10 mt-1 flex-1 text-sm text-muted-foreground">
+                {lang === 'hi'
+                  ? '365-दिन शुभ-अशुभ कैलेंडर, कार्य शुभारंभ मुहूर्त, नियम-आधारित पर्सनल असिस्टेंट, मेनिफेस्टेशन गाइड, .ics रिमाइंडर व उपाय।'
+                  : '365-Day Good/Bad Calendar, Work Start Planner, Rules-Based Personal Assistant, Manifestation Guide, .ics Reminders & Expert Q&A.'}
+              </p>
+              <p className="relative z-10 mt-3 text-xs text-muted-foreground">
+                <b className="text-foreground/80">{lang === 'hi' ? 'वैधता:' : 'Access:'}</b>{' '}
+                {lang === 'hi' ? 'तुरंत स्वचालित · पूरे 365 दिन' : 'Instant automated · Valid 365 days'}
+              </p>
+              <div className="relative z-10 mt-3 flex items-baseline gap-2">
+                <span className="font-serif text-2xl font-bold text-gold">{formatMoney(ap.price, ac)}</span>
+                {ap.real > ap.price && <s className="text-sm text-muted-foreground">{formatMoney(ap.real, ac)}</s>}
+                <span className="text-xs text-muted-foreground">/ {lang === 'hi' ? 'सदस्य / वर्ष' : 'yr'}</span>
+              </div>
+              <Link href="/annual-numerology-package" className={buttonVariants({ variant: 'gold', className: 'relative z-10 mt-4 w-full' })}>
+                <Crown className="h-4 w-4" />
+                {lang === 'hi' ? 'संकल्प 365 देखें' : 'Open Sankalp 365'}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </article>
+          );
+        })()}
         {list === null && Array.from({ length: 5 }, (_, i) => <div key={i} className="h-64 animate-pulse rounded-xl bg-muted/40" />)}
         {list?.map((s, i) => {
           const Icon = SERVICE_ICON[s.code] ?? Sparkles;
@@ -96,6 +154,14 @@ export function ReadingPicker({ onPick, initialServices }: { onPick: (code: stri
             </article>
           );
         })}
+      </div>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-4 text-sm">
+        <Link href="/services" className={buttonVariants({ variant: 'outline' })}>
+          {lang === 'hi' ? 'सभी सेवाएँ और शुल्क देखें' : 'View All Services & Fees Page'} <ArrowRight className="h-4 w-4" />
+        </Link>
+        <Link href="/annual-numerology-package" className={buttonVariants({ variant: 'gold' })}>
+          <Crown className="h-4 w-4" /> {lang === 'hi' ? 'संकल्प 365 (वार्षिक पैकेज) खोलें' : 'Open Sankalp 365 (Annual Suite)'} <ArrowRight className="h-4 w-4" />
+        </Link>
       </div>
       <RecentPurchasePopup bookHref="#reading-grid" />
     </div>

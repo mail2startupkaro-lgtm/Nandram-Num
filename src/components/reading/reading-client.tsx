@@ -18,7 +18,7 @@ import { api } from '@/lib/client/api';
 import { safeStorage } from '@/lib/utils';
 import { servicePageByCode } from '@/lib/service-pages';
 import type { PublicService } from '@/components/services/book-service';
-import { ReadingPicker } from '@/components/reading/reading-picker';
+import { ReadingPicker, type AnnualCardPricing } from '@/components/reading/reading-picker';
 import { OrderFlow } from '@/components/reading/order-flow';
 
 const DRAFT_KEY = 'wizardDraft.v1';
@@ -161,7 +161,7 @@ function ReadingInner() {
  * Free reading → the instant wizard; paid readings → details → register / sign in → payment.
  * Old links (?report=, ?profile=, ?new=1) still open the wizard directly.
  */
-function ReadingRouter({ initialServices }: { initialServices?: PublicService[] }) {
+function ReadingRouter({ initialServices, annualPricing }: { initialServices?: PublicService[]; annualPricing?: AnnualCardPricing }) {
   const params = useSearchParams();
   const router = useRouter();
   const type = params.get('type');
@@ -170,7 +170,7 @@ function ReadingRouter({ initialServices }: { initialServices?: PublicService[] 
   const go = (url: string) => { router.push(url); window.scrollTo({ top: 0 }); };
   if (type && type.startsWith('SVC_')) return <OrderFlow key={type} code={type} forId={forId} onChangeReading={() => go(`/reading${forId ? `?for=${encodeURIComponent(forId)}` : ''}`)} />;
   if (type === 'free' || params.get('report') || params.get('profile') || params.get('new')) return <ReadingInner />;
-  return <ReadingPicker initialServices={initialServices} onPick={(code) => {
+  return <ReadingPicker initialServices={initialServices} annualPricing={annualPricing} onPick={(code) => {
     if (code === 'free') {
       go(forId ? `/reading?profile=${encodeURIComponent(forId)}` : '/reading?type=free');
       return;
@@ -184,6 +184,6 @@ function ReadingRouter({ initialServices }: { initialServices?: PublicService[] 
   }} />;
 }
 
-export function ReadingClient({ initialServices }: { initialServices?: PublicService[] }) {
-  return <React.Suspense fallback={null}><ReadingRouter initialServices={initialServices} /></React.Suspense>;
+export function ReadingClient({ initialServices, annualPricing }: { initialServices?: PublicService[]; annualPricing?: AnnualCardPricing }) {
+  return <React.Suspense fallback={null}><ReadingRouter initialServices={initialServices} annualPricing={annualPricing} /></React.Suspense>;
 }
