@@ -69,7 +69,7 @@ export async function analyseSample(dataUrl: string, source: 'photo' | 'drawn'):
 
   // Close-up views for the AI inspector (made before the marks are drawn)
   const pad = Math.max(16, S(m.coreHeight) * 0.75);
-  const padRB = Math.max(24, S(m.coreHeight) * 1.0);
+  const padRB = Math.max(40, S(m.coreHeight) * 1.35);
   const box = { x: S(m.crop.x) - pad, y: S(m.crop.y) - pad, w: S(m.crop.w) + pad + padRB, h: S(m.crop.h) + pad + padRB };
   const views: SampleView[] = [];
   try {
@@ -77,9 +77,11 @@ export async function analyseSample(dataUrl: string, source: 'photo' | 'drawn'):
     views.push({ kind: 'clean', dataUrl: toJpeg(clean, 0, 0, clean.width, clean.height, 960, 1.5) });
     const [fx0, fy0, fx1, fy1] = m.firstLetter.box;
     const fp = S(m.coreHeight) * 0.5;
-    views.push({ kind: 'first', dataUrl: toJpeg(c, Math.max(0, S(fx0) - fp), Math.max(0, S(fy0) - fp), Math.min(c.width, S(fx1 - fx0) + 2 * fp), Math.min(c.height, S(fy1 - fy0) + 2 * fp)) });
-    const ew = S(m.crop.w) * 0.32;
-    views.push({ kind: 'end', dataUrl: toJpeg(c, Math.max(0, S(m.crop.x + m.crop.w) - ew), Math.max(0, box.y), Math.min(c.width, ew + padRB), Math.min(c.height, box.h)) });
+    const fx = Math.max(0, S(fx0) - fp), fy = Math.max(0, S(fy0) - fp);
+    views.push({ kind: 'first', dataUrl: toJpeg(c, fx, fy, Math.min(c.width - fx, S(fx1 - fx0) + 2 * fp), Math.min(c.height - fy, S(fy1 - fy0) + 2 * fp)) });
+    // Crop the right ~38% of the contrast-cleaned canvas so tiny end dots / full stops are crisp
+    const endX = Math.max(0, Math.round(clean.width * 0.62));
+    views.push({ kind: 'end', dataUrl: toJpeg(clean, endX, 0, clean.width - endX, clean.height, 960, 1.5) });
   } catch { /* views are optional */ }
 
   const lw = Math.max(2, Math.round(Math.max(c.width, c.height) / 400));

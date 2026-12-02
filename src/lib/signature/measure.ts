@@ -81,7 +81,7 @@ function downscale(img: GrayImage, maxSide: number): { img: GrayImage; scale: nu
       const x0 = Math.floor(x * k), x1 = Math.min(img.width, Math.max(x0 + 1, Math.floor((x + 1) * k)));
       let s = 0, n = 0, mn = 255;
       for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const v = img.data[yy * img.width + xx]; s += v; n++; if (v < mn) mn = v; }
-      out[y * w + x] = Math.round(0.5 * (s / n) + 0.5 * mn); // keep thin strokes visible when shrinking
+      out[y * w + x] = Math.round(0.72 * (s / n) + 0.28 * mn); // keep thin strokes visible without closing narrow gaps around dots
     }
   }
   return { img: { width: w, height: h, data: out }, scale: k };
@@ -287,8 +287,18 @@ export function measureSignature(input: GrayImage, opts: MeasureOptions = {}): S
   if (!invert) for (let i = 0; i < data.length; i++) loose[i] = data[i] <= Math.max(thr, 215) ? 1 : 0;
   const ruled = invert ? { count: 0, angle: 0 } : removeRuledLines(mask, W, H, sw0, loose);
   let cc = components(mask, W, H);
-  const minArea = Math.max(3, Math.min(8, Math.round(sw0 * sw0 * 0.45)));
-  const keep = cc.comps.filter((c) => c.area >= minArea && !(c.x1 - c.x0 > 0.97 * W && c.y1 - c.y0 < 4)); // page edges / scanner lines
+  const minArea = Math.max(2, Math.min(5, Math.round(sw0 * sw0 * 0.25)));
+  // Preserve genuine small pen dots (2–4 px) when their ink stands clearly past the threshold, while dropping faint noise.
+  const strongSmall = (c: Comp) => {
+    if (c.area < 2 || c.x1 - c.x0 > 5 || c.y1 - c.y0 > 5) return false;
+    let best = invert ? 0 : 255;
+    for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) {
+      const idx = y * W + x;
+      if (cc.labels[idx] === c.label) best = invert ? Math.max(best, data[idx]) : Math.min(best, data[idx]);
+    }
+    return invert ? best >= thr + 12 : best <= thr - 12;
+  };
+  const keep = cc.comps.filter((c) => (c.area >= minArea || strongSmall(c)) && !(c.x1 - c.x0 > 0.97 * W && c.y1 - c.y0 < 4)); // page edges / scanner lines
   const keepSet = new Set(keep.map((c) => c.label));
   const clean = new Uint8Array(W * H);
   for (let i = 0; i < clean.length; i++) if (mask[i] && keepSet.has(cc.labels[i])) clean[i] = 1;
@@ -439,24 +449,63 @@ export function measureSignature(input: GrayImage, opts: MeasureOptions = {}): S
 
   // 6. Small components: dots / full stops
   const bodyCc = components(body, W, H);
-  const dotMax = Math.max(20, (3.4 * sw) ** 2);
+  const maxDotDim = Math.max(6 * sw + 4, 0.34 * coreH);
+  const dotMax = Math.max(36, (4.2 * sw) ** 2, (0.28 * coreH) ** 2);
   const isDotShape = (c: Comp) => {
     const w = c.x1 - c.x0 + 1, h = c.y1 - c.y0 + 1;
-    return c.area <= dotMax && w <= 5.5 * sw + 3 && h <= 5.5 * sw + 3 && Math.max(w, h) / Math.max(1, Math.min(w, h)) <= 2.8;
+    return c.area >= 2 && c.area <= dotMax && w <= maxDotDim && h <= maxDotDim && Math.max(w, h) / Math.max(1, Math.min(w, h)) <= 3.2;
   };
-  const big = bodyCc.comps.filter((c) => !isDotShape(c));
+  const isDotArr = new Uint8Array(bodyCc.comps.length);
+  for (const c of bodyCc.comps) if (isDotShape(c)) isDotArr[c.label] = 1;
+  const big = bodyCc.comps.filter((c) => !isDotArr[c.label]);
   const mainRight = big.length ? Math.max(...big.map((c) => c.x1)) : cx1;
   const mainLeft = big.length ? Math.min(...big.map((c) => c.x0)) : cx0;
+  // Right edge of actual letter strokes (ignoring low-lying underline tips and high overhanging flourishes).
+  const letterComps = big.filter((c) => c.y0 <= bFit.m * ((c.x0 + c.x1) / 2) + bFit.c + 0.1 * coreH);
+  const letterRight = letterComps.length ? Math.max(...letterComps.map((c) => c.x1)) : mainRight;
+  // Filter out trailing slices that only contain an upper flourish well above the fitted baseline
+  const realBasePts = basePts.filter(([px, py]) => py >= (bFit.m * px + bFit.c) - 0.55 * coreH);
+  const endBasePts = realBasePts.length >= 2 ? realBasePts : basePts;
+  const localEndY = endBasePts.length >= 2
+    ? endBasePts.slice(-2).reduce((a, p) => a + p[1], 0) / Math.min(2, endBasePts.length)
+    : bFit.m * letterRight + bFit.c;
+  const baseBandLo = Math.max(0, Math.round(localEndY - 0.38 * coreH));
+  const baseBandHi = Math.min(H - 1, Math.round(localEndY + 0.28 * coreH));
+  let baseEndRight = -1;
+  for (let x = Math.min(W - 1, cx1); x >= Math.max(0, cx0); x--) {
+    for (let y = baseBandLo; y <= baseBandHi; y++) {
+      const lb = bodyCc.labels[y * W + x];
+      if (lb >= 0 && !isDotArr[lb]) { baseEndRight = x; break; }
+    }
+    if (baseEndRight >= 0) break;
+  }
+  if (baseEndRight < 0) baseEndRight = letterRight;
+  const dotRightWin = Math.max(3.5 * sw, 0.06 * cw, 0.45 * coreH);
   const dotPts: [number, number][] = [];
   let endDots = 0, belowDots = 0;
   for (const c of bodyCc.comps) {
-    if (!isDotShape(c)) continue;
+    if (!isDotArr[c.label]) continue;
     const x = (c.x0 + c.x1) / 2, y = (c.y0 + c.y1) / 2;
     // fragments left directly inside a stripped line band are not dots
     if (lines.some((l) => x >= l.x1 - 1.5 * sw && x <= l.x2 + 1.5 * sw && Math.abs(y - (l.ya + ((l.yb - l.ya) * (x - l.x1)) / Math.max(1, l.x2 - l.x1))) <= Math.max(1.5, l.thickness * 0.6 + 0.8 * sw))) continue;
     const yBase = bFit.m * x + bFit.c;
-    if (y > yBase + Math.max(0.18 * coreH, 2.5 * sw)) { belowDots++; dotPts.push([x, y]); }
-    else if (x > mainRight - Math.max(1.5 * sw, 0.015 * cw) && y >= yBase - 0.85 * coreH && y <= yBase + 0.45 * coreH) { endDots++; dotPts.push([x, y]); }
+    // An ending full stop sits near the local right-end baseline with no non-dot baseline ink strictly to its right.
+    const scanStart = Math.ceil(c.x1 + Math.max(1, 0.5 * sw));
+    let hasBaseInkToRight = false;
+    for (let xx = scanStart; xx <= baseEndRight && !hasBaseInkToRight; xx++) {
+      const yRef = xx >= baseEndRight - dotRightWin ? localEndY : bFit.m * xx + bFit.c;
+      const y0 = Math.max(0, Math.round(yRef - 0.38 * coreH));
+      const y1 = Math.min(H - 1, Math.round(yRef + 0.28 * coreH));
+      for (let yy = y0; yy <= y1; yy++) {
+        const lb = bodyCc.labels[yy * W + xx];
+        if (lb >= 0 && !isDotArr[lb]) { hasBaseInkToRight = true; break; }
+      }
+    }
+    if (!hasBaseInkToRight && x >= baseEndRight - dotRightWin && y >= localEndY - 0.42 * coreH && y <= localEndY + Math.max(0.32 * coreH, 3.5 * sw)) {
+      endDots++; dotPts.push([x, y]);
+    } else if (y > yBase + Math.max(0.18 * coreH, 2.5 * sw)) {
+      belowDots++; dotPts.push([x, y]);
+    }
   }
 
   // 7. Slant: shear projection – the shear that makes strokes most vertical gives the slant
@@ -653,15 +702,24 @@ export function measureMultiPass(input: GrayImage, opts: { source?: SampleSource
   const variants: MeasureOptions[] = [{ maxSide: 650 }, { thresholdShift: -15 }, { thresholdShift: 15 }];
   if (Math.max(input.width, input.height) > 950) variants.push({ maxSide: 1200 });
   const passes = variants.map((v) => measureSignature(input, { ...v, source: opts.source })).filter((m) => m.strokeWidth > 0);
-  const base = classifyMetrics(main, 0);
+  // High-resolution pass rescues tiny 2–3px full stops/dots lost at the default 900px downscale
+  const resolved = { ...main };
+  if (resolved.dots.end === 0 && resolved.dots.below < 2) {
+    const hiIdx = variants.findIndex((v) => v.maxSide === 1200);
+    const hiRes = hiIdx >= 0 ? measureSignature(input, { ...variants[hiIdx], source: opts.source }) : null;
+    if (hiRes && hiRes.strokeWidth > 0 && (hiRes.dots.end > 0 || hiRes.dots.below >= 2)) {
+      resolved.dots = { ...hiRes.dots };
+    }
+  }
+  const base = classifyMetrics(resolved, 0);
   const stability: Record<string, number> = {};
   for (const k of Object.keys(base)) {
     const same = passes.filter((p) => classifyMetrics(p, 0)[k]?.option === base[k].option).length;
     stability[k] = Math.round(((same + 1) / (passes.length + 1)) * 100) / 100;
   }
-  const ls = [main, ...passes].map((m) => m.letterStrokes), lm = ls.reduce((a, b) => a + b, 0) / ls.length;
+  const ls = [resolved, ...passes].map((m) => m.letterStrokes), lm = ls.reduce((a, b) => a + b, 0) / ls.length;
   stability.legibility = lm ? Math.round(clamp(1 - Math.sqrt(ls.reduce((a, b) => a + (b - lm) ** 2, 0) / ls.length) / lm * 2, 0, 1) * 100) / 100 : 0;
-  return { ...main, stability };
+  return { ...resolved, stability };
 }
 
 // ───────────────────────── ink colour (needs the colour pixels, so the browser helper calls it)

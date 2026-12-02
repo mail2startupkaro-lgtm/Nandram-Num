@@ -11,6 +11,7 @@ import { api, download, ApiError } from '@/lib/client/api';
 import type { QueueState } from '@/lib/report-queue';
 import { QueueTracker, useQueued } from '@/components/results/report-queue';
 import { PurchasedServices } from '@/components/account/purchased-services';
+import { FamilyPanel } from '@/components/account/family-panel';
 
 interface Item {
   id: string; displayName: string; aadhaarLast4: string | null; updatedAt: string; reportCount: number;
@@ -92,6 +93,9 @@ export default function Dashboard() {
 
       {/* Purchased services: live, animated delivery status + download when ready */}
       <PurchasedServices />
+
+      {/* Member-wise Annual Numerology Care package */}
+      <FamilyPanel />
 
       {/* Saved readings submitted to the report queue (credit / plan reports) */}
       {data?.items.some((p) => p.latest?.queue?.state === 'queued' || p.latest?.queue?.state === 'ready') && (

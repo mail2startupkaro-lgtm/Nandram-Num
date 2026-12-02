@@ -1,6 +1,6 @@
 /** Signature analysis: pixel measurements on synthetic signatures, numerology facts and the offline analyst. */
 import { describe, expect, it, vi } from 'vitest';
-import { classifyMetrics, combineSamples, consistencyScore, measureSignature, type GrayImage } from '@/lib/signature/measure';
+import { classifyMetrics, combineSamples, consistencyScore, measureMultiPass, measureSignature, type GrayImage } from '@/lib/signature/measure';
 import { signatureNumbers, signingVariants } from '@/lib/signature/numbers';
 import { effectiveFeatures, engineScores, fuseFeatures, ruleBasedAnalysis, runSignatureAgent, AnalysisSchema } from '@/lib/signature/agent';
 import { buildSignatureReportHtml } from '@/lib/signature/report';
@@ -233,5 +233,77 @@ describe('advanced numerology and natural wording', () => {
     );
     expect(fusedPixel.features.find((f) => f.id === 'dots')?.option).toBe('end');
     expect(fusedPixel.features.find((f) => f.id === 'underline')?.option).toBe('single');
+
+    const fusedLowVision = fuseFeatures(
+      { fullName: 'Rahul Sharma', dobText: '28-08-1990', profession: 'Business', goals: [], language: 'en', observations: {}, measured: measuredNone },
+      { photoIssues: [], extras: [], features: [
+        { id: 'dots', option: 'end', evidence: 'faint small dot after last letter', confidence: 'low' },
+      ] },
+    );
+    expect(fusedLowVision.features.find((f) => f.id === 'dots')?.option).toBe('end');
+  });
+});
+
+describe('dot and full-stop regression cases', () => {
+  const paintDot = (img: GrayImage, cx: number, cy: number, r: number) => {
+    for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r); xx <= cx + r; xx++) {
+      if (xx >= 0 && yy >= 0 && xx < img.width && yy < img.height && (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r) {
+        img.data[yy * img.width + xx] = 25;
+      }
+    }
+  };
+
+  const paintLine = (img: GrayImage, x0: number, y0: number, x1: number, y1: number, r = 2.5) => {
+    const L = Math.hypot(x1 - x0, y1 - y0);
+    for (let i = 0; i <= L; i += 0.7) paintDot(img, x0 + ((x1 - x0) * i) / L, y0 + ((y1 - y0) * i) / L, r);
+  };
+
+  it('detects a small full stop on a high-res photo via measureMultiPass', () => {
+    const W = 1400, H = 560, data = new Uint8Array(W * H).fill(250);
+    const img: GrayImage = { width: W, height: H, data };
+    for (let i = 0; i < 12; i++) {
+      const x = 160 + i * 72, h = i % 3 === 1 ? 95 : 55;
+      paintLine(img, x, 340, x, 340 - h, 3.2);
+      paintLine(img, x, 340 - h, x + 42, 340, 3.2);
+    }
+    const xEnd = 160 + 12 * 72;
+    paintDot(img, xEnd + 22, 336, 2.2); // small ~4-5px full stop
+    const m = measureMultiPass(img);
+    expect(m.dots.end).toBeGreaterThanOrEqual(1);
+    expect(classifyMetrics(m, 12).dots.option).toBe('end');
+  });
+
+  it('detects an ending full stop aligned with the local final letter baseline on an arched signature', () => {
+    const img = fake({ n: 12 });
+    const xEnd = 120 + 12 * 42;
+    // Dip the final letter lower than the global baseline, with full stop beside its bottom
+    paintLine(img, xEnd - 18, 220, xEnd - 8, 255, 2.5);
+    paintLine(img, xEnd - 8, 255, xEnd + 8, 255, 2.5);
+    paintDot(img, xEnd + 28, 252, 3.2);
+    const m = measureSignature(img);
+    expect(m.dots.end).toBeGreaterThanOrEqual(1);
+    expect(classifyMetrics(m, 12).dots.option).toBe('end');
+  });
+
+  it('detects a full stop tucked slightly inside an overhanging ending flourish', () => {
+    const img = fake({ n: 12 });
+    const xEnd = 120 + 12 * 42;
+    // Upper flourish extends rightwards well past the last letter base
+    paintLine(img, xEnd - 15, 165, xEnd + 75, 155, 2.2);
+    // Full stop sits on the baseline beneath the overhang
+    paintDot(img, xEnd + 30, 217, 3.2);
+    const m = measureSignature(img);
+    expect(m.dots.end).toBeGreaterThanOrEqual(1);
+    expect(classifyMetrics(m, 12).dots.option).toBe('end');
+  });
+
+  it('does not misclassify a high i/j dot near the end as a full stop', () => {
+    const img = fake({ n: 12 });
+    const xEnd = 120 + 12 * 42;
+    // High i-dot well above the core baseline near the end
+    paintDot(img, xEnd - 24, 155, 3);
+    const m = measureSignature(img);
+    expect(m.dots.end).toBe(0);
+    expect(classifyMetrics(m, 12).dots.option).toBe('none');
   });
 });

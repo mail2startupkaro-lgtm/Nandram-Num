@@ -11,7 +11,19 @@ export function DrawPad({ onDone, label = 'Use this drawing', clearLabel = 'Clea
   const clear = React.useCallback(() => { const c = ref.current!; const x = c.getContext('2d')!; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); setDirty(false); }, []);
   React.useEffect(() => { clear(); }, [clear]);
   const pos = (e: React.PointerEvent) => { const r = ref.current!.getBoundingClientRect(); return [(e.clientX - r.left) * (ref.current!.width / r.width), (e.clientY - r.top) * (ref.current!.height / r.height)]; };
-  const down = (e: React.PointerEvent) => { drawing.current = true; ref.current!.setPointerCapture(e.pointerId); const [x, y] = pos(e); const c = ref.current!.getContext('2d')!; c.beginPath(); c.moveTo(x, y); };
+  const down = (e: React.PointerEvent) => {
+    drawing.current = true;
+    ref.current!.setPointerCapture(e.pointerId);
+    const [x, y] = pos(e);
+    const c = ref.current!.getContext('2d')!;
+    c.fillStyle = '#1a237e';
+    c.beginPath();
+    c.arc(x, y, 2.2, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.moveTo(x, y);
+    setDirty(true);
+  };
   const move = (e: React.PointerEvent) => { if (!drawing.current) return; const [x, y] = pos(e); const c = ref.current!.getContext('2d')!; c.lineWidth = 3.4; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#1a237e'; c.lineTo(x, y); c.stroke(); setDirty(true); };
   return (
     <div className="space-y-2">

@@ -137,7 +137,7 @@ export function fuseFeatures(i: SignatureInput, ins: Inspection | null, minConfi
         const presenceOverride =
           (f.id === 'dots' || f.id === 'underline')
             ? (m.option === 'none' && v.option !== 'none'
-              ? (v.c >= 0.55 ? false : true)
+              ? (v.c >= (f.id === 'dots' ? 0.35 : 0.55) ? false : true)
               : m.option !== 'none' && v.option === 'none' && m.confidence >= 0.5 && v.c < 0.8 ? true
                 : null)
             : null;
