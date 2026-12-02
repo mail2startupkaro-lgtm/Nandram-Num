@@ -58,7 +58,20 @@ export async function generateServiceReport(order: { serviceCode: string; detail
   const dob = isoDob(d.dob);
   const generatedAt = new Date().toISOString();
   // The client's own questions / problems from the booking, answered from their numbers (every report).
-  const qa = await answerClientQuestions({ questions: d.questions, challenges: d.challenges, name: personName(d) || d.babyName, dob, gender: d.gender, serviceCode: code, lang }).catch(() => []);
+  let partnerDob: string | undefined;
+  try { if (d.partnerDob?.trim()) partnerDob = isoDob(d.partnerDob); } catch { /* ignore invalid partner dob */ }
+  const qa = await answerClientQuestions({
+    questions: d.questions,
+    challenges: d.challenges,
+    name: personName(d) || d.babyName,
+    dob,
+    gender: d.gender,
+    serviceCode: code,
+    lang,
+    mobile: mobilesIn(d)[0] || d.mobile,
+    partnerName: d.partnerName,
+    partnerDob,
+  }).catch(() => []);
 
   // Numerology engine services (Complete Life, Name Correction, Lo Shu, Couple, Personal Year)
   if (code in AUTO_REPORTS) {

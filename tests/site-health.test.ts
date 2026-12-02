@@ -41,17 +41,54 @@ describe('client questions in every report', () => {
     const qa = await answerClientQuestions({ questions: 'When will my financial problems end?', challenges: 'Frequent arguments at home', name: 'Sunil', dob: '1979-07-07', lang: 'en' }, { useAi: false });
     expect(qa).toHaveLength(2);
     expect(await answerClientQuestions({ questions: 'Will I get married soon?', dob: 'not a date', lang: 'en' })).toEqual([]);
-    const html = qaHtml([{ q: '<script>x</script>?', a: 'Answer' }], 'en');
+    const html = qaHtml([{ q: '<script>x</script>?', a: 'First paragraph.\n\nSecond paragraph.' }], 'en');
     expect(html).toContain('Your Questions Answered'); expect(html).not.toContain('<script>');
+    expect(html).toContain('First paragraph.</p><p');
+    expect(html).toContain('Second paragraph.</p>');
     expect(qaHtml([], 'en')).toBe('');
   });
-  it('falls back to the rules when the AI reply is unusable', async () => {
+  it('provides deep numerology insights (Lo Shu, Kua directions, job-to-business caution, optional mobile/partner)', async () => {
+    const f = questionFacts({
+      name: 'Ravi Sharma',
+      dob: '1990-08-14',
+      gender: 'male',
+      mobile: '9876543210',
+      partnerName: 'Priya',
+      partnerDob: '1992-05-15',
+      asOf: { year: 2026, month: 11, day: 28 },
+    });
+    expect(f.planet).toBe('Mercury');
+    expect(f.mobileSummary?.single).toBeTypeOf('number');
+    expect(f.coupleSummary?.partnerName).toBe('Priya');
+
+    const marriage = ruleAnswer('When will I get married?', f, 'en', { first: true });
+    expect(marriage).toContain('Priya');
+    expect(marriage).toMatch(/Mercury/);
+    expect(marriage).toContain('\n\n');
+
+    const prop = ruleAnswer('When can I buy a new home?', f, 'en', { first: false });
+    expect(prop).toContain(f.directions.success);
+
+    const jobBiz = ruleAnswer('Should I leave my job and start a business?', f, 'en', { first: false });
+    expect(jobBiz).toMatch(/side-runway|before stepping away/i);
+
+    const mob = ruleAnswer('Should I change my mobile number?', f, 'en', { first: false });
+    expect(mob).toContain(f.mobileSummary!.masked);
+  });
+  it('falls back to rules when AI output is malformed or hallucinates invalid numbers', async () => {
     const env = { ...process.env };
     process.env.LLM_PROVIDER = 'openai'; process.env.OPENAI_API_KEY = 'test'; process.env.LLM_MODEL = 'test-model';
-    const fetchImpl = (async () => new Response(JSON.stringify({ choices: [{ message: { content: 'not json' } }] }), { status: 200 })) as unknown as typeof fetch;
-    const qa = await answerClientQuestions({ questions: 'When will I get married?', name: 'Ravi', dob: '1990-08-14', lang: 'en' }, { fetchImpl });
+    const badJsonFetch = (async () => new Response(JSON.stringify({ choices: [{ message: { content: 'not json' } }] }), { status: 200 })) as unknown as typeof fetch;
+    const qa1 = await answerClientQuestions({ questions: 'When will I get married?', name: 'Ravi', dob: '1990-08-14', lang: 'en' }, { fetchImpl: badJsonFetch });
+    expect(qa1[0].a).toMatch(/Moolank is 5/);
+
+    const hallucinatedFetch = (async () => new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify([{ q: 'When will I get married?', a: 'Ravi ji, in Personal Year 99 during 2048 you will suddenly gain 777 crores and your Venus 6 will magically solve everything without effort.' }]) } }],
+    }), { status: 200 })) as unknown as typeof fetch;
+    const qa2 = await answerClientQuestions({ questions: 'When will I get married?', name: 'Ravi', dob: '1990-08-14', lang: 'en' }, { fetchImpl: hallucinatedFetch });
     process.env = env;
-    expect(qa[0].a).toMatch(/Moolank is 5/);
+    expect(qa2[0].a).toMatch(/Moolank is 5/);
+    expect(qa2[0].a).not.toContain('2048');
   });
 });
 

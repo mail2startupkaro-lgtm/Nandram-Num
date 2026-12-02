@@ -72,8 +72,19 @@ export const POST = withAdmin(async (req, user) => {
     });
   }
 
+  const [dy, dm, dd] = result.asOf.split('-').map(Number);
   const questions = b.clientQuestions?.trim()
-    ? await answerClientQuestions({ questions: b.clientQuestions, name: result.client.commonName || result.client.fullName, dob: result.results.dob.dob.iso, gender: result.client.gender, lang: b.language === 'hi' ? 'hi' : 'en' }, { useAi: b.useAi })
+    ? await answerClientQuestions({
+      questions: b.clientQuestions,
+      name: result.client.commonName || result.client.fullName,
+      dob: result.results.dob.dob.iso,
+      gender: result.client.gender,
+      lang: b.language === 'hi' ? 'hi' : 'en',
+      asOf: { year: dy, month: dm, day: dd },
+      mobile: input.mobile,
+      partnerName: input.partner?.name,
+      partnerDob: input.partner?.dob,
+    }, { useAi: b.useAi })
     : [];
   const final = applyExpertEdits(narrative, b.sectionEdits as Partial<Record<SectionId, string>>, true);
   const style = await pdfStyleFor(user.id, b.theme);

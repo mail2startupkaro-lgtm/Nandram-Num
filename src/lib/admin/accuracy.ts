@@ -86,12 +86,20 @@ export function accuracyChecks(input: ClientInput, result: NumerologyResult, nar
 
   // ---- Narrative ----
   if (narrative) {
+    let sawLegacyFallback = false;
     for (const s of narrative.sections) {
-      if (s.warnings.length) out.push({ level: 'warn', label: `Text check: ${s.title}`, detail: s.warnings.join('; ') });
+      const contentWarnings = s.warnings.filter((w) => !w.includes('provider error (') && w !== 'fell back to template writer');
+      if (contentWarnings.length < s.warnings.length) sawLegacyFallback = true;
+      if (contentWarnings.length) out.push({ level: 'warn', label: `Text check: ${s.title}`, detail: contentWarnings.join('; ') });
     }
     if (narrative.languageFallback) out.push({ level: 'warn', label: 'Language fallback', detail: 'Some knowledge-base entries are missing in this language, so English text was used. Add them in Admin → Knowledge base.' });
     const fallbacks = narrative.sections.filter((s) => s.source === 'template').length;
-    if (narrative.writer !== 'template' && fallbacks) out.push({ level: 'info', label: 'AI writer fallback', detail: `${fallbacks} section(s) used the offline writer.` });
+    if (narrative.fallbackNotice || (narrative.writer !== 'template' && fallbacks) || sawLegacyFallback) {
+      const detail = narrative.fallbackNotice
+        ? `${narrative.fallbackNotice} (${fallbacks} section(s) written offline; all numbers match calculations).`
+        : `${fallbacks || narrative.sections.length} section(s) used the offline template writer.`;
+      out.push({ level: 'info', label: 'AI writer fallback', detail });
+    }
     if (!out.some((c) => c.label.startsWith('Text check'))) out.push({ level: 'ok', label: 'Text checks passed', detail: 'Every number in the text matches the calculations.' });
   }
   return out;

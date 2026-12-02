@@ -12,7 +12,7 @@ import { buildPlan, clientContext, type ClientContext, type NarrativeLanguage, t
 import { forbiddenHits, postProcess, splitSentences } from './filter';
 import { checkNumbers, collectNumbers } from './validate';
 import { PROMPT_VERSION, retryNote, sectionPrompt, systemPrompt, type Persona } from './prompts';
-import type { LlmProvider } from './providers/llm';
+import { isProviderQuotaOrAuthError, summarizeLlmError, type LlmProvider } from './providers/llm';
 import { writeSectionTemplate } from './providers/template';
 
 export const NARRATIVE_SCHEMA_VERSION = 1;
@@ -34,6 +34,8 @@ export interface Narrative {
   writer: string; // 'template' or 'anthropic:<model>' – internal only, never printed in the PDF
   status: 'awaiting_review' | 'final';
   languageFallback: boolean;
+  /** Concise non-blocking notice when AI writer fell back to the offline template writer. */
+  fallbackNotice?: string;
   sections: NarrativeSection[];
 }
 
@@ -96,15 +98,29 @@ function validate(text: string, allowed: Set<number>) {
 async function writeWithLlm(
   provider: LlmProvider, section: SectionPlan, ctx: ClientContext, kb: KnowledgeSeed[], system: string,
   openings: string[], allowed: Set<number>, maxAttempts: number, briefOverride?: string,
-): Promise<{ text: string; attempts: number; warnings: string[] } | null> {
+  state?: { haltedReason?: string },
+): Promise<{ text: string; attempts: number; warnings: string[]; providerError?: string }> {
+  if (state?.haltedReason) return { text: '', attempts: 0, warnings: [], providerError: state.haltedReason };
   const messages: { role: 'user' | 'assistant'; content: string }[] = [{ role: 'user', content: sectionPrompt(section, ctx, kb, openings, briefOverride) }];
   const warnings: string[] = [];
+  let providerError: string | undefined;
+  let attemptsUsed = 0;
+
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    if (state?.haltedReason) {
+      providerError = state.haltedReason;
+      break;
+    }
+    attemptsUsed = attempt;
     let raw: string;
     try {
       raw = await provider.complete({ system, messages, maxTokens: Math.ceil(section.targetWords[1] * 2.6) + 200 });
     } catch (e) {
-      warnings.push(`attempt ${attempt}: provider error (${e instanceof Error ? e.message : 'unknown'})`);
+      providerError = summarizeLlmError(e);
+      if (isProviderQuotaOrAuthError(e)) {
+        if (state && !state.haltedReason) state.haltedReason = providerError;
+        break;
+      }
       continue;
     }
     const text = postProcess(raw);
@@ -113,7 +129,7 @@ async function writeWithLlm(
     warnings.push(`attempt ${attempt}: ${v.unknown.length ? `unknown numbers ${v.unknown.join(',')}` : ''}${v.forbidden.length ? ` forbidden ${v.forbidden.join(',')}` : ''}${text.length <= 40 ? ' too short' : ''}`.trim());
     messages.push({ role: 'assistant', content: raw }, { role: 'user', content: retryNote(v.unknown, v.forbidden) });
   }
-  return { text: '', attempts: maxAttempts, warnings };
+  return { text: '', attempts: attemptsUsed, warnings, providerError };
 }
 
 export async function generateNarrative(result: NumerologyResult, opts: NarrativeOptions = {}): Promise<Narrative> {
@@ -134,30 +150,40 @@ export async function generateNarrative(result: NumerologyResult, opts: Narrativ
   if (opts.sections?.length) plan = plan.filter((s) => opts.sections!.includes(s.id));
   const gAllowed = globalAllowed(result, ctx);
   const system = systemPrompt(persona, ctx.language, ps.extraStyleRules);
-  const batchSize = Math.max(1, opts.batchSize ?? 9);
+  const batchSize = Math.max(1, opts.batchSize ?? 3);
   const maxAttempts = opts.maxAttempts ?? 2;
 
   const drafts: (Omit<NarrativeSection, 'title'> & { plan: SectionPlan })[] = [];
   let languageFallback = false;
   const openings: string[] = [];
+  const llmState: { haltedReason?: string } = {};
+  let fallbackNotice: string | undefined;
 
-  for (let i = 0; i < plan.length; i += batchSize) {
-    const batch = plan.slice(i, i + batchSize);
+  // Probe the first section alone when using default batching so an exhausted AI quota
+  // trips cleanly on 1 request instead of launching a full concurrent batch.
+  const batches: SectionPlan[][] = [];
+  if (provider && plan.length > 1 && opts.batchSize === undefined) {
+    batches.push(plan.slice(0, 1));
+    for (let i = 1; i < plan.length; i += batchSize) batches.push(plan.slice(i, i + batchSize));
+  } else {
+    for (let i = 0; i < plan.length; i += batchSize) batches.push(plan.slice(i, i + batchSize));
+  }
+
+  for (const batch of batches) {
     const done = await Promise.all(batch.map(async (section) => {
       const kb = await kbase.getMany(section.kbKeys, ctx.language);
       const allowed = collectNumbers(section.facts, new Set(gAllowed));
-      if (provider) {
-        const r = await writeWithLlm(provider, section, ctx, kb, system, [...openings], allowed, maxAttempts, ps.sectionBriefs?.[section.id]);
-        if (r && r.text) return { id: section.id, text: r.text, source: 'llm' as const, attempts: r.attempts, warnings: r.warnings, plan: section };
-        const t = writeSectionTemplate(section, ctx, kb);
-        languageFallback ||= t.languageFallback;
-        return { id: section.id, text: postProcess(t.text), source: 'template' as const, attempts: r?.attempts ?? maxAttempts, warnings: [...(r?.warnings ?? []), 'fell back to template writer'], plan: section };
+      if (provider && !llmState.haltedReason) {
+        const r = await writeWithLlm(provider, section, ctx, kb, system, [...openings], allowed, maxAttempts, ps.sectionBriefs?.[section.id], llmState);
+        if (r.text) return { id: section.id, text: r.text, source: 'llm' as const, attempts: r.attempts, warnings: r.warnings, plan: section };
+        if (r.providerError && !fallbackNotice) fallbackNotice = r.providerError;
       }
       const t = writeSectionTemplate(section, ctx, kb);
       languageFallback ||= t.languageFallback;
       const text = postProcess(t.text);
       const v = validate(text, allowed);
-      return { id: section.id, text, source: 'template' as const, attempts: 1, warnings: v.ok ? [] : [`template validation: ${v.unknown.join(',')} ${v.forbidden.join(',')}`.trim()], plan: section };
+      if (provider && !fallbackNotice) fallbackNotice = llmState.haltedReason || 'Some sections used the offline template writer after AI retries.';
+      return { id: section.id, text, source: 'template' as const, attempts: llmState.haltedReason ? 0 : 1, warnings: v.ok ? [] : [`template validation: ${v.unknown.join(',')} ${v.forbidden.join(',')}`.trim()], plan: section };
     }));
     for (const d of done) {
       drafts.push(d);
@@ -177,11 +203,18 @@ export async function generateNarrative(result: NumerologyResult, opts: Narrativ
     warnings: d.warnings,
   }));
 
+  const usedLlm = drafts.some((d) => d.source === 'llm');
   const narrative: Narrative = {
-    schemaVersion: NARRATIVE_SCHEMA_VERSION, promptVersion: PROMPT_VERSION, inputHash, language: ctx.language, writer,
-    status: opts.expertReview ? 'awaiting_review' : 'final', languageFallback, sections,
+    schemaVersion: NARRATIVE_SCHEMA_VERSION, promptVersion: PROMPT_VERSION, inputHash, language: ctx.language,
+    writer: usedLlm ? `${provider!.id}:${provider!.model}` : 'template',
+    status: opts.expertReview ? 'awaiting_review' : 'final', languageFallback,
+    ...(fallbackNotice ? { fallbackNotice } : {}),
+    sections,
   };
-  await opts.cache?.set(inputHash, { ...narrative, status: 'final' });
+  // Do not cache a total AI-outage fallback under the LLM key so recovery is immediate once quota returns.
+  if (!provider || usedLlm) {
+    await opts.cache?.set(inputHash, { ...narrative, status: 'final' });
+  }
   return narrative;
 }
 

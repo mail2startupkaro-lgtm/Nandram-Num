@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { generateNumerology, verhoeffCheckDigit } from '@/lib/numerology';
 import {
-  AnthropicProvider, GeminiProvider, BANNED_TERMS, buildPlan, checkNumbers, clientContext, collectNumbers, configFromEnv, forbiddenHits,
-  generateNarrative, MemoryCache, numbersInText, postProcess, systemPrompt, type LlmProvider,
+  AnthropicProvider, GeminiProvider, BANNED_TERMS, buildPlan, checkNumbers, clearLlmCooldowns, clientContext, collectNumbers, configFromEnv, forbiddenHits,
+  generateNarrative, MemoryCache, numbersInText, postProcess, providerFromConfig, systemPrompt, type LlmProvider,
 } from '@/lib/narrative';
+import { accuracyChecks } from '@/lib/admin/accuracy';
 import { KNOWLEDGE_SEED } from '@/lib/narrative/knowledge/seed';
 
 const asOf = { day: 3, month: 11, year: 2026 };
@@ -218,5 +219,84 @@ describe('audit 2026-11-12: Hindi writer, date ranges, Lo Shu names', () => {
     expect(grid([1, 5, 9]).arrowsOfStrength.map((a) => a.name)).toEqual(['Arrow of Determination']);
     const none = grid([1]).arrowsOfWeakness.map((a) => a.name);
     expect(none).toEqual(expect.arrayContaining(['Arrow of Scepticism', 'Arrow of Frustration', 'Arrow of Hypersensitivity']));
+  });
+});
+
+describe('quota 429 fallback and accuracy checks', () => {
+  it('stops retrying immediately on HTTP 429 quota error and keeps section warnings & accuracyChecks clean', async () => {
+    clearLlmCooldowns();
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      error: { message: 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits.' },
+    }), { status: 429 }));
+    const provider = new GeminiProvider({ provider: 'gemini', model: 'gemini-2.5-flash', apiKey: 'quota-test-key', temperature: 0.5, timeoutMs: 1000 }, fetchMock as unknown as typeof fetch);
+    const cache = new MemoryCache();
+    const n = await generateNarrative(result, { provider, cache, sections: ['intro', 'moolank', 'bhagyank'], maxAttempts: 3 });
+
+    // Only 1 request fired total (no per-model retries, no per-attempt retries, no calls for sections 2 & 3)
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(n.sections).toHaveLength(3);
+    expect(n.writer).toBe('template');
+    expect(n.fallbackNotice).toBe('AI provider quota limit reached – generated using the offline template writer.');
+    for (const s of n.sections) {
+      expect(s.source).toBe('template');
+      expect(s.warnings).toEqual([]);
+    }
+
+    // Total outage fallback must not poison the LLM cache
+    expect(await cache.get(n.inputHash)).toBeUndefined();
+
+    const checks = accuracyChecks(result.client, result, n, ['complete']);
+    expect(checks.some((c) => c.label.startsWith('Text check:'))).toBe(false);
+    expect(checks.find((c) => c.label === 'AI writer fallback')).toMatchObject({
+      level: 'info',
+      detail: expect.stringContaining('AI provider quota limit reached'),
+    });
+    expect(checks.find((c) => c.label === 'AI writer fallback')?.detail).not.toContain('aistudio.google.com');
+    expect(checks.some((c) => c.label === 'Text checks passed' && c.level === 'ok')).toBe(true);
+    clearLlmCooldowns();
+  });
+
+  it('automatically switches to a secondary configured provider when the primary hits quota 429', async () => {
+    clearLlmCooldowns();
+    const fetchMock = vi.fn(async (url: string) => {
+      if (String(url).includes('generativelanguage.googleapis.com')) {
+        return new Response(JSON.stringify({ error: { message: 'You exceeded your current quota, please check your plan and billing details.' } }), { status: 429 });
+      }
+      return new Response(JSON.stringify({
+        choices: [{ message: { content: 'Rahul ji, born on the 28th, your Moolank 1 belongs to the Sun. You carry natural leadership and clarity in decisions.' } }],
+      }), { status: 200 });
+    });
+    const cfg = configFromEnv({ GEMINI_API_KEY: 'g-quota-key', OPENAI_API_KEY: 'o-backup-key' });
+    const provider = providerFromConfig(cfg, fetchMock as unknown as typeof fetch)!;
+    const n = await generateNarrative(result, { provider, sections: ['moolank'] });
+
+    expect(n.sections[0].source).toBe('llm');
+    expect(n.writer).toMatch(/^openai:/);
+    expect(n.fallbackNotice).toBeUndefined();
+    clearLlmCooldowns();
+  });
+
+  it('suppresses legacy provider error strings from Text check warnings in accuracyChecks', () => {
+    const legacy = {
+      schemaVersion: 1,
+      promptVersion: 'v1',
+      inputHash: 'x',
+      language: 'en' as const,
+      writer: 'gemini:gemini-2.5-flash',
+      status: 'final' as const,
+      languageFallback: false,
+      sections: [{
+        id: 'moolank' as const,
+        title: 'Moolank – Your Inner Nature',
+        text: 'Moolank 1.',
+        source: 'template' as const,
+        attempts: 3,
+        warnings: ['attempt 1: provider error (LLM HTTP 429: You exceeded your current quota https://aistudio.google.com)', 'fell back to template writer'],
+      }],
+    };
+    const checks = accuracyChecks(result.client, result, legacy, ['complete']);
+    expect(checks.some((c) => c.label.startsWith('Text check:'))).toBe(false);
+    expect(checks.find((c) => c.label === 'AI writer fallback')?.level).toBe('info');
+    expect(checks.some((c) => c.label === 'Text checks passed' && c.level === 'ok')).toBe(true);
   });
 });
