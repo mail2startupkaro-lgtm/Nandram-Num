@@ -5,7 +5,7 @@ import {
   Activity, ArrowRight, Award, Baby, BadgePercent, BarChart3, BookOpen, Briefcase,
   Building2, CaseSensitive, Clock, Clover, Contact2, Copy, CreditCard, FileSignature,
   FileText, Globe2, Grid3x3, Handshake, Inbox, IndianRupee, Landmark, LayoutDashboard,
-  ListChecks, Mail, MessageSquareQuote, Orbit, Palette, PenLine, Plus, Receipt,
+  ListChecks, Mail, Megaphone, MessageSquareQuote, Orbit, Palette, PenLine, Plus, Receipt,
   Save, ScrollText, Search, Send, Settings2, ShieldAlert, Smartphone, Sparkles, Star,
   Tag, Trash2, TrendingUp, UserCheck, Users, Wallet, Wand2, X,
 } from 'lucide-react';
@@ -24,6 +24,7 @@ import { MemberCareAdmin } from '@/components/admin/member-care-admin';
 import { ServicesAdmin, type Order } from '@/components/admin/services-admin';
 import { ReportQueueAdmin } from '@/components/admin/report-queue-admin';
 import { AnalyticsAdmin } from '@/components/admin/analytics-admin';
+import { MetaAdsAdmin } from '@/components/admin/meta-ads-admin';
 import { VisitorAnalytics } from '@/components/admin/visitor-analytics';
 import { FunnelAdmin } from '@/components/admin/funnel-admin';
 import { CrmAdmin } from '@/components/admin/crm';
@@ -116,6 +117,7 @@ const ADMIN_SECTIONS = [
     ] },
     { label: 'Traffic Analytics', tabs: [
       { id: 'visitors', label: 'Visitor analytics', icon: Globe2 },
+      { id: 'meta-ads', label: 'Meta Ads analytics', icon: Megaphone },
       { id: 'analytics', label: 'Google Analytics', icon: Activity },
     ] },
   ] },
@@ -338,7 +340,7 @@ export default function AdminPage() {
         <div className="min-w-0">
           {tab === 'overview' && <><QuickLinks onOpen={setTab} ordersToDo={ordersToDo} newMsgs={newMsgs} /><PendingConsultations onOpenOrders={() => setTab('services')} onGenerateReport={openOrderInStudio} /><Overview onOpenReportHub={() => setTab('reports-hub')} /></>}
           {tab === 'reports-hub' && <ExecutiveReport onOpenTab={(t) => setTab(t)} />}
-          {tab === 'visitors' && <VisitorAnalytics />}{tab === 'crm' && <CrmAdmin />}{tab === 'testimonials' && <TestimonialsAdmin />}{tab === 'analytics' && <AnalyticsAdmin />}{tab === 'membercare' && <MemberCareAdmin onCounts={setMemberQs} />}{tab === 'messages' && <MessagesTab onCounts={setNewMsgs} />}
+          {tab === 'visitors' && <VisitorAnalytics />}{tab === 'meta-ads' && <MetaAdsAdmin />}{tab === 'crm' && <CrmAdmin />}{tab === 'testimonials' && <TestimonialsAdmin />}{tab === 'analytics' && <AnalyticsAdmin />}{tab === 'membercare' && <MemberCareAdmin onCounts={setMemberQs} />}{tab === 'messages' && <MessagesTab onCounts={setNewMsgs} />}
           {tab === 'services' && <ServicesAdmin onGenerateReport={openOrderInStudio} />}{tab === 'queue' && <ReportQueueAdmin />}{tab === 'health' && <SiteHealth onOpen={(t) => setTab(t as TabId)} />}
           {tab === 'destiny' && <ChartReportStudio kind="destiny" preloadedOrder={preloadedOrder?.serviceCode === 'SVC_DESTINY_MATRIX' ? preloadedOrder : null} onClearPreloadedOrder={() => setPreloadedOrder(null)} />}
           {tab === 'psychomatrix' && <ChartReportStudio kind="psychomatrix" preloadedOrder={preloadedOrder?.serviceCode === 'SVC_BIRTH_CHART' ? preloadedOrder : null} onClearPreloadedOrder={() => setPreloadedOrder(null)} />}

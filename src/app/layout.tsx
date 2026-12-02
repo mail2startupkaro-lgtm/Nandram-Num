@@ -49,6 +49,7 @@ const curScript = `try{var c=document.cookie,m=c.match(/(?:^|; )mn_cur=(INR|USD)
 const langScript = `try{var d=document.documentElement,q=new URLSearchParams(location.search).get('lang'),l=q==='hi'||q==='en'?q:localStorage.getItem('lang');if(q==='hi'||q==='en')localStorage.setItem('lang',q);if(l==='hi'){d.setAttribute('data-lang','hi');d.lang='hi-IN'}else{d.setAttribute('data-lang','en')}}catch(e){}`;
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || 'GTM-NPNKXF4B';
+const META_PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID || '1477514531261423').replace(/\D/g, '');
 const gtmHeadScript = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
@@ -57,12 +58,25 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());`;
+const metaPixelScript = META_PIXEL_ID ? `if(!/^\\/(admin|888|account|dashboard|settings)(\\/|$)/.test(location.pathname)){
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${META_PIXEL_ID}');
+fbq('track', 'PageView');
+}` : '';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" className={fontVariables} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: gtmHeadScript }} />
+        {metaPixelScript && <script dangerouslySetInnerHTML={{ __html: metaPixelScript }} />}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: langScript }} />
         <script dangerouslySetInnerHTML={{ __html: curScript }} />
@@ -76,6 +90,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             width="0"
             style={{ display: 'none', visibility: 'hidden' }}
           />
+          {META_PIXEL_ID && (
+            <img
+              height="1"
+              width="1"
+              style={{ display: 'none' }}
+              src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+              alt=""
+            />
+          )}
         </noscript>
         <Providers>
           <Suspense fallback={null}>

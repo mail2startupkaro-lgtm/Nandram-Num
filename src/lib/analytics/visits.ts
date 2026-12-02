@@ -32,7 +32,15 @@ CREATE TABLE IF NOT EXISTS site_events (id bigserial PRIMARY KEY, visitor_id var
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS site_events_created_idx ON site_events (created_at)
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS site_events_session_idx ON site_events (session_id)`;
+CREATE INDEX IF NOT EXISTS site_events_session_idx ON site_events (session_id)
+--> statement-breakpoint
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS adset varchar(120)
+--> statement-breakpoint
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS ad_name varchar(120)
+--> statement-breakpoint
+ALTER TABLE site_visits ADD COLUMN IF NOT EXISTS has_fbclid boolean NOT NULL DEFAULT false
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS site_visits_meta_idx ON site_visits (is_entry, created_at, source)`;
 
 // ───────────────────────── input from the browser beacon
 const id = z.string().regex(/^[A-Za-z0-9_-]{8,40}$/);
@@ -40,7 +48,7 @@ const str = (n: number) => z.string().max(2000).optional().transform((s) => (s ?
 export const Beacon = z.discriminatedUnion('t', [
   z.object({
     t: z.literal('pv'), v: id, s: id, nv: z.boolean().optional(), en: z.boolean().optional(),
-    p: z.string().min(1).max(2000), ti: str(200), r: str(500), us: str(80), um: str(60), uc: str(120),
+    p: z.string().min(1).max(2000), ti: str(200), r: str(500), us: str(80), um: str(60), uc: str(120), ut: str(120), uco: str(120), fbc: z.boolean().optional(),
     l: str(12), tz: str(60), w: z.number().int().min(0).max(20000).optional(),
   }),
   z.object({ t: z.literal('end'), s: id, id: z.number().int().positive(), ms: z.number().int().min(0), sc: z.number().int().min(0).max(100).optional() }),
@@ -130,8 +138,8 @@ export async function recordBeacon(b: Beacon, meta: BeaconMeta, db: Db = getDb()
     const refHost = b.en ? refHostOf(b.r, ownHost?.split(':')[0] ?? null) : null;
     const channel = b.en ? channelFor(refHost, b.us, b.um) : 'Internal';
     const [row] = (await db.execute(sql`
-      insert into site_visits (visitor_id, session_id, user_id, path, title, referrer_host, source, medium, campaign, channel, country, region, city, device, browser, os, lang, tz, screen_w, is_new_visitor, is_entry)
-      values (${b.v}, ${b.s}, ${meta.userId}, ${cleanPath(b.p)}, ${b.ti ?? null}, ${refHost}, ${b.en ? (b.us ?? refHost) : null}, ${b.en ? b.um ?? null : null}, ${b.en ? b.uc ?? null : null}, ${channel},
+      insert into site_visits (visitor_id, session_id, user_id, path, title, referrer_host, source, medium, campaign, adset, ad_name, has_fbclid, channel, country, region, city, device, browser, os, lang, tz, screen_w, is_new_visitor, is_entry)
+      values (${b.v}, ${b.s}, ${meta.userId}, ${cleanPath(b.p)}, ${b.ti ?? null}, ${refHost}, ${b.en ? (b.us ?? refHost) : null}, ${b.en ? b.um ?? null : null}, ${b.en ? b.uc ?? null : null}, ${b.en ? b.ut ?? null : null}, ${b.en ? b.uco ?? null : null}, ${!!(b.en && b.fbc)}, ${channel},
         ${country}, ${region}, ${city}, ${device}, ${browser}, ${os}, ${b.l ?? null}, ${b.tz ?? null}, ${b.w ?? null}, ${!!b.nv}, ${!!b.en})
       returning id`)).rows as { id: string | number }[];
     return { id: Number(row.id) };

@@ -10,16 +10,21 @@ import { SERVICE_PAGES } from '@/lib/service-pages';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export const GET = withAdmin(async () => json({
-  seller: await getSetting('seller'),
-  themes: await getSetting('themes'),
-  prompts: await getSetting('prompts'),
-  analytics: await getSetting('analytics'),
-  offer: await getSetting('offer'),
-  telegram: await getSetting('telegram'),
-  testimonials: await getSetting('testimonials'),
-  affiliate: await getSetting('affiliate'),
-}));
+export const GET = withAdmin(async () => {
+  const metaAds = await getSetting('metaAds');
+  const mask = (t: string) => (t ? `${t.slice(0, 4)}••••${t.slice(-4)}` : '');
+  return json({
+    seller: await getSetting('seller'),
+    themes: await getSetting('themes'),
+    prompts: await getSetting('prompts'),
+    analytics: await getSetting('analytics'),
+    metaAds: { ...metaAds, accessToken: mask(metaAds.accessToken), capiToken: mask(metaAds.capiToken), hasAccessToken: !!metaAds.accessToken, hasCapiToken: !!metaAds.capiToken },
+    offer: await getSetting('offer'),
+    telegram: await getSetting('telegram'),
+    testimonials: await getSetting('testimonials'),
+    affiliate: await getSetting('affiliate'),
+  });
+});
 
 const THEME_IDS = ['royal-gold-maroon', 'cosmic-blue', 'saffron-cream', 'minimal-white'] as const;
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/).optional();
@@ -72,12 +77,36 @@ const Body = z.discriminatedUnion('key', [
       notifyAdmin: z.boolean(),
     }),
   }),
+  z.object({
+    key: z.literal('metaAds'),
+    value: z.object({
+      pixelId: z.string().trim().max(32).transform((s) => s.replace(/\D/g, '')),
+      enabled: z.boolean(),
+      trackPageViews: z.boolean(),
+      trackStandardEvents: z.boolean(),
+      adAccountId: z.string().trim().max(64),
+      accessToken: z.string().trim().max(500),
+      capiToken: z.string().trim().max(500),
+      manualSpendInr: z.number().min(0).max(50_000_000),
+    }),
+  }),
 ]);
 
 export const PUT = withAdmin(async (req) => {
   const b = Body.parse(await readJson(req));
   if (b.key === 'themes' && !b.value.enabled.includes(b.value.defaultTheme)) return json({ error: 'VALIDATION', issues: [{ path: 'defaultTheme', message: 'The default theme must be enabled.' }] }, 422);
   if (b.key === 'offer' && b.value.enabled && !(new Date(b.value.endsAt).getTime() > Date.now())) return json({ error: 'VALIDATION', issues: [{ path: 'endsAt', message: 'Set an end date in the future to switch the offer on.' }] }, 422);
+  if (b.key === 'metaAds') {
+    const existing = await getSetting('metaAds');
+    const keepIfMasked = (val: string, prev: string) => (!val || val.includes('••••') ? prev : val);
+    await setSetting('metaAds', {
+      ...b.value,
+      pixelId: b.value.pixelId || '1477514531261423',
+      accessToken: b.value.accessToken === '__CLEAR__' ? '' : keepIfMasked(b.value.accessToken, existing.accessToken),
+      capiToken: b.value.capiToken === '__CLEAR__' ? '' : keepIfMasked(b.value.capiToken, existing.capiToken),
+    });
+    return json({ ok: true });
+  }
   await setSetting(b.key, b.value as never);
   if (b.key === 'testimonials') { revalidateTag(TESTIMONIALS_TAG); revalidatePath('/', 'layout'); }
   if (b.key === 'affiliate') revalidatePath('/affiliate-program');

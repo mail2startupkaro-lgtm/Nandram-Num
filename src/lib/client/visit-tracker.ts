@@ -112,7 +112,12 @@ export async function trackVisit(pathWithQuery: string) {
       body: JSON.stringify({
         t: 'pv', v: st.vid, s: st.sid, nv: st.newVisitor, en: st.entry, p: location.pathname + location.search, ti: document.title.slice(0, 200),
         r: st.entry ? document.referrer : undefined,
-        us: st.entry ? sp.get('utm_source') ?? sp.get('ref') ?? undefined : undefined, um: st.entry ? sp.get('utm_medium') ?? undefined : undefined, uc: st.entry ? sp.get('utm_campaign') ?? undefined : undefined,
+        us: st.entry ? (sp.get('utm_source') ?? sp.get('ref') ?? (sp.get('fbclid') ? 'facebook' : undefined)) : undefined,
+        um: st.entry ? (sp.get('utm_medium') ?? (sp.get('fbclid') ? 'paid_social' : undefined)) : undefined,
+        uc: st.entry ? sp.get('utm_campaign') ?? undefined : undefined,
+        ut: st.entry ? sp.get('utm_term') ?? undefined : undefined,
+        uco: st.entry ? sp.get('utm_content') ?? undefined : undefined,
+        fbc: st.entry ? Boolean(sp.get('fbclid')) : undefined,
         l: navigator.language, tz, w: window.screen?.width,
       }),
     });

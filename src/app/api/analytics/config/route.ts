@@ -5,7 +5,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const analytics = await getSetting('analytics');
+  const [analytics, metaAds] = await Promise.all([getSetting('analytics'), getSetting('metaAds')]);
   return json({
     measurementId: analytics.measurementId || process.env.NEXT_PUBLIC_GA_ID || '',
     gtmId: analytics.gtmId || process.env.NEXT_PUBLIC_GTM_ID || 'GTM-NPNKXF4B',
@@ -15,5 +15,9 @@ export async function GET() {
     trackCheckouts: analytics.trackCheckouts,
     trackPdfDownloads: analytics.trackPdfDownloads,
     trackServices: analytics.trackServices,
+    metaPixelId: metaAds.pixelId || process.env.NEXT_PUBLIC_META_PIXEL_ID || '1477514531261423',
+    metaEnabled: metaAds.enabled,
+    metaTrackPageViews: metaAds.trackPageViews,
+    metaTrackStandardEvents: metaAds.trackStandardEvents,
   });
 }

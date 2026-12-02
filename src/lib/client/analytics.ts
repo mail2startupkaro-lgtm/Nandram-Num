@@ -31,6 +31,7 @@ function toMeta(name: string, params: Record<string, unknown>) {
   const base = svc ? { content_ids: [svc], content_type: 'product' } : {};
   if (name === 'generate_lead') trackMeta('Lead', { ...base, content_name: params.lead_magnet });
   else if (name === 'whatsapp_click') trackMeta('Contact', { ...base, content_name: params.source });
+  else if (name === 'service_inquiry' || name === 'sample_view') trackMeta('ViewContent', { ...base, content_name: svc ?? name });
   else if (name === 'begin_checkout') trackMeta('InitiateCheckout', { ...base, value: params.value, currency: params.currency, num_items: 1 });
   else if (name === 'purchase') trackMeta('Purchase', { ...base, value: params.value, currency: params.currency, num_items: 1 }, params.transaction_id as string | undefined);
 }

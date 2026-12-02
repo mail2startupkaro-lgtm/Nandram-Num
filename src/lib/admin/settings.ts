@@ -17,6 +17,16 @@ export interface AnalyticsSettings {
   trackPdfDownloads: boolean;
   trackServices: boolean;
 }
+export interface MetaAdsSettings {
+  pixelId: string;
+  enabled: boolean;
+  trackPageViews: boolean;
+  trackStandardEvents: boolean;
+  adAccountId: string;
+  accessToken: string;
+  capiToken: string;
+  manualSpendInr: number;
+}
 /** Limited-time offer shown on /services and the service pages. Counts down to a REAL end date set by the owner; never resets. */
 export interface OfferSettings { enabled: boolean; endsAt: string; labelEn: string; labelHi: string }
 
@@ -62,6 +72,16 @@ export const SETTING_DEFAULTS = {
     trackPdfDownloads: true,
     trackServices: true,
   } as AnalyticsSettings,
+  metaAds: {
+    pixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID || '1477514531261423',
+    enabled: true,
+    trackPageViews: true,
+    trackStandardEvents: true,
+    adAccountId: process.env.META_AD_ACCOUNT_ID || '',
+    accessToken: process.env.META_ACCESS_TOKEN || '',
+    capiToken: process.env.META_CAPI_TOKEN || '',
+    manualSpendInr: 0,
+  } as MetaAdsSettings,
   offer: { enabled: false, endsAt: '', labelEn: 'Limited-time offer', labelHi: 'सीमित समय का ऑफ़र' } as OfferSettings,
   telegram: {
     enabled: Boolean(process.env.TELEGRAM_BOT_TOKEN),

@@ -2,38 +2,107 @@
 
 import * as React from 'react';
 import { usePathname } from 'next/navigation';
+import { trackMeta } from '@/lib/client/analytics';
 
 /**
- * Meta (Facebook / Instagram) Pixel for Meta Ads. Switched on by NEXT_PUBLIC_META_PIXEL_ID (Vercel → Environment
- * Variables); without it nothing loads. Sends PageView on every page, including client-side navigation.
- * Standard events (Lead, Contact, InitiateCheckout, Purchase, ViewContent) come from lib/client/analytics.ts.
- * Never on admin / account screens.
+ * Meta (Facebook / Instagram) Pixel for Meta Ads (default ID: 1477514531261423, overridable via NEXT_PUBLIC_META_PIXEL_ID
+ * or Admin → Meta Ads Analytics). Initial PageView fires from RootLayout `<head>`; this component handles client-side
+ * Next.js route changes and ViewContent events cleanly without double-counting the initial load. Never runs on admin/account routes.
  */
-const PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID || '').replace(/\D/g, '');
+const DEFAULT_PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID || '1477514531261423').replace(/\D/g, '');
 const PRIVATE = /^\/(admin|888|account|dashboard|settings)(\/|$)/;
+
+const SERVICE_PATHS = [
+  'complete-life-report',
+  'name-correction',
+  'lo-shu-grid-analysis',
+  'lucky-mobile-number',
+  'baby-name-numerology',
+  'couple-compatibility-report',
+  'business-name-numerology',
+  'business-numerology-report',
+  'business-compatibility-report',
+  'personal-year-consultancy',
+  'signature-analysis',
+  'destiny-matrix-analysis',
+  'pythagorean-birth-chart',
+  'reading',
+  'services',
+  'pricing',
+];
 
 type Fbq = ((...args: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue: unknown[]; push: unknown; loaded: boolean; version: string };
 
-function install() {
-  const w = window as unknown as { fbq?: Fbq; _fbq?: Fbq };
-  if (w.fbq) return;
-  const n = function (...args: unknown[]) { if (n.callMethod) n.callMethod(...args); else n.queue.push(args); } as Fbq;
-  n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
-  w.fbq = n; w._fbq = n;
+function ensurePixelInstalled(pixelId: string): boolean {
+  const w = window as unknown as { fbq?: Fbq; _fbq?: Fbq; __mnPixelInit?: string };
+  if (w.fbq) {
+    if (pixelId && pixelId !== DEFAULT_PIXEL_ID && w.__mnPixelInit !== pixelId) {
+      w.fbq('init', pixelId);
+      w.__mnPixelInit = pixelId;
+    }
+    return true;
+  }
+  const n = function (...args: unknown[]) {
+    if (n.callMethod) n.callMethod(...args);
+    else n.queue.push(args);
+  } as Fbq;
+  n.push = n;
+  n.loaded = true;
+  n.version = '2.0';
+  n.queue = [];
+  w.fbq = n;
+  w._fbq = n;
   const s = document.createElement('script');
   s.async = true;
   s.src = 'https://connect.facebook.net/en_US/fbevents.js';
   document.head.appendChild(s);
-  n('init', PIXEL_ID);
+  n('init', pixelId);
+  w.__mnPixelInit = pixelId;
+  return false;
 }
 
 export function MetaPixel() {
   const pathname = usePathname();
   const last = React.useRef<string | null>(null);
+  const [cfg, setCfg] = React.useState<{ pixelId: string; enabled: boolean; trackPageViews: boolean; trackStandardEvents: boolean }>({
+    pixelId: DEFAULT_PIXEL_ID,
+    enabled: true,
+    trackPageViews: true,
+    trackStandardEvents: true,
+  });
+
   React.useEffect(() => {
-    if (!PIXEL_ID || !pathname || PRIVATE.test(pathname) || last.current === pathname) return;
+    fetch('/api/analytics/config')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { metaPixelId?: string; metaEnabled?: boolean; metaTrackPageViews?: boolean; metaTrackStandardEvents?: boolean } | null) => {
+        if (!d) return;
+        setCfg({
+          pixelId: (d.metaPixelId || DEFAULT_PIXEL_ID).replace(/\D/g, '') || DEFAULT_PIXEL_ID,
+          enabled: d.metaEnabled ?? true,
+          trackPageViews: d.metaTrackPageViews ?? true,
+          trackStandardEvents: d.metaTrackStandardEvents ?? true,
+        });
+      })
+      .catch(() => {});
+  }, []);
+
+  React.useEffect(() => {
+    if (!cfg.enabled || !cfg.pixelId || !pathname || PRIVATE.test(pathname) || last.current === pathname) return;
+    const prev = last.current;
     last.current = pathname;
-    try { install(); window.fbq?.('track', 'PageView'); } catch { /* never block the page */ }
-  }, [pathname]);
+    try {
+      const alreadyLoaded = ensurePixelInstalled(cfg.pixelId);
+      if (cfg.trackPageViews && (prev !== null || !alreadyLoaded)) {
+        window.fbq?.('track', 'PageView');
+      }
+      const seg = pathname.replace(/^\/+|\/+$/g, '').split('/')[0] ?? '';
+      if (cfg.trackStandardEvents && SERVICE_PATHS.includes(seg)) {
+        trackMeta('ViewContent', { content_name: seg, content_type: 'product' });
+      }
+    } catch {
+      /* never block the page */
+    }
+  }, [pathname, cfg]);
+
   return null;
 }
