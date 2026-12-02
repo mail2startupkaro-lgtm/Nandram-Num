@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_PLANS, getPlanPrices } from '@/lib/billing/plans';
 import { DEFAULT_MEMBER_QUESTION_LIMIT, isMemberPlanCode, MEMBER_ANNUAL_CODE, MEMBER_EXPERT_NAME } from '@/lib/member-care/constants';
 import { buildMemberAnnualGuidance } from '@/lib/member-care/guidance';
+import { runRulesAgent } from '@/lib/member-care/agent';
 import { isActiveMemberSub, memberQuestionLimitFromPlan, summarizeMemberSub } from '@/lib/member-care/store';
 
 describe('Member-Wise Annual Numerology Care', () => {
@@ -100,5 +101,65 @@ describe('Member-Wise Annual Numerology Care', () => {
     expect(g.familySync[0].name).toBe('Meera Sharma');
     expect(g.familySync[0].harmony).toBeGreaterThanOrEqual(0);
     expect(g.familySync[0].harmony).toBeLessThanOrEqual(100);
+  });
+
+  it('builds 365-day Good/Bad Numerology Calendar, Manifestation Guide, Reminders & Rules-Based Assistant', () => {
+    const member = { id: 'p1', fullName: 'Aarav Sharma', dob: '1992-05-15', gender: 'male' as const, relation: 'self' };
+    const spouse = { id: 'p2', fullName: 'Meera Sharma', dob: '1994-11-06', gender: 'female' as const, relation: 'spouse' };
+    const g = buildMemberAnnualGuidance(member, [member, spouse], '2026-12-02');
+
+    // Full 365-day calendar
+    expect(g.numerologyCalendar.days).toHaveLength(365);
+    expect(g.numerologyCalendar.days[0].iso).toBe('2026-12-01');
+    const { goodDays, moderateDays, badDays } = g.numerologyCalendar.summary;
+    expect(goodDays + moderateDays + badDays).toBe(365);
+    expect(goodDays).toBeGreaterThan(0);
+
+    // Manifestation guide
+    expect(g.manifestationGuide.archetype.en.length).toBeGreaterThan(5);
+    expect(g.manifestationGuide.affirmation.en.length).toBeGreaterThan(10);
+    expect(g.manifestationGuide.dailySteps).toHaveLength(3);
+    expect(g.manifestationGuide.peakDates.length).toBeGreaterThan(0);
+
+    // Automated reminders
+    expect(g.reminders.length).toBeGreaterThanOrEqual(4);
+    expect(g.reminders.some((r) => r.kind === 'today')).toBe(true);
+    expect(g.reminders.some((r) => r.kind === 'cycle')).toBe(true);
+
+    // Rules-Based Personal Numerologist Assistant across intents
+    const baseAgent = {
+      member,
+      asOfIso: g.asOf,
+      moolank: g.member.moolank,
+      bhagyank: g.member.bhagyank,
+      kua: g.member.kua,
+      personalYear: g.personalYearGuidance.personalYear,
+      personalMonth: g.monthlyGuidance.current.personalMonth,
+      missingNumbers: g.member.loShuMissing,
+      calendarDays: g.numerologyCalendar.days,
+      manifestation: g.manifestationGuide,
+      familySync: g.familySync,
+      missingRemedies: g.helpAndTips.missingRemedies,
+    };
+
+    const dateCheck = runRulesAgent({ ...baseAgent, query: 'Is 15 Dec 2026 good or bad for me?' });
+    expect(dateCheck.intent).toBe('date_check');
+    expect(dateCheck.dates[0].iso).toBe('2026-12-15');
+
+    const workStart = runRulesAgent({ ...baseAgent, query: 'Best date to start new business', workCategory: 'business' });
+    expect(workStart.intent).toBe('work_start');
+    expect(workStart.dates.length).toBeGreaterThan(0);
+
+    const manifest = runRulesAgent({ ...baseAgent, query: 'Give my daily manifestation ritual' });
+    expect(manifest.intent).toBe('manifestation');
+    expect(manifest.actionSteps).toHaveLength(3);
+
+    const remedy = runRulesAgent({ ...baseAgent, query: 'Remedies for obstacles and weak numbers' });
+    expect(remedy.intent).toBe('remedy');
+    expect(remedy.remedy.en.length).toBeGreaterThan(10);
+
+    const fam = runRulesAgent({ ...baseAgent, query: 'Tell me about marriage and family harmony' });
+    expect(fam.intent).toBe('relationship_family');
+    expect(fam.answer.en).toContain('Meera Sharma');
   });
 });

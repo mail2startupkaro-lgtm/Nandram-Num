@@ -12,7 +12,7 @@ export const DEFAULT_PLANS: (typeof plans.$inferInsert)[] = [
   { code: 'PACK5', name: '5 Report Credits', description: 'Five full reports – for families or occasional consultations.', pricePaise: 1_99_900, intervalDays: null, credits: 5, features: { ...CREDIT_FEATURES, mrpPaise: 4_99_500 }, sort: 2 },
   { code: 'PRO_MONTHLY', name: 'Pro Monthly', description: 'For consultants: unlimited reports, white-label PDFs, bulk import/export, share links.', pricePaise: 2_49_900, intervalDays: 30, credits: 0, features: { ...PRO_FEATURES, mrpPaise: 4_99_900 }, sort: 3 },
   { code: 'PRO_YEARLY', name: 'Pro Yearly', description: 'Everything in Pro Monthly, billed yearly (two months free).', pricePaise: 24_99_900, intervalDays: 365, credits: 0, features: { ...PRO_FEATURES, mrpPaise: 59_98_800 }, sort: 4 },
-  { code: 'MEMBER_ANNUAL', name: 'Member Annual Numerology Care', description: 'Member-wise 1-year subscription: Work Start Muhurta Planner, Monthly & Personal Year Guidance, Lucky Remedies, Kua Vastu & 12 personal Q&A answered by Acharya Prashant.', pricePaise: 99_900, intervalDays: 365, credits: 0, features: { ...FREE_FEATURES, mrpPaise: 2_49_900, usdCents: 29_00, usdMrpCents: 59_00, questionLimit: 12 }, sort: 5 },
+  { code: 'MEMBER_ANNUAL', name: 'Member Annual Numerology Care', description: 'Member-wise 1-year subscription: 365-Day Good/Bad Numerology Calendar, Work Start Muhurta Planner, Manifestation Guide, Reminders, Remedies, Rules-Based Personal Numerologist Assistant & 12 expert Q&As.', pricePaise: 99_900, intervalDays: 365, credits: 0, features: { ...FREE_FEATURES, mrpPaise: 2_49_900, usdCents: 29_00, usdMrpCents: 59_00, questionLimit: 12 }, sort: 5 },
 ];
 
 let seeded = false;

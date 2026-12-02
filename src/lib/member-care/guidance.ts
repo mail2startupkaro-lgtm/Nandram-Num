@@ -24,6 +24,12 @@ import {
 import { NUMBER_PLANET, PLANETS } from '@/lib/numerology/data/planets';
 import { KUA_DIRECTIONS } from '@/lib/numerology/data/tables';
 import { WORK_CATEGORIES, type WorkCategory } from './constants';
+import {
+  buildAnnualCalendar,
+  buildAutomatedReminders,
+  buildManifestationGuide,
+  runRulesAgent,
+} from './agent';
 
 export interface BiText {
   en: string;
@@ -483,8 +489,28 @@ export function buildMemberAnnualGuidance(
       };
     });
 
+  const asOfIso = toIso(asOf);
+  const numerologyCalendar = buildAnnualCalendar(member, asOf, 365);
+  const manifestationGuide = buildManifestationGuide(member, m, b, k, asOfIso, numerologyCalendar.days);
+  const reminders = buildAutomatedReminders(member, dob, m, b, asOf, numerologyCalendar.days);
+  const assistantBrief = runRulesAgent({
+    member,
+    asOfIso,
+    moolank: m,
+    bhagyank: b,
+    kua: k,
+    personalYear: pyNow,
+    personalMonth: pmNow,
+    missingNumbers: chart.loShu.missing,
+    calendarDays: numerologyCalendar.days,
+    manifestation: manifestationGuide,
+    familySync,
+    missingRemedies,
+    query: 'daily brief',
+  });
+
   return {
-    asOf: toIso(asOf),
+    asOf: asOfIso,
     member: {
       id: member.id,
       name: member.fullName,
@@ -547,6 +573,10 @@ export function buildMemberAnnualGuidance(
     },
     luckyIdentifiers,
     familySync,
+    numerologyCalendar,
+    manifestationGuide,
+    reminders,
+    assistantBrief,
   };
 }
 

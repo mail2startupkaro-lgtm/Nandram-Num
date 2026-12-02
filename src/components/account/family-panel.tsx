@@ -23,7 +23,7 @@ const EMPTY: Form = { relation: 'spouse', fullName: '', gender: 'male', dob: '',
 const T = {
   en: {
     title: 'My family & Annual Numerology Care',
-    sub: 'Manage family profiles and unlock a dedicated Annual Numerology Subscription per member: Work Start Planning, Monthly & Personal Year Guidance, Remedies & Q&A by Acharya Prashant.',
+    sub: 'Manage family profiles and unlock a dedicated Automated Annual Numerology Package per member: 365-Day Good/Bad Calendar, Work Start Planner, Manifestation & Remedies, Reminders & Rules-Based Numerologist Assistant + Q&A.',
     add: 'Add family member', edit: 'Edit', del: 'Remove', save: 'Save', cancel: 'Cancel', reading: 'Get a reading',
     none: 'No one saved yet. Add yourself or family members here to get readings and unlock Member Annual Numerology Care.',
     relation: 'Relation', name: 'Full name (English letters)', gender: 'Gender', male: 'Male', female: 'Female', dob: 'Date of birth',
@@ -35,7 +35,7 @@ const T = {
   },
   hi: {
     title: 'मेरा परिवार एवं वार्षिक अंकज्योतिष पैकेज',
-    sub: 'परिवार के सदस्यों का विवरण सहेजें और प्रत्येक सदस्य के लिए वार्षिक सदस्यता अनलॉक करें: कार्य शुभारंभ योजना, मासिक व व्यक्तिगत वर्ष मार्गदर्शन, उपाय और आचार्य प्रशांत से प्रश्न-उत्तर।',
+    sub: 'परिवार के सदस्यों का विवरण सहेजें और प्रत्येक सदस्य के लिए स्वचालित वार्षिक अंकज्योतिष पैकेज अनलॉक करें: 365-दिन शुभ-अशुभ कैलेंडर, कार्य शुभारंभ योजना, मेनिफेस्टेशन गाइड, रिमाइंडर, उपाय और नियम-आधारित पर्सनल असिस्टेंट।',
     add: 'परिवार का सदस्य जोड़ें', edit: 'बदलें', del: 'हटाएं', save: 'सहेजें', cancel: 'रद्द करें', reading: 'रीडिंग लें',
     none: 'अभी कोई सहेजा नहीं गया। रीडिंग व सदस्य-वार वार्षिक पैकेज के लिए यहाँ परिवार के सदस्य जोड़ें।',
     relation: 'संबंध', name: 'पूरा नाम (अंग्रेज़ी अक्षरों में)', gender: 'लिंग', male: 'पुरुष', female: 'महिला', dob: 'जन्म तिथि',
@@ -116,8 +116,8 @@ export function FamilyPanel() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold/30 bg-gold/5 px-3.5 py-2.5 text-xs">
           <span>
             <strong className="text-gold">{hi ? 'सदस्य-वार वार्षिक पैकेज:' : 'Member Annual Care Package:'}</strong>{' '}
-            {hi ? `कार्य शुभारंभ मुहूर्त, मासिक व वार्षिक मार्गदर्शन, उपाय + आचार्य प्रशांत से ${plan.questionLimit} प्रश्न`
-              : `Work Start Planning, Monthly & Personal Year Guidance, Remedies + ${plan.questionLimit} Q&A by Acharya Prashant`}
+            {hi ? `365-दिन शुभ-अशुभ कैलेंडर, कार्य शुभारंभ, मेनिफेस्टेशन, रिमाइंडर व पर्सनल असिस्टेंट + आचार्य प्रशांत से ${plan.questionLimit} प्रश्न`
+              : `365-Day Good/Bad Calendar, Work Start Planner, Manifestation, Reminders & Automated Assistant + ${plan.questionLimit} Expert Q&As`}
           </span>
           <span className="font-semibold text-gold">
             <span className="mr-1.5 font-normal text-muted-foreground line-through">{formatMoney(plan.price.real, plan.price.currency)}</span>

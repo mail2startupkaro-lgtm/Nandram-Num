@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import {
-  Calendar, CheckCircle2, Compass, Crown, HelpCircle, Lock, MessageSquare,
+  Bell, Bot, Calendar, CheckCircle2, Compass, Crown, HelpCircle, Lock, MessageSquare,
   Send, Sparkles, Sun, Users, X,
 } from 'lucide-react';
 import { useApp } from '@/components/layout/providers';
@@ -24,6 +24,7 @@ import {
 import type { MemberAnnualGuidance } from '@/lib/member-care/guidance';
 import type { MemberSubSummary } from '@/lib/member-care/store';
 import type { PersonLite } from '@/lib/reading/intake';
+import { ManifestRemindersTab, NumerologyCalendarTab, PersonalAssistantTab } from './member-care-views';
 import { cn } from '@/lib/utils';
 
 type MemberPerson = PersonLite & { id: string; updatedAt?: string };
@@ -92,12 +93,12 @@ async function confirmCashfree(orderId: string, tries = 6): Promise<'paid' | 'pe
 }
 
 const FEATURES_LIST = [
-  { en: 'Daily Numerology Help & Remedies (Lo Shu + Lucky Colours + Mantra)', hi: 'दैनिक अंकज्योतिष सहायता व उपाय (लो शू + शुभ रंग + मंत्र)' },
-  { en: 'Work Start Muhurta Planner (Next 45 Days + Avoid Dates)', hi: 'कार्य शुभारंभ मुहूर्त योजना (आगामी 45 दिन + वर्जित तिथियाँ)' },
-  { en: 'Monthly Guidance (Personal Month Focus & Caution)', hi: 'मासिक मार्गदर्शन (व्यक्तिगत माह लक्ष्य व सावधानी)' },
-  { en: 'Personal Year Forecast (Birthday-to-Birthday 9-Year Cycle)', hi: 'व्यक्तिगत वर्ष मार्गदर्शन (जन्मदिन-से-जन्मदिन 9-वर्ष चक्र)' },
-  { en: 'Limited Personal Questions Answered by Acharya Prashant', hi: 'आचार्य प्रशांत द्वारा सीमित व्यक्तिगत प्रश्नों के उत्तर' },
-  { en: 'Kua Vastu Desk Direction + Family Harmony Sync', hi: 'कुआ वास्तु दिशा + परिवार सामंजस्य मिलान' },
+  { en: '365-Day Individual Numerology Calendar (Good Days, Caution Days & .ics Sync)', hi: '365-दिन व्यक्तिगत अंकज्योतिष कैलेंडर (शुभ दिन, सावधानी दिन व .ics रिमाइंडर)' },
+  { en: 'Best Work Start Muhurta Planner (Business, Job, Finance, Property, Contracts)', hi: 'सर्वश्रेष्ठ कार्य शुभारंभ मुहूर्त योजना (व्यापार, नौकरी, धन, संपत्ति, अनुबंध)' },
+  { en: 'Automated Rules-Based Personal Numerologist Assistant (Unlimited Instant Q&A)', hi: 'स्वचालित व्यक्तिगत अंकज्योतिष सहायक (नियम-आधारित असीमित त्वरित उत्तर)' },
+  { en: 'Manifestation Blueprint, Daily Reminders, Lo Shu Remedies & Affirmations', hi: 'मेनिफेस्टेशन गाइड, स्वचालित रिमाइंडर, लो शू उपाय व दैनिक संकल्प' },
+  { en: 'Monthly & Birthday-to-Birthday Personal Year Roadmap (9-Year Forecast)', hi: 'मासिक व जन्मदिन-से-जन्मदिन व्यक्तिगत वर्ष मार्गदर्शन (9-वर्षीय चक्र)' },
+  { en: 'Limited Personal Questions Answered Personally by Acharya Prashant + Vastu Sync', hi: 'आचार्य प्रशांत द्वारा व्यक्तिगत प्रश्नों के उत्तर + कुआ वास्तु व परिवार मिलान' },
 ];
 
 export function MemberSubscribeModal({
@@ -296,7 +297,7 @@ export function MemberSubscribeModal({
   );
 }
 
-type HubTab = 'tips' | 'work' | 'monthly' | 'year' | 'qa' | 'extra';
+type HubTab = 'calendar' | 'assistant' | 'manifest' | 'tips' | 'work' | 'monthly' | 'year' | 'qa' | 'extra';
 
 export function MemberCareDrawer({
   person,
@@ -315,8 +316,9 @@ export function MemberCareDrawer({
   const hi = lang === 'hi';
   const L = (en: string, h: string) => (hi ? h : en);
 
-  const [tab, setTab] = React.useState<HubTab>('tips');
+  const [tab, setTab] = React.useState<HubTab>('calendar');
   const [workCat, setWorkCat] = React.useState<WorkCategory>('business');
+  const [assistantDate, setAssistantDate] = React.useState<string | null>(null);
   const [data, setData] = React.useState<MemberHubData | null>(null);
   const [locked, setLocked] = React.useState(!initialSub.subscribed);
   const [err, setErr] = React.useState<string | null>(null);
@@ -380,12 +382,15 @@ export function MemberCareDrawer({
   }
 
   const TABS: { id: HubTab; en: string; hi: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'tips', en: 'Help & Tips', hi: 'उपाय व टिप्स', icon: Sparkles },
-    { id: 'work', en: 'Work Start Plan', hi: 'कार्य शुभारंभ', icon: Calendar },
+    { id: 'calendar', en: 'Good / Bad Calendar', hi: 'शुभ-अशुभ कैलेंडर', icon: Calendar },
+    { id: 'assistant', en: 'Personal Assistant', hi: 'पर्सनल असिस्टेंट', icon: Bot },
+    { id: 'manifest', en: 'Manifest & Reminders', hi: 'संकल्प व रिमाइंडर', icon: Bell },
+    { id: 'work', en: 'Work Start Plan', hi: 'कार्य शुभारंभ', icon: CheckCircle2 },
+    { id: 'tips', en: 'Remedies & Tips', hi: 'उपाय व टिप्स', icon: Sparkles },
     { id: 'monthly', en: 'Monthly Guide', hi: 'मासिक मार्गदर्शन', icon: Sun },
     { id: 'year', en: 'Personal Year', hi: 'व्यक्तिगत वर्ष', icon: Crown },
-    { id: 'qa', en: `Ask ${MEMBER_EXPERT_NAME}`, hi: `${MEMBER_EXPERT_NAME} से पूछें`, icon: MessageSquare },
     { id: 'extra', en: 'Vastu & Family', hi: 'वास्तु व परिवार', icon: Compass },
+    { id: 'qa', en: `Ask ${MEMBER_EXPERT_NAME}`, hi: `${MEMBER_EXPERT_NAME} से पूछें`, icon: MessageSquare },
   ];
 
   const sub = data?.subscription ?? initialSub;
@@ -482,6 +487,33 @@ export function MemberCareDrawer({
                   </button>
                 ))}
               </div>
+
+              {/* 0A. INDIVIDUAL NUMEROLOGY CALENDAR (GOOD / BAD DAYS) */}
+              {tab === 'calendar' && (
+                <NumerologyCalendarTab
+                  memberName={person.fullName}
+                  g={g}
+                  onAskAboutDate={(iso) => {
+                    setAssistantDate(iso);
+                    setTab('assistant');
+                  }}
+                />
+              )}
+
+              {/* 0B. AUTOMATED RULES-BASED PERSONAL NUMEROLOGIST ASSISTANT */}
+              {tab === 'assistant' && (
+                <PersonalAssistantTab
+                  profileId={person.id}
+                  g={g}
+                  prefillDate={assistantDate}
+                  onClearPrefillDate={() => setAssistantDate(null)}
+                />
+              )}
+
+              {/* 0C. MANIFESTATION GUIDE & AUTOMATED REMINDERS */}
+              {tab === 'manifest' && (
+                <ManifestRemindersTab memberName={person.fullName} g={g} />
+              )}
 
               {/* 1. HELP & TIPS */}
               {tab === 'tips' && (
