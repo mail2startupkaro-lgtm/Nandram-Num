@@ -10,20 +10,23 @@ const base = { fullName: 'Rahul Sharma', dob: '1990-08-14', gender: 'male' as co
 
 describe('Advanced mobile number analysis with DOB', () => {
   it('hand-checked example: 14-08-1990 with 98765 43210', () => {
-    // Moolank 1+4 = 5 · Bhagyank 1+4+0+8+1+9+9+0 = 32 → 5 · mobile 9+8+7+6+5+4+3+2+1+0 = 45 → 9 (neutral to 5)
+    // Moolank 1+4 = 5 · Bhagyank 1+4+0+8+1+9+9+0 = 32 → 5 · mobile 9+8+7+6+5+4+3+2+1+0 = 45 → 9 (neutral to 5 in House method)
     const r = analyseMobileAdvanced(base);
     expect(r.core.moolank.value).toBe(5);
     expect(r.core.bhagyank.value).toBe(5);
     expect(r.mobile.total).toMatchObject({ compound: 45, single: 9, category: 'favourable' });
     expect(r.mobile.relB).toBe('neutral');
-    // 9-8, 8-7 and 4-3 are mutual enemies in the house table; no hard malefic pairs
-    expect(r.mobile.conflict).toEqual(['98', '87', '43']);
-    expect(r.mobile.malefic).toEqual([]);
-    // last four 3+2+1+0 = 6, a friend of 5
+    // House-method pairs: 98, 87 are bad (-15 each); 65, 54, 32, 21 are good (+8 each); 76, 43, 10 are neutral
+    expect(r.mobile.malefic).toEqual(['98', '87']);
+    expect(r.mobile.conflict).toEqual([]);
+    // last four 3+2+1+0 = 6, friend to 5 in comboRelation ('5-6')
     expect(r.mobile.last4).toMatchObject({ digits: '3210', single: 6, relationWithBhagyank: 'friend' });
     expect(r.checks).toHaveLength(10);
     expect(r.checks.find((c) => c.id === 'lastDigit')?.status).toBe('warn'); // ends in 0
-    expect(r.score).toBe(66);
+    // 65 + 4*8 - 2*15 + 0 (root 9) + 6 (compound 45) - 8 (last 0) = 65; all 6 combo checks pass
+    expect(r.score).toBe(65);
+    expect(r.combo.score).toBe(65);
+    expect(r.combo.goodCombo).toBe(true);
     expect(r.verdict).toBe('good');
     expect(r.months).toHaveLength(12);
     expect(r.months.every((m) => m.good === r.blueprint.idealTotals.includes(m.personalMonth))).toBe(true);
@@ -44,6 +47,8 @@ describe('Advanced mobile number analysis with DOB', () => {
     const top = Math.max(...r.comparison.map((x) => x.score));
     expect(r.comparison[0].score).toBe(top);
     expect(r.comparison.filter((x) => x.best).every((x) => x.score === top)).toBe(true);
+    // Current row in comparison must match the report's main combo score
+    expect(r.comparison.find((x) => x.current)?.score).toBe(r.combo.score);
   });
 
   it('rejects bad input with clear errors', () => {

@@ -603,6 +603,22 @@ export function comboRemedyPlanets(r: Pick<MobileComboResult, 'root' | 'rootClas
   return order.slice(0, 4);
 }
 
+export type MobileComboCoreResult = Omit<MobileComboResult, 'endings' | 'advice' | 'patterns'> & {
+  advice: ComboAdvice;
+};
+
+/** Fast House-method mobile analysis without brute-forcing 10k endings / 25k patterns (for calculators, comparisons & complete reports). */
+export function analyseMobileComboCore(number: string, birth: number | null = null, destiny: number | null = null): MobileComboCoreResult {
+  const n = number.replace(/\D/g, '');
+  if (n.length !== 10) throw new Error('need 10 digits');
+  const core = analyseCore(n, birth, destiny);
+  const remedyPlanets = comboRemedyPlanets(core);
+  const advice: ComboAdvice = core.goodCombo
+    ? (core.score >= 75 ? 'keep' : 'keep_remedies')
+    : 'change';
+  return { ...core, advice, remedyPlanets };
+}
+
 export function analyseMobileCombo(number: string, birth: number | null = null, destiny: number | null = null): MobileComboResult {
   const n = number.replace(/\D/g, '');
   if (n.length !== 10) throw new Error('need 10 digits');

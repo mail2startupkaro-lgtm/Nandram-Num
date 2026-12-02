@@ -37,9 +37,9 @@ describe('sample reports match the engine', () => {
     const n = analyseName({ fullName: N.riya.name }, N.riya.moolank, N.riya.bhagyank);
     expect([n.chaldean.nameNumber.compound, n.chaldean.nameNumber.single, n.compatibilityScore]).toEqual([N.riya.nameCompound, N.riya.nameSingle, N.riya.nameScore]);
     const m = analyseMobile(N.riya.mobile, { moolank: N.riya.moolank, bhagyank: N.riya.bhagyank, missingNumbers: N.riya.missing });
-    expect([m.total.compound, m.total.single, m.score, m.relationWithBhagyank]).toEqual([N.riya.mobileCompound, N.riya.mobileSingle, N.riya.mobileScore, 'enemy']);
-    expect(m.conflictPairs).toEqual(['98', '87', '43']);
-    expect(m.suggestion.idealTotals).toEqual([1, 3, 5, 6, 7]);
+    expect([m.total.compound, m.total.single, m.score, m.relationWithBhagyank]).toEqual([N.riya.mobileCompound, N.riya.mobileSingle, N.riya.mobileScore, 'neutral']);
+    expect(m.maleficPairs).toEqual(['98', '87']);
+    expect(m.suggestion.idealTotals).toEqual([1, 3, 5, 6]);
   });
 
   it('Rahul – name correction', () => {

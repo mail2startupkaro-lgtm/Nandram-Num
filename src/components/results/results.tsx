@@ -211,10 +211,11 @@ export function Results({ result, narrative, onNarrative, onEdit, onNew, onSave,
             <Gauge value={mobile.score} label={T(mobile.verdict)} sub={`${t.preview.mobileTotal} ${mobile.total.compound}/${mobile.total.single}`} />
             <div className="space-y-4 text-sm">
               <div className="flex flex-wrap gap-2">
+                {mobile.combo && <Badge tone={mobile.combo.goodCombo ? 'good' : 'bad'}>{mobile.combo.goodCombo ? (hi ? 'शुभ कॉम्बिनेशन' : 'Good combination') : (hi ? 'ग़लत कॉम्बिनेशन' : 'Wrong combination')}</Badge>}
                 <Badge tone={relTone(mobile.relationWithMoolank)}>{t.preview.moolank}: {rel(mobile.relationWithMoolank)}</Badge>
                 <Badge tone={relTone(mobile.relationWithBhagyank)}>{t.preview.bhagyank}: {rel(mobile.relationWithBhagyank)}</Badge>
                 <Badge>{t.r.last4}: {mobile.last4.digits} → {mobile.last4.single}</Badge>
-                {mobile.zeroCount > 0 && <Badge tone={mobile.zeroCount >= 3 ? 'bad' : 'default'}>0 × {mobile.zeroCount}</Badge>}
+                {mobile.zeroCount > 0 && <Badge tone={mobile.zeroCount >= 2 ? 'bad' : 'default'}>0 × {mobile.zeroCount}</Badge>}
               </div>
               {isFree ? (
                 <div className="relative overflow-hidden rounded-xl border border-gold/30 bg-gold/5 p-4 text-center">
@@ -242,14 +243,14 @@ export function Results({ result, narrative, onNarrative, onEdit, onNew, onSave,
                     <div className="flex flex-wrap gap-1.5">
                       {mobile.pairs.map((p) => (
                         <span key={p.position} title={T(p.kind)} className={cn('num-badge rounded px-2 py-1 text-sm font-semibold',
-                          p.kind === 'malefic' ? 'bg-danger/20 text-danger' : p.kind === 'conflict' ? 'bg-warning/20 text-warning' : p.kind === 'supportive' ? 'bg-success/20 text-success' : 'bg-muted')}>{p.pair}</span>
+                          p.kind === 'malefic' ? 'bg-danger/20 text-danger' : p.kind === 'supportive' ? 'bg-success/20 text-success' : 'bg-muted')}>{p.pair}</span>
                       ))}
                     </div>
                   </div>
                   {mobile.missingNumbersFilled.length > 0 && <p>{t.r.fills}: <b>{mobile.missingNumbersFilled.join(', ')}</b></p>}
                   <Callout kind="advice" title={t.r.idealTotals}>
                     <p><b>{mobile.suggestion.idealTotals.join(', ')}</b> · {mobile.suggestion.idealCompounds.slice(0, 8).join(', ')}</p>
-                    <p className="mt-1 text-muted-foreground">✓ {mobile.suggestion.favourableDigitPairs.slice(0, 10).join(' ')} · ✗ {mobile.suggestion.avoidPairs.join(' ')}</p>
+                    <p className="mt-1 text-muted-foreground">✓ {mobile.suggestion.favourableDigitPairs.slice(0, 10).join(' ')} · ✗ {mobile.suggestion.avoidPairs.slice(0, 10).join(' ')}</p>
                   </Callout>
                 </>
               )}

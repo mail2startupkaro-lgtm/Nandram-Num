@@ -28,50 +28,107 @@
     {
       "position": 1,
       "pair": "98",
-      "kind": "neutral"
+      "kind": "malefic",
+      "last4": false,
+      "points": -15,
+      "en": "Conflicts, injuries, BP issues",
+      "hi": "विवाद, चोट, BP की समस्या",
+      "remEn": "Hanuman puja on Tuesday and Saturday; donate red lentils.",
+      "remHi": "मंगलवार और शनिवार को हनुमान पूजा; मसूर दाल का दान करें।"
     },
     {
       "position": 2,
       "pair": "87",
-      "kind": "neutral"
+      "kind": "malefic",
+      "last4": false,
+      "points": -15,
+      "en": "Delays, isolation, low luck",
+      "hi": "देरी, अकेलापन, भाग्य का कम साथ",
+      "remEn": "Donate black sesame on Saturdays; Ganesha puja.",
+      "remHi": "शनिवार को काले तिल का दान; गणेश पूजा।"
     },
     {
       "position": 3,
       "pair": "76",
-      "kind": "neutral"
+      "kind": "neutral",
+      "last4": false,
+      "points": 0,
+      "en": "Balanced – no strong effect",
+      "hi": "संतुलित – कोई तेज़ असर नहीं",
+      "remEn": "",
+      "remHi": ""
     },
     {
       "position": 4,
       "pair": "65",
-      "kind": "supportive"
+      "kind": "supportive",
+      "last4": false,
+      "points": 8,
+      "en": "Creativity, luxury, sales",
+      "hi": "रचनात्मकता, सुख-सुविधा, सेल्स",
+      "remEn": "",
+      "remHi": ""
     },
     {
       "position": 5,
       "pair": "54",
-      "kind": "supportive"
+      "kind": "supportive",
+      "last4": false,
+      "points": 8,
+      "en": "Media, tech, communication",
+      "hi": "मीडिया, टेक्नोलॉजी, संवाद",
+      "remEn": "",
+      "remHi": ""
     },
     {
       "position": 6,
       "pair": "43",
-      "kind": "neutral"
+      "kind": "neutral",
+      "last4": false,
+      "points": 0,
+      "en": "Balanced – no strong effect",
+      "hi": "संतुलित – कोई तेज़ असर नहीं",
+      "remEn": "",
+      "remHi": ""
     },
     {
       "position": 7,
       "pair": "32",
-      "kind": "neutral"
+      "kind": "supportive",
+      "last4": true,
+      "points": 8,
+      "en": "Gaj-Kesari yog: prosperity, peace",
+      "hi": "गजकेरी योग: समृद्धि, शांति",
+      "remEn": "",
+      "remHi": ""
     },
     {
       "position": 8,
       "pair": "21",
-      "kind": "supportive"
+      "kind": "supportive",
+      "last4": true,
+      "points": 8,
+      "en": "Fame, good public image",
+      "hi": "प्रसिद्धि, अच्छी छवि",
+      "remEn": "",
+      "remHi": ""
     },
     {
       "position": 9,
       "pair": "10",
-      "kind": "neutral"
+      "kind": "neutral",
+      "last4": true,
+      "points": 0,
+      "en": "Balanced – no strong effect",
+      "hi": "संतुलित – कोई तेज़ असर नहीं",
+      "remEn": "",
+      "remHi": ""
     }
   ],
-  "maleficPairs": [],
+  "maleficPairs": [
+    "98",
+    "87"
+  ],
   "conflictPairs": [],
   "missingNumbersFilled": [
     3,
@@ -84,67 +141,187 @@
     "digits": "3210",
     "compound": 6,
     "single": 6,
-    "relationWithBhagyank": "enemy"
+    "relationWithBhagyank": "neutral"
   },
   "scoreBreakdown": {
-    "base": 50,
-    "bhagyankRelation": 18,
-    "moolankRelation": 14,
+    "base": 65,
+    "goodPairs": 32,
+    "badPairs": -30,
+    "last4BadPairs": 0,
+    "root": 0,
     "compound": 6,
-    "heavy48": 0,
-    "maleficPairs": 0,
+    "lastDigit": -8,
+    "repeats": 0,
     "zeros": 0,
-    "repeatedEnemyDigits": 0,
-    "missingFilled": 8,
-    "last4": -4
+    "birthRelation": 5,
+    "destinyRelation": 5,
+    "capAdjustment": 0
   },
-  "score": 92,
+  "score": 75,
   "verdict": "Highly Lucky",
   "suggestion": {
     "idealTotals": [
       1,
-      2,
       3,
-      9
+      5,
+      6
     ],
     "idealCompounds": [
+      10,
       19,
-      21,
-      27,
-      36,
+      23,
+      24,
+      32,
       37,
-      45,
+      41,
       46,
-      55,
-      64
+      50,
+      51
     ],
     "favourableDigitPairs": [
       "11",
       "12",
       "13",
+      "15",
       "19",
-      "21",
-      "22",
-      "31",
+      "23",
+      "29",
       "33",
+      "37",
       "39",
-      "91",
-      "93",
-      "99"
+      "45",
+      "55",
+      "56",
+      "57",
+      "58",
+      "68"
     ],
     "avoidDigits": [
+      0,
       4,
-      6,
-      7,
       8
     ],
     "avoidPairs": [
-      "48",
-      "84",
+      "14",
+      "16",
+      "17",
+      "18",
+      "24",
+      "26",
+      "27",
+      "28",
+      "36",
       "44",
+      "47",
+      "48",
+      "49",
+      "77",
+      "78",
       "88",
-      "00"
+      "89",
+      "00",
+      "02",
+      "04",
+      "08"
     ]
   },
-  "flags": []
+  "flags": [
+    "MALEFIC_PAIRS"
+  ],
+  "combo": {
+    "compound": 45,
+    "compClass": "good",
+    "root": 9,
+    "rootClass": "average",
+    "last": 0,
+    "lastClass": "bad",
+    "goodCombo": true,
+    "checks": [
+      {
+        "en": "Score 60 or more",
+        "hi": "स्कोर 60 या ज़्यादा",
+        "ok": true
+      },
+      {
+        "en": "No bad pair in the last 4 digits",
+        "hi": "आख़िरी 4 अंकों में कोई अशुभ जोड़ी नहीं",
+        "ok": true
+      },
+      {
+        "en": "Fewer than 3 bad pairs",
+        "hi": "3 से कम अशुभ जोड़ियाँ",
+        "ok": true
+      },
+      {
+        "en": "Not a weak root together with a bad pair",
+        "hi": "कमज़ोर रूट के साथ अशुभ जोड़ी नहीं",
+        "ok": true
+      },
+      {
+        "en": "No extreme repetition",
+        "hi": "किसी अंक की अत्यधिक पुनरावृत्ति नहीं",
+        "ok": true
+      },
+      {
+        "en": "Not enemy of both Birth and Destiny No.",
+        "hi": "मूलांक और भाग्यांक दोनों से शत्रुता नहीं",
+        "ok": true
+      }
+    ],
+    "steps": [
+      {
+        "en": "Starting score",
+        "hi": "शुरुआती स्कोर",
+        "points": 65
+      },
+      {
+        "en": "4 good pair(s) × +8",
+        "hi": "4 शुभ जोड़ी × +8",
+        "points": 32
+      },
+      {
+        "en": "2 bad pair(s) × −15",
+        "hi": "2 अशुभ जोड़ी × −15",
+        "points": -30
+      },
+      {
+        "en": "Root 9 (Mars) – average",
+        "hi": "रूट 9 (मंगल) – सामान्य",
+        "points": 0
+      },
+      {
+        "en": "Compound 45 – good",
+        "hi": "कंपाउंड 45 – शुभ",
+        "points": 6
+      },
+      {
+        "en": "Last digit 0 – bad",
+        "hi": "आख़िरी अंक 0 – अशुभ",
+        "points": -8
+      },
+      {
+        "en": "Root 9 vs Birth No. 1 – friend",
+        "hi": "रूट 9 बनाम मूलांक 1 – मित्र",
+        "points": 5
+      },
+      {
+        "en": "Root 9 vs Destiny No. 1 – friend",
+        "hi": "रूट 9 बनाम भाग्यांक 1 – मित्र",
+        "points": 5
+      }
+    ],
+    "raw": 75,
+    "scoreBeforeCap": 75,
+    "nGood": 4,
+    "nBad": 2,
+    "nBad4": 0,
+    "nNeutral": 3,
+    "advice": "keep",
+    "remedyPlanets": [
+      9,
+      8,
+      7,
+      1
+    ]
+  }
 }

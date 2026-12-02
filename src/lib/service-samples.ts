@@ -24,7 +24,7 @@ const RIYA = l('Riya Sharma · Female · DOB 14 Aug 1992', 'रिया शर�
 const RIYA_GRID = { 1: 2, 2: 1, 3: 0, 4: 1, 5: 1, 6: 0, 7: 2, 8: 1, 9: 2 };
 
 export const SAMPLE_NUMBERS = {
-  riya: { dob: '1992-08-14', gender: 'female' as const, name: 'Riya Sharma', moolank: 5, bhagyank: 7, kua: 7, nameCompound: 21, nameSingle: 3, nameScore: 80, missing: [3, 6], repeated: [1, 7, 9], personalYear: 5, mobile: '9876543210', mobileCompound: 45, mobileSingle: 9, mobileScore: 36 },
+  riya: { dob: '1992-08-14', gender: 'female' as const, name: 'Riya Sharma', moolank: 5, bhagyank: 7, kua: 7, nameCompound: 21, nameSingle: 3, nameScore: 80, missing: [3, 6], repeated: [1, 7, 9], personalYear: 5, mobile: '9876543210', mobileCompound: 45, mobileSingle: 9, mobileScore: 65 },
   rahul: { dob: '1988-11-26', name: 'Rahul Verma', moolank: 8, bhagyank: 9, nameCompound: 35, nameSingle: 8, nameScore: 28, fixes: [{ name: 'Rahuul Verma', compound: 41, single: 5, score: 80 }, { name: 'Raahuul Verma', compound: 42, single: 6, score: 100 }] },
   baby: { dob: '2026-03-21', moolank: 3, bhagyank: 7, names: [{ name: 'Anaya Sharma', compound: 25, single: 7, score: 88 }, { name: 'Kiara Sharma', compound: 23, single: 5, score: 80 }, { name: 'Diya Sharma', compound: 23, single: 5, score: 80 }, { name: 'Ishani Sharma', compound: 32, single: 5, score: 80 }] },
   couple: { partner: { name: 'Arjun Mehta', dob: '1990-01-03', gender: 'male' as const, moolank: 3, bhagyank: 5, nameSingle: 7 }, overall: 78, areas: { love: 90, communication: 80, finance: 60, family: 80, health: 100, stability: 67 }, bothMissing: [6], bestYear: 2027 },
@@ -99,13 +99,13 @@ export const SERVICE_SAMPLES: ServiceSample[] = [
   {
     code: 'SVC_MOBILE_NUMBER', open: 2, client: RIYA,
     title: l('Lucky Mobile Number – sample pages', 'शुभ मोबाइल नंबर – नमूना पृष्ठ'),
-    tiles: [{ k: l('Number', 'नंबर'), v: '98765 43210' }, { k: l('Total', 'योग'), v: '45/9' }, { k: l('Score', 'स्कोर'), v: '36/100', note: l('Needs change', 'बदलाव ज़रूरी') }],
+    tiles: [{ k: l('Number', 'नंबर'), v: '98765 43210' }, { k: l('Total', 'योग'), v: '45/9' }, { k: l('Score', 'स्कोर'), v: '65/100', note: l('Supportive', 'सहायक') }],
     sections: [
       { h: l('1. Your current number', '1. आपका वर्तमान नंबर'), p: {
-        en: ['98765 43210 totals 45 → 9. 45 is a favourable compound, but 9 is an enemy of your Bhagyank 7, and the pairs 98, 87 and 43 clash. Score 36/100 – this number works against you on important calls and deals.'],
-        hi: ['98765 43210 का योग 45 → 9 है। 45 अनुकूल संयुक्त अंक है, पर 9 आपके भाग्यांक 7 का शत्रु है, और 98, 87 व 43 जोड़ियाँ टकराती हैं। स्कोर 36/100 – यह नंबर ज़रूरी कॉल और सौदों में आपके विरुद्ध काम करता है।'] } },
+        en: ['98765 43210 totals 45 → 9. 45 is a good compound and root 9 is neutral to your Mulank 5 and Bhagyank 7. Out of 9 pairs, 4 are good (65, 54, 32, 21) and 2 are bad (98, 87). Score 65/100 – a usable good combination, keep with simple remedies.'],
+        hi: ['98765 43210 का योग 45 → 9 है। 45 शुभ कंपाउंड है और रूट 9 आपके मूलांक 5 व भाग्यांक 7 के लिए सम है। 9 जोड़ियों में से 4 शुभ (65, 54, 32, 21) और 2 अशुभ (98, 87) हैं। स्कोर 65/100 – यह चलने लायक शुभ कॉम्बिनेशन है, आसान उपायों के साथ रखें।'] } },
       { h: l('2. What suits you', '2. आपके अनुकूल क्या है'), p: { en: ['Use these when choosing a new number:'], hi: ['नया नंबर चुनते समय इनका उपयोग करें:'] },
-        rows: [{ k: l('Best totals', 'सर्वोत्तम योग'), v: l('1, 3, 5, 6, 7', '1, 3, 5, 6, 7') }, { k: l('Good pairs', 'अच्छी जोड़ियाँ'), v: l('11, 13, 15, 33, 35, 51, 55, 56, 65', '11, 13, 15, 33, 35, 51, 55, 56, 65') }, { k: l('Avoid', 'बचें'), v: l('digits 8, 9 · pairs 48, 84, 44, 88, 00', 'अंक 8, 9 · जोड़ियाँ 48, 84, 44, 88, 00') }] },
+        rows: [{ k: l('Best totals', 'सर्वोत्तम योग'), v: l('1, 3, 5, 6', '1, 3, 5, 6') }, { k: l('Good pairs', 'अच्छी जोड़ियाँ'), v: l('12, 13, 15, 19, 23, 29, 37, 39, 45, 56, 57, 58, 68', '12, 13, 15, 19, 23, 29, 37, 39, 45, 56, 57, 58, 68') }, { k: l('Avoid', 'बचें'), v: l('digits 0, 4, 8 · pairs 48, 49, 89, 28, 24, 27, 18, 14, 44, 77, 88, 00', 'अंक 0, 4, 8 · जोड़ियाँ 48, 49, 89, 28, 24, 27, 18, 14, 44, 77, 88, 00') }] },
       { h: l('3. Your shortlisted numbers compared', '3. आपके चुने नंबरों की तुलना'), p: { en: ['Each number you send is scored and ranked, with the best one marked.'], hi: ['आपके भेजे हर नंबर का स्कोर और क्रम, सबसे अच्छे पर निशान।'] } },
     ],
   },

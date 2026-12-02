@@ -394,40 +394,39 @@ export const SERVICE_REPORTS: Record<string, ServiceReportMeta> = {
   },
 
   'mobile-number-numerology': {
-    kicker: { en: '6–8 page designed PDF', hi: '6–8 पृष्ठ की डिज़ाइन की हुई PDF' },
+    kicker: { en: '10+ page designed PDF with cover', hi: 'कवर के साथ 10+ पृष्ठ की डिज़ाइन की हुई PDF' },
     h2: { en: 'Inside Your Lucky Mobile Report', hi: 'आपकी शुभ मोबाइल नंबर रिपोर्ट के अंदर' },
     desc: {
-      en: 'Pages from a sample report for a fictional client. Your report audits your existing number and scores candidate numbers for career & wealth.',
-      hi: 'काल्पनिक क्लाइंट की नमूना रिपोर्ट के पृष्ठ। आपकी रिपोर्ट आपके वर्तमान नंबर की जाँच करती है और नए नंबरों का अनुकूलता स्कोर देती है।',
+      en: 'Pages from a sample report for a fictional client. Your report scores every digit pair, checks all 6 rules, gives remedies & lucky patterns, and ranks shortlisted numbers.',
+      hi: 'काल्पनिक क्लाइंट की नमूना रिपोर्ट के पृष्ठ। आपकी रिपोर्ट हर अंक-जोड़ी का स्कोर, 6 नियमों की जाँच, उपाय, लकी पैटर्न और चुने नंबरों की रैंकिंग देती है।',
     },
     pages: [
       {
-        caption: { en: 'Cover & Current Number Audit – conflict check & score', hi: 'मुखपृष्ठ एवं वर्तमान नंबर ऑडिट – टकराव जाँच और स्कोर' },
+        caption: { en: 'Cover & Current Number Audit – pair map & score', hi: 'मुखपृष्ठ एवं वर्तमान नंबर ऑडिट – पेयर मैप और स्कोर' },
         renderDoc: (hi) => (
           <div className="flex h-full flex-col justify-between p-3.5 sm:p-4 text-stone-800">
             <div>
               <div className="flex items-center justify-between border-b border-amber-900/20 pb-2 text-[9px] text-amber-900/80">
                 <span className="font-semibold tracking-wider uppercase">Mobile Number Audit</span>
-                <span className="rounded bg-amber-900/10 px-1.5 py-0.5 font-mono text-[8px]">Page 1 / 6</span>
+                <span className="rounded bg-amber-900/10 px-1.5 py-0.5 font-mono text-[8px]">Summary</span>
               </div>
               <div className="mt-2 text-center">
-                <p className="text-[8.5px] uppercase tracking-wider text-amber-800 font-semibold">{hi ? 'मोबाइल अंक विज्ञान विश्लेषण' : 'Phone Numerology Diagnostic'}</p>
+                <p className="text-[8.5px] uppercase tracking-wider text-amber-800 font-semibold">{hi ? 'कॉम्बिनेशन विश्लेषण · स्कोर के अनुसार' : 'Combination Analysis · Score-Wise'}</p>
                 <h4 className="font-serif text-xs sm:text-sm font-bold text-stone-900">98765 43210</h4>
-                <div className="mt-1 inline-block rounded bg-rose-100 border border-rose-300 px-2 py-0.5 text-[8.5px] font-bold text-rose-900">{hi ? 'स्कोर: 36/100 · बदलाव आवश्यक' : 'Score: 36/100 · Needs Change'}</div>
+                <div className="mt-1 inline-block rounded bg-amber-100 border border-amber-300 px-2 py-0.5 text-[8.5px] font-bold text-amber-900">{hi ? 'स्कोर: 65/100 · शुभ (उपाय के साथ रखें)' : 'Score: 65/100 · Good (Keep with Remedies)'}</div>
               </div>
 
               <div className="mt-2.5 rounded border border-rose-200 bg-rose-50/70 p-2 text-[8.5px]">
-                <p className="font-semibold text-rose-950">{hi ? 'टकराने वाली जोड़ियाँ (Conflict Pairs):' : 'Clashing Digit Pairs:'}</p>
+                <p className="font-semibold text-rose-950">{hi ? 'अशुभ जोड़ियाँ (−15 प्रत्येक):' : 'Bad Digit Pairs (−15 each):'}</p>
                 <div className="mt-1 flex gap-1 font-mono text-[8px] font-bold text-rose-800">
                   <span className="rounded bg-white px-1.5 py-0.5 border border-rose-300">98 (मंगल-शनि)</span>
                   <span className="rounded bg-white px-1.5 py-0.5 border border-rose-300">87 (शनि-केतु)</span>
-                  <span className="rounded bg-white px-1.5 py-0.5 border border-rose-300">43 (राहु-गुरु)</span>
                 </div>
               </div>
             </div>
             <div className="flex items-center justify-between border-t border-amber-900/20 pt-2 text-[8px] text-stone-500">
-              <span className="text-amber-900 font-semibold">Total Compound 45 → 9</span>
-              <span>Page 1 / 6</span>
+              <span className="text-amber-900 font-semibold">Total 45 → Root 9 · 4 Good / 2 Bad</span>
+              <span>Page 1</span>
             </div>
           </div>
         ),
@@ -439,24 +438,24 @@ export const SERVICE_REPORTS: Record<string, ServiceReportMeta> = {
             <div>
               <div className="flex items-center justify-between border-b border-amber-900/20 pb-2 text-[9px] text-amber-900/80">
                 <span className="font-semibold tracking-wider uppercase">Ideal Vibrations</span>
-                <span className="rounded bg-amber-900/10 px-1.5 py-0.5 font-mono text-[8px]">Page 3 / 6</span>
+                <span className="rounded bg-amber-900/10 px-1.5 py-0.5 font-mono text-[8px]">Blueprint</span>
               </div>
-              <h4 className="font-serif text-xs font-bold text-stone-900 mt-2">{hi ? 'आपके अनुकूल मोबाइल योग' : 'Ideal Totals & Auspicious Pairs'}</h4>
+              <h4 className="font-serif text-xs font-bold text-stone-900 mt-2">{hi ? 'आपके अनुकूल मोबाइल योग' : 'Ideal Roots & Good Pairs'}</h4>
 
               <div className="mt-2 space-y-1.5 text-[8.5px]">
                 <div className="rounded bg-emerald-50 border border-emerald-300 p-2">
-                  <span className="font-bold text-emerald-950">{hi ? 'सर्वोत्तम एकल योग (Best Totals):' : 'Best Totals for You:'}</span>
-                  <p className="font-mono text-emerald-900 text-xs font-bold mt-0.5">1, 3, 5, 6, 7</p>
+                  <span className="font-bold text-emerald-950">{hi ? 'सर्वोत्तम रूट अंक (Best Roots):' : 'Best Root Numbers:'}</span>
+                  <p className="font-mono text-emerald-900 text-xs font-bold mt-0.5">1, 3, 5, 6</p>
                 </div>
                 <div className="rounded bg-white/70 border border-stone-200 p-2">
-                  <span className="font-semibold text-stone-900">{hi ? 'शुभ जोड़ियाँ (Prosperity Pairs):' : 'Prosperity Pairs:'}</span>
-                  <p className="text-stone-700 font-mono text-[8px] mt-0.5">11, 13, 15, 33, 35, 51, 55, 56, 65</p>
+                  <span className="font-semibold text-stone-900">{hi ? 'शुभ जोड़ियाँ (+8 प्रत्येक):' : 'Good Pairs (+8 each):'}</span>
+                  <p className="text-stone-700 font-mono text-[8px] mt-0.5">12, 13, 15, 19, 23, 29, 37, 39, 45, 56, 57, 58, 68</p>
                 </div>
               </div>
             </div>
             <div className="flex items-center justify-between border-t border-amber-900/20 pt-2 text-[8px] text-stone-500">
-              <span className="text-emerald-700 font-semibold">Matched to Bhagyank 7</span>
-              <span>Page 3 / 6</span>
+              <span className="text-emerald-700 font-semibold">Matched to Mulank 5 · Bhagyank 7</span>
+              <span>Section 8</span>
             </div>
           </div>
         ),
@@ -468,28 +467,28 @@ export const SERVICE_REPORTS: Record<string, ServiceReportMeta> = {
             <div>
               <div className="flex items-center justify-between border-b border-amber-900/20 pb-2 text-[9px] text-amber-900/80">
                 <span className="font-semibold tracking-wider uppercase">Number Comparison</span>
-                <span className="rounded bg-amber-900/10 px-1.5 py-0.5 font-mono text-[8px]">Page 4 / 6</span>
+                <span className="rounded bg-amber-900/10 px-1.5 py-0.5 font-mono text-[8px]">Ranked</span>
               </div>
-              <h4 className="font-serif text-xs font-bold text-stone-900 mt-2">{hi ? 'आपके भेजे गए 5 नंबरों की तुलना' : 'Comparison of Shortlisted SIMs'}</h4>
+              <h4 className="font-serif text-xs font-bold text-stone-900 mt-2">{hi ? 'आपके भेजे गए नंबरों की तुलना' : 'Comparison of Shortlisted SIMs'}</h4>
 
               <div className="mt-2 space-y-1 text-[8px]">
                 <div className="flex items-center justify-between rounded bg-emerald-100/90 border border-emerald-400 p-1.5 font-bold text-emerald-950">
-                  <span>98231 55151 (Total 41/5)</span>
-                  <span className="rounded bg-emerald-600 px-1 py-0.5 text-white text-[7.5px]">94 · Best</span>
+                  <span>98231 55152 (Total 41/5)</span>
+                  <span className="rounded bg-emerald-600 px-1 py-0.5 text-white text-[7.5px]">98 · Best</span>
                 </div>
                 <div className="flex items-center justify-between rounded bg-white/70 border border-stone-200 p-1.5 text-stone-700">
-                  <span>98105 13355 (Total 40/4)</span>
-                  <span className="text-amber-800 font-semibold">72 · Good</span>
+                  <span>98765 43210 (Total 45/9)</span>
+                  <span className="text-amber-800 font-semibold">65 · Good</span>
                 </div>
                 <div className="flex items-center justify-between rounded bg-white/70 border border-stone-200 p-1.5 text-stone-700">
-                  <span>99901 88440 (Total 43/7)</span>
-                  <span className="text-rose-800 font-semibold">41 · Avoid</span>
+                  <span>99901 88440 (Total 52/7)</span>
+                  <span className="text-rose-800 font-semibold">5 · Wrong</span>
                 </div>
               </div>
             </div>
             <div className="flex items-center justify-between border-t border-amber-900/20 pt-2 text-[8px] text-stone-500">
               <span className="text-emerald-700 font-semibold">Clear Winner Selected</span>
-              <span>Page 4 / 6</span>
+              <span>Section 8</span>
             </div>
           </div>
         ),

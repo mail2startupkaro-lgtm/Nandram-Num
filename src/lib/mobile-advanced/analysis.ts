@@ -10,10 +10,10 @@ import {
   type DateParts, type Gender, type GridSource, type MobileResult,
 } from '@/lib/numerology';
 import { NUMBER_PLANET, planetOf } from '@/lib/numerology/data/planets';
-import { relationOf, type Relation } from '@/lib/numerology/data/relations';
-import { compoundCategory, HARD_MALEFIC_PAIRS, type CompoundCategory } from '@/lib/numerology/data/tables';
+import { type Relation } from '@/lib/numerology/data/relations';
+import { compoundCategory, type CompoundCategory } from '@/lib/numerology/data/tables';
 import { compoundMeaning } from '@/lib/signature/numbers';
-import { analyseMobileCombo } from './combo';
+import { analyseMobileCombo, analyseMobileComboCore, BAD_COMBO_PAIRS, comboRelation, type ComboAdvice, type MobileComboCoreResult } from './combo';
 
 export interface MobileAdvancedInput {
   fullName: string;
@@ -34,9 +34,15 @@ export type DigitNote = 'fills' | 'repeat' | 'enemyRepeat' | 'zeros' | 'present'
 
 export const verdictOf = (score: number): Verdict => (score >= 80 ? 'excellent' : score >= 65 ? 'good' : score >= 45 ? 'neutral' : 'change');
 export const adviceOf = (score: number): Advice => (score >= 80 ? 'keep' : score >= 50 ? 'keepRemedies' : 'change');
+const comboVerdict = (c: Pick<MobileComboCoreResult, 'goodCombo' | 'score' | 'advice'>): Verdict =>
+  (c.goodCombo ? (c.score >= 75 ? 'excellent' : 'good') : (c.advice === 'modify' || c.score >= 45 ? 'neutral' : 'change'));
 
 export interface Check { id: string; status: CheckStatus; /** values used by the sentence for this check */ v: Record<string, string | number> }
-export interface CompareRow { number: string; masked: string; compound: number; single: number; category: CompoundCategory; relB: Relation; relM: Relation; score: number; verdict: Verdict; malefic: number; current: boolean; best: boolean }
+export interface CompareRow {
+  number: string; masked: string; totalSum: number; compound: number; single: number; category: CompoundCategory;
+  relB: Relation; relM: Relation; score: number; goodCombo: boolean; advice: ComboAdvice; verdict: Verdict;
+  malefic: number; current: boolean; best: boolean;
+}
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const weekdayOf = (p: DateParts) => WEEKDAYS[new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay()];
@@ -53,13 +59,14 @@ export function analyseMobileAdvanced(input: MobileAdvancedInput) {
   const m = dob.moolank.value, b = dob.bhagyank.value;
   const ctx = { moolank: m, bhagyank: b, missingNumbers: dob.loShu.missing };
   const mob: MobileResult = analyseMobile(input.mobile, ctx);
+  const combo = analyseMobileCombo(mob.number, m, b);
   const digits = mob.number.split('').map(Number);
 
   // ---------- Digit table ----------
   const fillsSet = new Set(mob.missingNumbersFilled);
   const digitTable = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => {
     const count = mob.digitFrequency[d] ?? 0;
-    const relB: Relation | null = d === 0 ? null : relationOf(b, d);
+    const relB: Relation | null = d === 0 ? null : comboRelation(b, d);
     let note: DigitNote;
     if (d === 0) note = count > 2 ? 'zeros' : count ? 'present' : 'absent';
     else if (count === 0) note = 'absent';
@@ -86,19 +93,19 @@ export function analyseMobileAdvanced(input: MobileAdvancedInput) {
   // ---------- Totals ----------
   const totalChain = reduce(digits.reduce((s, d) => s + d, 0)).chain;
   const lastDigit = digits[digits.length - 1];
-  const lastRelB: Relation | null = lastDigit === 0 ? null : relationOf(b, lastDigit);
+  const lastRelB: Relation | null = lastDigit === 0 ? null : comboRelation(b, lastDigit);
   const heavy48 = (mob.total.single === 4 || mob.total.single === 8) && ![4, 8].includes(m) && ![4, 8].includes(b);
-  const repeatedEnemy = mob.repeatingDigits.filter((r) => r.digit !== 0 && relationOf(b, r.digit) === 'enemy').map((r) => r.digit);
+  const repeatedEnemy = mob.repeatingDigits.filter((r) => r.digit !== 0 && comboRelation(b, r.digit) === 'enemy').map((r) => r.digit);
 
   // ---------- Rule checklist ----------
   const st = (good: boolean, bad: boolean): CheckStatus => (good ? 'pass' : bad ? 'fail' : 'warn');
   const checks: Check[] = [
     { id: 'totalB', status: st(mob.relationWithBhagyank === 'friend', mob.relationWithBhagyank === 'enemy'), v: { total: mob.total.single, b, rel: mob.relationWithBhagyank } },
     { id: 'totalM', status: st(mob.relationWithMoolank === 'friend', mob.relationWithMoolank === 'enemy'), v: { total: mob.total.single, m, rel: mob.relationWithMoolank } },
-    { id: 'compound', status: st(mob.total.category === 'favourable', mob.total.category === 'unfavourable'), v: { compound: mob.total.compound, cat: mob.total.category } },
+    { id: 'compound', status: st(mob.total.category === 'favourable', mob.total.category === 'unfavourable'), v: { compound: combo.compound, cat: mob.total.category } },
     { id: 'heavy48', status: heavy48 ? 'fail' : 'pass', v: { total: mob.total.single } },
     { id: 'malefic', status: mob.maleficPairs.length ? 'fail' : mob.conflictPairs.length ? 'warn' : 'pass', v: { malefic: mob.maleficPairs.join(', '), conflict: mob.conflictPairs.join(', '), n: mob.maleficPairs.length + mob.conflictPairs.length } },
-    { id: 'zeros', status: mob.zeroCount > 2 ? 'fail' : mob.zeroCount === 2 ? 'warn' : 'pass', v: { n: mob.zeroCount } },
+    { id: 'zeros', status: mob.zeroCount > 1 ? (mob.zeroCount > 2 ? 'fail' : 'warn') : 'pass', v: { n: mob.zeroCount } },
     { id: 'repeat', status: repeatedEnemy.length ? 'fail' : mob.repeatingDigits.length ? 'warn' : 'pass', v: { digits: (repeatedEnemy.length ? repeatedEnemy : mob.repeatingDigits.map((r) => r.digit)).join(', ') } },
     { id: 'fills', status: mob.missingNumbersFilled.length ? 'pass' : dob.loShu.missing.length ? 'warn' : 'pass', v: { filled: mob.missingNumbersFilled.join(', '), missing: dob.loShu.missing.join(', '), none: dob.loShu.missing.length ? 0 : 1 } },
     { id: 'last4', status: st(mob.last4.relationWithBhagyank === 'friend', mob.last4.relationWithBhagyank === 'enemy'), v: { digits: mob.last4.digits, total: mob.last4.single, rel: mob.last4.relationWithBhagyank } },
@@ -115,22 +122,22 @@ export function analyseMobileAdvanced(input: MobileAdvancedInput) {
   });
   const bp = planetOf(b);
 
-  // ---------- Comparison of shortlisted numbers ----------
+  // ---------- Comparison of shortlisted numbers (same House-method engine) ----------
   const invalidAlternates: string[] = [];
   const seen = new Set([mob.number]);
-  const rows: CompareRow[] = [row(mob, true)];
+  const rows: CompareRow[] = [row(combo, true)];
   for (const raw of (input.alternates ?? []).map((x) => x.trim()).filter(Boolean).slice(0, 6)) {
     let n: string;
     try { n = normalizeIndianMobile(raw); } catch { invalidAlternates.push(raw); continue; }
     if (seen.has(n)) continue; seen.add(n);
-    rows.push(row(analyseMobile(n, ctx), false));
+    rows.push(row(analyseMobileComboCore(n, m, b), false));
   }
   const top = Math.max(...rows.map((r) => r.score));
   if (rows.length > 1) rows.forEach((r) => { r.best = r.score === top; });
   rows.sort((x, y) => y.score - x.score || Number(y.current) - Number(x.current));
 
-  // Example favourable endings: last-4 totals (single) that are friends of Bhagyank and avoid malefic pairs
-  const favourablePairs = [...new Set(mob.suggestion.favourableDigitPairs.filter((p) => p[0] !== p[1] || [m, b].includes(Number(p[0]))))].slice(0, 16);
+  // Example favourable endings: good pairs from the House-method table
+  const favourablePairs = [...new Set(mob.suggestion.favourableDigitPairs)].slice(0, 16);
 
   return {
     version: 1,
@@ -163,16 +170,16 @@ export function analyseMobileAdvanced(input: MobileAdvancedInput) {
     grid: { cells: combined.cells, missing: combined.missing, newlyFilled: mob.missingNumbersFilled, arrowsOfStrength: combined.arrowsOfStrength.map((a) => a.name), yogs: combined.yogs.map((y) => y.name), dobArrows: dob.loShu.arrowsOfStrength.map((a) => a.name) },
     lifeAreas,
     checks,
-    score: mob.score,
-    verdict: verdictOf(mob.score),
-    advice: adviceOf(mob.score),
+    score: combo.score,
+    verdict: comboVerdict(combo),
+    advice: (combo.goodCombo ? (combo.score >= 75 ? 'keep' : 'keepRemedies') : 'change') as Advice,
     blueprint: {
       idealTotals: ideal,
       idealCompounds: mob.suggestion.idealCompounds.slice(0, 14),
       favourablePairs,
       avoidDigits: mob.suggestion.avoidDigits,
-      avoidPairs: [...new Set([...HARD_MALEFIC_PAIRS, ...mob.conflictPairs])],
-      luckyDigits: [...new Set([m, b, ...ideal])].filter((d) => relationOf(b, d) !== 'enemy').sort((x, y) => x - y),
+      avoidPairs: Object.keys(BAD_COMBO_PAIRS),
+      luckyDigits: [...new Set([m, b, ...ideal])].filter((d) => comboRelation(b, d) !== 'enemy').sort((x, y) => x - y),
     },
     remedies: {
       planet: bp.name, weekday: bp.weekday, colours: bp.colours, mantra: bp.mantra.beej, deity: bp.deity, daan: bp.daan,
@@ -181,11 +188,28 @@ export function analyseMobileAdvanced(input: MobileAdvancedInput) {
     months,
     comparison: rows,
     invalidAlternates,
-    combo: analyseMobileCombo(mob.number, m, b),
+    combo,
   };
 
-  function row(r: MobileResult, current: boolean): CompareRow {
-    return { number: r.number, masked: r.masked, compound: r.total.compound, single: r.total.single, category: r.total.category, relB: r.relationWithBhagyank, relM: r.relationWithMoolank, score: r.score, verdict: verdictOf(r.score), malefic: r.maleficPairs.length + r.conflictPairs.length, current, best: false };
+  function row(c: MobileComboCoreResult, current: boolean): CompareRow {
+    const num = c.number;
+    return {
+      number: num,
+      masked: `${num.slice(0, 2)}XXXXXX${num.slice(-2)}`,
+      totalSum: c.total,
+      compound: c.compound,
+      single: c.root,
+      category: c.compClass === 'good' ? 'favourable' : c.compClass === 'bad' ? 'unfavourable' : 'mixed',
+      relB: c.relDestiny ?? 'neutral',
+      relM: c.relBirth ?? 'neutral',
+      score: c.score,
+      goodCombo: c.goodCombo,
+      advice: c.advice,
+      verdict: comboVerdict(c),
+      malefic: c.nBad,
+      current,
+      best: false,
+    };
   }
 }
 export type MobileAdvancedResult = ReturnType<typeof analyseMobileAdvanced>;

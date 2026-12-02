@@ -12,14 +12,14 @@ import { Checkbox, Field, Input, Select } from '@/components/ui/form';
 import { Badge } from '@/components/ui/misc';
 import { todayIST } from '@/lib/numerology';
 import { analyseMobileAdvanced, type MobileAdvancedResult } from '@/lib/mobile-advanced/analysis';
-import { checkText, L, relText } from '@/lib/mobile-advanced/text';
+import { COMBO_PLANETS } from '@/lib/mobile-advanced/combo';
+import { COMBO_ADVICE, R_TXT } from '@/lib/mobile-advanced/content';
+import { L, relText } from '@/lib/mobile-advanced/text';
 import { cn } from '@/lib/utils';
 import type { Order } from './services-admin';
 
 const iso = (p: { year: number; month: number; day: number }) => `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
 const THEMES = [['royal-gold-maroon', 'Royal Gold & Maroon'], ['cosmic-blue', 'Cosmic Blue'], ['saffron-cream', 'Saffron & Cream'], ['minimal-white', 'Minimal White']] as const;
-const VTONE = { excellent: 'good', good: 'gold', neutral: 'warn', change: 'bad' } as const;
-const STONE = { pass: 'good', warn: 'warn', fail: 'bad' } as const;
 const toIsoDob = (s: string) => { const m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(s.trim()); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : s.trim(); };
 
 function Ring({ value, label }: { value: number; label: string }) {
@@ -85,11 +85,12 @@ export function MobileAdvancedStudio({ preloadedOrder, onClearPreloadedOrder }: 
   }
 
   const mo = res?.mobile;
+  const cm = res?.combo;
   return (
     <div className="space-y-6">
       <div className="glass rounded-lg p-5">
         <h2 className="flex items-center gap-2 text-2xl font-semibold"><Smartphone className="h-6 w-6 text-gold" />Advanced Mobile Number Analysis with DOB</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Checks a mobile number digit by digit against the client&apos;s date of birth: total and compound, every digit and pair with its planet, Lo Shu grid before and after, life-area impact, a 10-rule score card, the lucky-number blueprint, remedies and the best months to activate a new number. Add shortlisted numbers to compare them. Download a branded PDF with the signature-report cover. Nothing is saved.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Checks a mobile number digit by digit against the client&apos;s date of birth using the House-method combination rules: total, compound and root number, all 9 pairs with scores, 6-rule combination checklist, lucky 4-digit endings &amp; full-number patterns, remedies and shortlisted comparison. Download a branded PDF. Nothing is saved.</p>
       </div>
 
       {fromOrder && <p className="rounded-lg border border-gold/40 bg-gold/10 p-3 text-sm" role="status">From order: {fromOrder}</p>}
@@ -143,35 +144,41 @@ export function MobileAdvancedStudio({ preloadedOrder, onClearPreloadedOrder }: 
         </div>
       </form>
 
-      {res && mo && (
+      {res && mo && cm && (
         <div id="ma-result" className="space-y-5">
           <div className="glass flex flex-col gap-5 rounded-lg p-5 md:flex-row md:items-center">
-            <Ring value={res.score} label="Mobile score" />
+            <Ring value={cm.score} label="Mobile score" />
             <div className="min-w-0 flex-1 space-y-3">
-              <div className="flex flex-wrap items-center gap-2"><Badge tone={VTONE[res.verdict]}>{L.en.verdict[res.verdict]}</Badge><span className="text-sm text-muted-foreground">{L.en.headline[res.verdict]}</span></div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone={cm.goodCombo ? (cm.score >= 75 ? 'good' : 'gold') : 'bad'}>{cm.goodCombo ? R_TXT.en.goodC : R_TXT.en.wrongC}</Badge>
+                <span className="text-sm font-medium text-gold">{COMBO_ADVICE[cm.advice].title[0]}</span>
+                <span className="text-sm text-muted-foreground">{cm.goodCombo ? R_TXT.en.verdictGood : R_TXT.en.verdictWrong}</span>
+              </div>
               <div className="flex flex-wrap items-center gap-1">
                 <span className="mr-1 text-sm text-muted-foreground">+91</span>
-                {mo.digits.map((d, i) => <span key={i} className={cn('grid h-10 w-8 place-items-center rounded-md border border-gold/40 bg-gold/10 font-serif text-lg font-bold', i === 5 && 'ml-2')}>{d}</span>)}
+                {cm.digits.map((d, i) => <span key={i} className={cn('grid h-10 w-8 place-items-center rounded-md border border-gold/40 bg-gold/10 font-serif text-lg font-bold', i === 5 && 'ml-2')}>{d}</span>)}
               </div>
-              <p className="text-sm">Total <b className="text-gold">{mo.total.compound}/{mo.total.single}</b> ({mo.planet}, {mo.total.category}) · Moolank <b>{res.core.moolank.value}</b> · Bhagyank <b>{res.core.bhagyank.value}</b> · Kua <b>{res.core.kua.value}</b> · Personal Year <b>{res.core.personalYear.number}</b> · Last 4 <b>{mo.last4.digits}</b> = {mo.last4.single}</p>
-              <p className="text-sm text-muted-foreground">{L.en.advice[res.advice]}</p>
+              <p className="text-sm">Total <b className="text-gold">{cm.total}{cm.compound !== cm.total ? ` → ${cm.compound}` : ''} → Root {cm.root}</b> ({COMBO_PLANETS[cm.root]?.en}, {cm.rootClass}) · Mulank <b>{res.core.moolank.value}</b> ({cm.relBirth ?? 'neutral'}) · Bhagyank <b>{res.core.bhagyank.value}</b> ({cm.relDestiny ?? 'neutral'}) · Last digit <b>{cm.last}</b> ({cm.lastClass})</p>
+              <p className="text-sm text-muted-foreground">{COMBO_ADVICE[cm.advice].text[0]}</p>
             </div>
           </div>
 
           <div className="grid gap-5 lg:grid-cols-2">
             <div className="glass rounded-lg p-5">
-              <h3 className="mb-3 font-serif text-lg font-semibold text-gold">10-rule checklist</h3>
-              <ul className="space-y-2">{res.checks.map((c) => { const t = checkText(c, L.en, 'en'); return (
-                <li key={c.id} className="flex items-start gap-2 text-sm"><Badge tone={STONE[c.status]} className="mt-0.5 w-14 justify-center">{L.en[c.status]}</Badge><span><b>{t.title}</b> – <span className="text-muted-foreground">{t.detail}</span></span></li>); })}</ul>
+              <h3 className="mb-3 font-serif text-lg font-semibold text-gold">Good-combination checklist (6 rules)</h3>
+              <ul className="space-y-2">{cm.checks.map((c) => (
+                <li key={c.en} className="flex items-start gap-2 text-sm"><Badge tone={c.ok ? 'good' : 'bad'} className="mt-0.5 w-14 justify-center">{c.ok ? 'Pass' : 'Fail'}</Badge><span>{c.en}</span></li>
+              ))}</ul>
+              {!cm.goodCombo && <p className="mt-3 text-xs text-muted-foreground">Since not all 6 rules pass, this is a wrong combination and the score is capped at 55.</p>}
             </div>
             <div className="glass space-y-4 rounded-lg p-5">
-              <h3 className="font-serif text-lg font-semibold text-gold">Digit pairs</h3>
-              <div className="flex flex-wrap gap-1.5">{mo.pairs.map((p) => <span key={p.position} title={`${p.planetA || '0'} + ${p.planetB || '0'}`} className={cn('rounded-md border px-2 py-1 font-mono text-sm', p.kind === 'malefic' ? 'border-red-500/60 bg-red-500/10' : p.kind === 'conflict' ? 'border-amber-500/60 bg-amber-500/10' : p.kind === 'supportive' ? 'border-emerald-500/60 bg-emerald-500/10' : 'border-border')}>{p.pair}</span>)}</div>
-              <p className="text-xs text-muted-foreground">Green helpful · amber clashing · red heavy (48, 84, 44, 88, 00)</p>
+              <h3 className="font-serif text-lg font-semibold text-gold">Digit pairs ({cm.nGood} good · {cm.nNeutral} neutral · {cm.nBad} bad)</h3>
+              <div className="flex flex-wrap gap-1.5">{cm.pairs.map((p) => <span key={p.pos} title={`${COMBO_PLANETS[p.a]?.en ?? '0'} + ${COMBO_PLANETS[p.b]?.en ?? '0'}: ${p.en} (${p.points > 0 ? `+${p.points}` : p.points})`} className={cn('rounded-md border px-2 py-1 font-mono text-sm', p.type === 'bad' ? 'border-red-500/60 bg-red-500/10' : p.type === 'good' ? 'border-emerald-500/60 bg-emerald-500/10' : 'border-border')}>{p.pair} <span className="text-[10px] opacity-75">{p.points > 0 ? `+${p.points}` : p.points}</span></span>)}</div>
+              <p className="text-xs text-muted-foreground">Green good (+8) · red bad (−15, or −25 in last 4 digits) · plain neutral (0)</p>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div><p className="text-xs uppercase tracking-wider text-muted-foreground">Fills missing</p><p className="font-semibold">{res.grid.newlyFilled.join(', ') || '–'}</p></div>
                 <div><p className="text-xs uppercase tracking-wider text-muted-foreground">Still missing</p><p className="font-semibold">{res.grid.missing.join(', ') || '–'}</p></div>
-                <div><p className="text-xs uppercase tracking-wider text-muted-foreground">Best totals</p><p className="font-semibold text-gold">{res.blueprint.idealTotals.join(', ')}</p></div>
+                <div><p className="text-xs uppercase tracking-wider text-muted-foreground">Lucky endings (same first 6)</p><p className="font-mono text-xs font-semibold text-gold">{cm.endings.slice(0, 3).map((e) => `${e.ending} (${e.score})`).join(', ') || 'None needed'}</p></div>
                 <div><p className="text-xs uppercase tracking-wider text-muted-foreground">Good months to start</p><p className="font-semibold">{res.months.filter((m) => m.good).map((m) => `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m.month - 1]} ${String(m.year).slice(2)}`).join(', ') || '–'}</p></div>
               </div>
             </div>
@@ -181,18 +188,18 @@ export function MobileAdvancedStudio({ preloadedOrder, onClearPreloadedOrder }: 
             <div className="glass rounded-lg p-5">
               <h3 className="mb-3 font-serif text-lg font-semibold text-gold">Numbers compared</h3>
               <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-sm">
-                <thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="py-2 pr-3">Number</th><th className="pr-3">Total</th><th className="pr-3">With Bhagyank</th><th className="pr-3">Pair issues</th><th className="pr-3">Score</th><th>Verdict</th></tr></thead>
+                <thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="py-2 pr-3">Number</th><th className="pr-3">Total → Root</th><th className="pr-3">With Bhagyank</th><th className="pr-3">Bad pairs</th><th className="pr-3">Score</th><th>Combination</th></tr></thead>
                 <tbody>{res.comparison.map((x) => (
                   <tr key={x.number} className={cn('border-b border-border/50', x.best && 'bg-gold/10')}>
                     <td className="py-2 pr-3 font-mono font-semibold">{x.number} {x.current && <Badge>current</Badge>} {x.best && <Badge tone="gold"><Check className="mr-0.5 h-3 w-3" />best</Badge>}</td>
-                    <td className="pr-3">{x.compound}/{x.single}</td><td className="pr-3">{relText(x.relB, L.en)}</td><td className="pr-3">{x.malefic}</td>
-                    <td className="pr-3 font-serif text-base font-bold">{x.score}</td><td><Badge tone={VTONE[x.verdict]}>{L.en.verdict[x.verdict]}</Badge></td>
+                    <td className="pr-3">{x.totalSum}{x.compound !== x.totalSum ? `→${x.compound}` : ''}→{x.single}</td><td className="pr-3">{relText(x.relB, L.en)}</td><td className="pr-3">{x.malefic}</td>
+                    <td className="pr-3 font-serif text-base font-bold">{x.score}</td><td><Badge tone={x.goodCombo ? 'good' : 'bad'}>{x.goodCombo ? 'Good' : 'Wrong'}</Badge></td>
                   </tr>))}</tbody>
               </table></div>
               {res.invalidAlternates.length > 0 && <p className="mt-2 text-xs text-danger">Not checked (invalid number): {res.invalidAlternates.join(', ')}</p>}
             </div>
           )}
-          <p className="text-xs text-muted-foreground">PDF: cover (signature-report design) · summary · 1 birth numbers · 2 number decoded · 3 pairs & patterns · 4 Lo Shu before/after · 5 score card · 6 lucky blueprint{res.comparison.length > 1 ? ' + comparison' : ''} · 7 remedies & activation months · 8 about the numerologist, services, WhatsApp/website QR codes. Each section starts on a new page.</p>
+          <p className="text-xs text-muted-foreground">PDF: cover · summary · 1 number decoded · 2 good &amp; bad combinations · 3 bad pairs &amp; remedies · 4 pros &amp; cons · 5 score card &amp; checklist · 6 technical checks &amp; missing digits · 7 remedies &amp; activation · 8 improvement guide &amp; lucky numbers{res.comparison.length > 1 ? ' + comparison' : ''} · 9 about the numerologist, services, Telegram/website QR codes.</p>
         </div>
       )}
     </div>

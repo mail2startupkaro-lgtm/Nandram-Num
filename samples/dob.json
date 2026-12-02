@@ -245,7 +245,7 @@
         "orientation": "horizontal",
         "presentCount": 0,
         "status": "empty",
-        "arrow": "Arrow of Hypersensitivity",
+        "arrow": "Arrow of Scepticism",
         "yog": null
       },
       {
@@ -317,7 +317,7 @@
         "orientation": "diagonal",
         "presentCount": 0,
         "status": "empty",
-        "arrow": "Arrow of Scepticism",
+        "arrow": "Arrow of Frustration",
         "yog": null
       },
       {
@@ -339,7 +339,7 @@
     "arrowsOfStrength": [],
     "arrowsOfWeakness": [
       {
-        "name": "Arrow of Hypersensitivity",
+        "name": "Arrow of Scepticism",
         "lineId": "emotional",
         "numbers": [
           3,
@@ -348,7 +348,7 @@
         ]
       },
       {
-        "name": "Arrow of Scepticism",
+        "name": "Arrow of Frustration",
         "lineId": "golden",
         "numbers": [
           4,
@@ -483,54 +483,86 @@
   },
   "personalCycles": {
     "asOf": "2026-11-03",
+    "basis": "birthday",
     "current": {
       "personalYear": 1,
       "personalMonth": 3,
-      "personalDay": 6
+      "personalDay": 6,
+      "startYear": 2026,
+      "from": "2026-08-28",
+      "to": "2027-08-27",
+      "label": "28 Aug 2026 – 27 Aug 2027"
     },
     "timeline": [
       {
         "year": 2026,
+        "from": "2026-08-28",
+        "to": "2027-08-27",
+        "label": "28 Aug 2026 – 27 Aug 2027",
         "universalYear": 1,
         "personalYear": 1
       },
       {
         "year": 2027,
+        "from": "2027-08-28",
+        "to": "2028-08-27",
+        "label": "28 Aug 2027 – 27 Aug 2028",
         "universalYear": 2,
         "personalYear": 2
       },
       {
         "year": 2028,
+        "from": "2028-08-28",
+        "to": "2029-08-27",
+        "label": "28 Aug 2028 – 27 Aug 2029",
         "universalYear": 3,
         "personalYear": 3
       },
       {
         "year": 2029,
+        "from": "2029-08-28",
+        "to": "2030-08-27",
+        "label": "28 Aug 2029 – 27 Aug 2030",
         "universalYear": 4,
         "personalYear": 4
       },
       {
         "year": 2030,
+        "from": "2030-08-28",
+        "to": "2031-08-27",
+        "label": "28 Aug 2030 – 27 Aug 2031",
         "universalYear": 5,
         "personalYear": 5
       },
       {
         "year": 2031,
+        "from": "2031-08-28",
+        "to": "2032-08-27",
+        "label": "28 Aug 2031 – 27 Aug 2032",
         "universalYear": 6,
         "personalYear": 6
       },
       {
         "year": 2032,
+        "from": "2032-08-28",
+        "to": "2033-08-27",
+        "label": "28 Aug 2032 – 27 Aug 2033",
         "universalYear": 7,
         "personalYear": 7
       },
       {
         "year": 2033,
+        "from": "2033-08-28",
+        "to": "2034-08-27",
+        "label": "28 Aug 2033 – 27 Aug 2034",
         "universalYear": 8,
         "personalYear": 8
       },
       {
         "year": 2034,
+        "from": "2034-08-28",
+        "to": "2035-08-27",
+        "label": "28 Aug 2034 – 27 Aug 2035",
         "universalYear": 9,
         "personalYear": 9
       }
@@ -538,221 +570,281 @@
     "detailed": [
       {
         "year": 2026,
+        "from": "2026-08-28",
+        "to": "2027-08-27",
+        "label": "28 Aug 2026 – 27 Aug 2027",
         "universalYear": 1,
         "personalYear": 1,
         "months": [
           {
-            "month": 1,
-            "personalMonth": 2
-          },
-          {
-            "month": 2,
-            "personalMonth": 3
-          },
-          {
-            "month": 3,
-            "personalMonth": 4
-          },
-          {
-            "month": 4,
-            "personalMonth": 5
-          },
-          {
-            "month": 5,
-            "personalMonth": 6
-          },
-          {
-            "month": 6,
-            "personalMonth": 7
-          },
-          {
-            "month": 7,
-            "personalMonth": 8
-          },
-          {
             "month": 8,
+            "year": 2026,
             "personalMonth": 9
           },
           {
             "month": 9,
+            "year": 2026,
             "personalMonth": 1
           },
           {
             "month": 10,
+            "year": 2026,
             "personalMonth": 2
           },
           {
             "month": 11,
+            "year": 2026,
             "personalMonth": 3
           },
           {
             "month": 12,
+            "year": 2026,
             "personalMonth": 4
+          },
+          {
+            "month": 1,
+            "year": 2027,
+            "personalMonth": 2
+          },
+          {
+            "month": 2,
+            "year": 2027,
+            "personalMonth": 3
+          },
+          {
+            "month": 3,
+            "year": 2027,
+            "personalMonth": 4
+          },
+          {
+            "month": 4,
+            "year": 2027,
+            "personalMonth": 5
+          },
+          {
+            "month": 5,
+            "year": 2027,
+            "personalMonth": 6
+          },
+          {
+            "month": 6,
+            "year": 2027,
+            "personalMonth": 7
+          },
+          {
+            "month": 7,
+            "year": 2027,
+            "personalMonth": 8
           }
         ]
       },
       {
         "year": 2027,
+        "from": "2027-08-28",
+        "to": "2028-08-27",
+        "label": "28 Aug 2027 – 27 Aug 2028",
         "universalYear": 2,
         "personalYear": 2,
         "months": [
           {
-            "month": 1,
-            "personalMonth": 3
-          },
-          {
-            "month": 2,
-            "personalMonth": 4
-          },
-          {
-            "month": 3,
-            "personalMonth": 5
-          },
-          {
-            "month": 4,
-            "personalMonth": 6
-          },
-          {
-            "month": 5,
-            "personalMonth": 7
-          },
-          {
-            "month": 6,
-            "personalMonth": 8
-          },
-          {
-            "month": 7,
-            "personalMonth": 9
-          },
-          {
             "month": 8,
+            "year": 2027,
             "personalMonth": 1
           },
           {
             "month": 9,
+            "year": 2027,
             "personalMonth": 2
           },
           {
             "month": 10,
+            "year": 2027,
             "personalMonth": 3
           },
           {
             "month": 11,
+            "year": 2027,
             "personalMonth": 4
           },
           {
             "month": 12,
+            "year": 2027,
             "personalMonth": 5
+          },
+          {
+            "month": 1,
+            "year": 2028,
+            "personalMonth": 3
+          },
+          {
+            "month": 2,
+            "year": 2028,
+            "personalMonth": 4
+          },
+          {
+            "month": 3,
+            "year": 2028,
+            "personalMonth": 5
+          },
+          {
+            "month": 4,
+            "year": 2028,
+            "personalMonth": 6
+          },
+          {
+            "month": 5,
+            "year": 2028,
+            "personalMonth": 7
+          },
+          {
+            "month": 6,
+            "year": 2028,
+            "personalMonth": 8
+          },
+          {
+            "month": 7,
+            "year": 2028,
+            "personalMonth": 9
           }
         ]
       },
       {
         "year": 2028,
+        "from": "2028-08-28",
+        "to": "2029-08-27",
+        "label": "28 Aug 2028 – 27 Aug 2029",
         "universalYear": 3,
         "personalYear": 3,
         "months": [
           {
-            "month": 1,
-            "personalMonth": 4
-          },
-          {
-            "month": 2,
-            "personalMonth": 5
-          },
-          {
-            "month": 3,
-            "personalMonth": 6
-          },
-          {
-            "month": 4,
-            "personalMonth": 7
-          },
-          {
-            "month": 5,
-            "personalMonth": 8
-          },
-          {
-            "month": 6,
-            "personalMonth": 9
-          },
-          {
-            "month": 7,
-            "personalMonth": 1
-          },
-          {
             "month": 8,
+            "year": 2028,
             "personalMonth": 2
           },
           {
             "month": 9,
+            "year": 2028,
             "personalMonth": 3
           },
           {
             "month": 10,
+            "year": 2028,
             "personalMonth": 4
           },
           {
             "month": 11,
+            "year": 2028,
             "personalMonth": 5
           },
           {
             "month": 12,
+            "year": 2028,
             "personalMonth": 6
+          },
+          {
+            "month": 1,
+            "year": 2029,
+            "personalMonth": 4
+          },
+          {
+            "month": 2,
+            "year": 2029,
+            "personalMonth": 5
+          },
+          {
+            "month": 3,
+            "year": 2029,
+            "personalMonth": 6
+          },
+          {
+            "month": 4,
+            "year": 2029,
+            "personalMonth": 7
+          },
+          {
+            "month": 5,
+            "year": 2029,
+            "personalMonth": 8
+          },
+          {
+            "month": 6,
+            "year": 2029,
+            "personalMonth": 9
+          },
+          {
+            "month": 7,
+            "year": 2029,
+            "personalMonth": 1
           }
         ]
       },
       {
         "year": 2029,
+        "from": "2029-08-28",
+        "to": "2030-08-27",
+        "label": "28 Aug 2029 – 27 Aug 2030",
         "universalYear": 4,
         "personalYear": 4,
         "months": [
           {
-            "month": 1,
-            "personalMonth": 5
-          },
-          {
-            "month": 2,
-            "personalMonth": 6
-          },
-          {
-            "month": 3,
-            "personalMonth": 7
-          },
-          {
-            "month": 4,
-            "personalMonth": 8
-          },
-          {
-            "month": 5,
-            "personalMonth": 9
-          },
-          {
-            "month": 6,
-            "personalMonth": 1
-          },
-          {
-            "month": 7,
-            "personalMonth": 2
-          },
-          {
             "month": 8,
+            "year": 2029,
             "personalMonth": 3
           },
           {
             "month": 9,
+            "year": 2029,
             "personalMonth": 4
           },
           {
             "month": 10,
+            "year": 2029,
             "personalMonth": 5
           },
           {
             "month": 11,
+            "year": 2029,
             "personalMonth": 6
           },
           {
             "month": 12,
+            "year": 2029,
             "personalMonth": 7
+          },
+          {
+            "month": 1,
+            "year": 2030,
+            "personalMonth": 5
+          },
+          {
+            "month": 2,
+            "year": 2030,
+            "personalMonth": 6
+          },
+          {
+            "month": 3,
+            "year": 2030,
+            "personalMonth": 7
+          },
+          {
+            "month": 4,
+            "year": 2030,
+            "personalMonth": 8
+          },
+          {
+            "month": 5,
+            "year": 2030,
+            "personalMonth": 9
+          },
+          {
+            "month": 6,
+            "year": 2030,
+            "personalMonth": 1
+          },
+          {
+            "month": 7,
+            "year": 2030,
+            "personalMonth": 2
           }
         ]
       }
@@ -764,15 +856,15 @@
         1,
         2,
         3,
+        5,
         9
       ],
       "neutral": [
-        5
-      ],
-      "enemy": [
         4,
         6,
-        7,
+        7
+      ],
+      "enemy": [
         8
       ]
     },
@@ -781,15 +873,15 @@
         1,
         2,
         3,
+        5,
         9
       ],
       "neutral": [
-        5
-      ],
-      "enemy": [
         4,
         6,
-        7,
+        7
+      ],
+      "enemy": [
         8
       ]
     },
@@ -798,15 +890,15 @@
         1,
         2,
         3,
+        5,
         9
       ],
       "neutral": [
-        5
-      ],
-      "enemy": [
         4,
         6,
-        7,
+        7
+      ],
+      "enemy": [
         8
       ]
     }

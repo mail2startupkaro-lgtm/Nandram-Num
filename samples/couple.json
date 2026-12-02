@@ -28,30 +28,30 @@
   },
   "relations": {
     "moolank": {
-      "aToB": "enemy",
+      "aToB": "neutral",
       "bToA": "enemy",
-      "harmony": 0
+      "harmony": 25
     },
     "bhagyank": {
-      "aToB": "neutral",
-      "bToA": "friend",
-      "harmony": 75
-    },
-    "nameNumber": {
       "aToB": "friend",
       "bToA": "friend",
       "harmony": 100
+    },
+    "nameNumber": {
+      "aToB": "neutral",
+      "bToA": "neutral",
+      "harmony": 50
     }
   },
   "areaScores": {
-    "love": 42,
-    "communication": 78,
-    "finance": 80,
-    "family": 75,
-    "health": 40,
-    "stability": 88
+    "love": 54,
+    "communication": 58,
+    "finance": 90,
+    "family": 85,
+    "health": 53,
+    "stability": 100
   },
-  "overall": 69,
+  "overall": 76,
   "combinedGrid": {
     "overlay": [
       {
@@ -145,17 +145,21 @@
     "favourableDateNumbers": [
       3,
       5,
+      6,
       9
     ],
     "favourableDatesOfMonth": [
       3,
       5,
+      6,
       9,
       12,
       14,
+      15,
       18,
       21,
       23,
+      24,
       27,
       30
     ],

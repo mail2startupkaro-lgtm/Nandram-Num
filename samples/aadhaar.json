@@ -7,8 +7,8 @@
     "master": null,
     "category": "favourable"
   },
-  "relationWithBhagyank": "enemy",
-  "relationWithMoolank": "enemy",
+  "relationWithBhagyank": "neutral",
+  "relationWithMoolank": "neutral",
   "gridEffect": {
     "missingNumbersFilled": [
       3,
@@ -21,7 +21,7 @@
       1
     ]
   },
-  "score": 29,
-  "verdict": "Needs Change",
+  "score": 68,
+  "verdict": "Supportive",
   "note": "An Aadhaar number cannot be changed; use this vibration only to choose supportive remedies."
 }

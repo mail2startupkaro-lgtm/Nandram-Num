@@ -4,6 +4,7 @@
  * (written without reusing any engine code). Any change to the engine that alters a core number fails here.
  */
 import { describe, expect, it } from 'vitest';
+import { BAD_COMBO_PAIRS, pairKey } from '../src/lib/mobile-advanced/combo';
 import { analyseDob, analyseMobile, analyseNameSystem, normalizeIndianMobile, parseDate } from '../src/lib/numerology';
 
 const AS_OF = parseDate('2026-11-09');
@@ -89,9 +90,12 @@ describe('accuracy stress – names and mobiles', () => {
       expect(normalizeIndianMobile(raw)).toBe(num);
       const r = analyseMobile(raw, { moolank: (i % 9) + 1, bhagyank: ((i * 5) % 9) + 1, missingNumbers: [2, 5, 7] });
       expect(r.total.compound).toBe(ds(num));
-      const mal = Array.from({ length: 9 }, (_, k) => num.slice(k, k + 2)).filter((p) => ['48', '84', '44', '88', '00'].includes(p));
+      const mal = Array.from({ length: 9 }, (_, k) => num.slice(k, k + 2)).filter((p) => pairKey(p[0], p[1]) in BAD_COMBO_PAIRS);
       expect(r.maleficPairs).toEqual(mal);
-      expect(r.score).toBe(Math.max(0, Math.min(100, Object.values(r.scoreBreakdown).reduce((a, b) => a + b, 0))));
+      expect(r.score).toBe(Object.values(r.scoreBreakdown).reduce((a, b) => a + b, 0));
+      expect(r.score).toBeGreaterThanOrEqual(5);
+      expect(r.score).toBeLessThanOrEqual(98);
+      if (!r.combo.goodCombo) expect(r.score).toBeLessThanOrEqual(55);
     }
   });
 });

@@ -17,20 +17,24 @@
       1,
       2,
       3,
+      5,
       9
     ],
     "dates": [
       1,
       2,
       3,
+      5,
       9,
       10,
       11,
       12,
+      14,
       18,
       19,
       20,
       21,
+      23,
       27,
       28,
       29,
@@ -47,9 +51,6 @@
       "Saffron"
     ],
     "avoidColours": [
-      "Grey",
-      "White",
-      "Smoky grey",
       "Navy blue"
     ],
     "directions": {
@@ -167,64 +168,87 @@
     "marriage": [
       {
         "year": 2027,
-        "personalYear": 2
+        "personalYear": 2,
+        "period": "28 Aug 2027 – 27 Aug 2028"
       },
       {
         "year": 2031,
-        "personalYear": 6
+        "personalYear": 6,
+        "period": "28 Aug 2031 – 27 Aug 2032"
       }
     ],
     "jobChange": [
       {
         "year": 2026,
-        "personalYear": 1
+        "personalYear": 1,
+        "period": "28 Aug 2026 – 27 Aug 2027"
       },
       {
         "year": 2030,
-        "personalYear": 5
+        "personalYear": 5,
+        "period": "28 Aug 2030 – 27 Aug 2031"
       },
       {
         "year": 2035,
-        "personalYear": 1
+        "personalYear": 1,
+        "period": "28 Aug 2035 – 27 Aug 2036"
       }
     ],
     "businessStart": [
       {
         "year": 2026,
-        "personalYear": 1
+        "personalYear": 1,
+        "period": "28 Aug 2026 – 27 Aug 2027"
       },
       {
         "year": 2028,
-        "personalYear": 3
+        "personalYear": 3,
+        "period": "28 Aug 2028 – 27 Aug 2029"
       },
       {
         "year": 2030,
-        "personalYear": 5
+        "personalYear": 5,
+        "period": "28 Aug 2030 – 27 Aug 2031"
       },
       {
         "year": 2035,
-        "personalYear": 1
+        "personalYear": 1,
+        "period": "28 Aug 2035 – 27 Aug 2036"
       }
     ],
     "propertyPurchase": [
       {
         "year": 2029,
-        "personalYear": 4
+        "personalYear": 4,
+        "period": "28 Aug 2029 – 27 Aug 2030"
       },
       {
         "year": 2031,
-        "personalYear": 6
+        "personalYear": 6,
+        "period": "28 Aug 2031 – 27 Aug 2032"
       },
       {
         "year": 2033,
-        "personalYear": 8
+        "personalYear": 8,
+        "period": "28 Aug 2033 – 27 Aug 2034"
       }
     ]
   },
   "nameCorrection": {
-    "needed": true,
-    "currentScore": 20,
+    "needed": false,
+    "currentScore": 68,
     "options": [
+      {
+        "spelling": "Rahool",
+        "fullName": "Rahool Sharma",
+        "compound": 41,
+        "single": 5,
+        "category": "favourable",
+        "score": 100,
+        "changes": [
+          "'U' → 'OO'"
+        ]
+      },
       {
         "spelling": "Rahull",
         "fullName": "Rahull Sharma",
@@ -261,76 +285,85 @@
         ]
       },
       {
-        "spelling": "Rahuul",
-        "fullName": "Rahuul Sharma",
-        "compound": 39,
-        "single": 3,
-        "category": "mixed",
-        "score": 90,
+        "spelling": "Rahhull",
+        "fullName": "Rahhull Sharma",
+        "compound": 41,
+        "single": 5,
+        "category": "favourable",
+        "score": 100,
         "changes": [
-          "double 'U'"
-        ]
-      },
-      {
-        "spelling": "Raahhul",
-        "fullName": "Raahhul Sharma",
-        "compound": 39,
-        "single": 3,
-        "category": "mixed",
-        "score": 90,
-        "changes": [
-          "double 'A'",
-          "double 'H'"
+          "double 'H'",
+          "double 'L'"
         ]
       }
     ]
   },
   "mobileSuggestion": {
-    "currentScore": 92,
+    "currentScore": 75,
     "verdict": "Highly Lucky",
     "idealTotals": [
       1,
-      2,
       3,
-      9
+      5,
+      6
     ],
     "idealCompounds": [
+      10,
       19,
-      21,
-      27,
-      36,
+      23,
+      24,
+      32,
       37,
-      45,
+      41,
       46,
-      55,
-      64
+      50,
+      51
     ],
     "favourableDigitPairs": [
       "11",
       "12",
       "13",
+      "15",
       "19",
-      "21",
-      "22",
-      "31",
+      "23",
+      "29",
       "33",
+      "37",
       "39",
-      "91",
-      "93",
-      "99"
+      "45",
+      "55",
+      "56",
+      "57",
+      "58",
+      "68"
     ],
     "avoidDigits": [
+      0,
       4,
-      6,
-      7,
       8
     ],
     "avoidPairs": [
-      "48",
-      "84",
+      "14",
+      "16",
+      "17",
+      "18",
+      "24",
+      "26",
+      "27",
+      "28",
+      "36",
       "44",
+      "47",
+      "48",
+      "49",
+      "77",
+      "78",
       "88",
-      "00"
+      "89",
+      "00",
+      "02",
+      "04",
+      "08"
     ]
   },
   "career": {
@@ -345,12 +378,10 @@
       1,
       2,
       3,
+      5,
       9
     ],
     "challengingPartnerNumbers": [
-      4,
-      6,
-      7,
       8
     ]
   },

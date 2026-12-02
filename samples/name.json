@@ -198,11 +198,22 @@
       "category": "mixed"
     }
   },
-  "relationWithBhagyank": "enemy",
-  "relationWithMoolank": "enemy",
-  "compatibilityScore": 20,
-  "needsCorrection": true,
+  "relationWithBhagyank": "neutral",
+  "relationWithMoolank": "neutral",
+  "compatibilityScore": 68,
+  "needsCorrection": false,
   "corrections": [
+    {
+      "spelling": "Rahool",
+      "fullName": "Rahool Sharma",
+      "compound": 41,
+      "single": 5,
+      "category": "favourable",
+      "score": 100,
+      "changes": [
+        "'U' → 'OO'"
+      ]
+    },
     {
       "spelling": "Rahull",
       "fullName": "Rahull Sharma",
@@ -239,34 +250,20 @@
       ]
     },
     {
-      "spelling": "Rahuul",
-      "fullName": "Rahuul Sharma",
-      "compound": 39,
-      "single": 3,
-      "category": "mixed",
-      "score": 90,
+      "spelling": "Rahhull",
+      "fullName": "Rahhull Sharma",
+      "compound": 41,
+      "single": 5,
+      "category": "favourable",
+      "score": 100,
       "changes": [
-        "double 'U'"
-      ]
-    },
-    {
-      "spelling": "Raahhul",
-      "fullName": "Raahhul Sharma",
-      "compound": 39,
-      "single": 3,
-      "category": "mixed",
-      "score": 90,
-      "changes": [
-        "double 'A'",
-        "double 'H'"
+        "double 'H'",
+        "double 'L'"
       ]
     }
   ],
   "strengths": [
     "COMPOUND_33_FAVOURABLE"
   ],
-  "weaknesses": [
-    "NAME_BHAGYANK_ENEMY",
-    "NAME_MOOLANK_ENEMY"
-  ]
+  "weaknesses": []
 }

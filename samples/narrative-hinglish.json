@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "promptVersion": "v1.0",
-  "inputHash": "74f9145b46b16356ef838ec28893ee3ee3d4fa221f8b74763c1ce7da196b2d34",
+  "promptVersion": "v1.3",
+  "inputHash": "94b02d506d5ae8497c6c1b4cce0b731361cefb2903e30af48db91fe9bfdcc059",
   "language": "hinglish",
   "writer": "template",
   "status": "final",
@@ -34,7 +34,7 @@
     {
       "id": "combination",
       "title": "How Your Numbers Work Together",
-      "text": "Moolank 1 aur Bhagyank 1 aapas mein mitra hain, yeh ek shubh sanyog hai.\n\nYour personality and your destiny pull in the same direction, so effort turns into results without much inner conflict.\n\nAapke liye mitra ank 1, 2, 3 aur 9 hain, jabki 4, 6, 7 aur 8 se savdhaan rahein. Shubh ank: 1, 2, 3 aur 9.",
+      "text": "Moolank 1 aur Bhagyank 1 aapas mein mitra hain, yeh ek shubh sanyog hai.\n\nYour personality and your destiny pull in the same direction, so effort turns into results without much inner conflict.\n\nAapke liye mitra ank 1, 2, 3, 5 aur 9 hain, jabki 8 se savdhaan rahein. Shubh ank: 1, 2, 3, 5 aur 9.",
       "source": "template",
       "attempts": 1,
       "warnings": []
@@ -50,7 +50,7 @@
     {
       "id": "missing",
       "title": "Missing Numbers & Areas to Strengthen",
-      "text": "Aapke grid mein 3, 4, 5, 6 aur 7 ank nahi hain. Inhe kami nahi, balki seekhne ke kshetra samjhein.\n\nAnk 3: focus and imagination may scatter, and studies can need extra effort. Regular reading and planning fill this gap. Ank 4: organisation and steady routine may be a challenge. Writing plans down and finishing one task at a time helps greatly. Ank 5: balance between different areas of life may be hard to hold. Physical activity and an orderly space bring you back to centre.\n\nAnk 6: home and family responsibilities may feel heavy or unsettled. Care, gratitude and a beautiful home environment strengthen it. Ank 7: lessons may come through loss or disappointment until you learn to trust your inner guidance. Quiet reflection builds this strength.\n\nYour emotional plane is empty, so you may feel things deeply and hide them. Expressing feelings openly with trusted people is important for you. The success line is empty, so you may doubt opportunities or people. Measured trust and reliable advice help you grow.\n\nIn sabke liye saral upay, upay section mein diye gaye hain.",
+      "text": "Aapke grid mein 3, 4, 5, 6 aur 7 ank nahi hain. Inhe kami nahi, balki seekhne ke kshetra samjhein.\n\nAnk 3: focus and imagination may scatter, and studies can need extra effort. Regular reading and planning fill this gap. Ank 4: organisation and steady routine may be a challenge. Writing plans down and finishing one task at a time helps greatly. Ank 5: balance between different areas of life may be hard to hold. Physical activity and an orderly space bring you back to centre.\n\nAnk 6: home and family responsibilities may feel heavy or unsettled. Care, gratitude and a beautiful home environment strengthen it. Ank 7: lessons may come through loss or disappointment until you learn to trust your inner guidance. Quiet reflection builds this strength.\n\nYour emotional plane is empty, so you may trust only what you can see and prove, and keep your feelings guarded. Staying open to intuition and sharing feelings with trusted people brings balance. The success line is empty, so results may feel slower than your effort deserves and expectations of others can lead to disappointment. Patience and realistic goals protect your peace of mind.\n\nIn sabke liye saral upay, upay section mein diye gaye hain.",
       "source": "template",
       "attempts": 1,
       "warnings": []
@@ -66,7 +66,7 @@
     {
       "id": "forecast",
       "title": "Year-by-Year Forecast",
-      "text": "2026 mein aapka Personal Year 1 hai. A year of new beginnings. Start projects, apply for new roles and take initiative; seeds planted now grow over the coming cycle. Career ke liye is saal ki shuruaat ka sahi upyog karein.\n\n2027 mein aapka Personal Year 2 hai. A year of patience and partnership. Relationships, teamwork and quiet preparation matter more than bold moves.\n\n2028 mein aapka Personal Year 3 hai. A year of expansion, learning and social connection. Communication, creativity and study are favoured.\n\n2029 mein aapka Personal Year 4 hai. A year of hard work and building foundations. Organise finances, health routines and paperwork; property matters can move.",
+      "text": "28 Aug 2026 – 27 Aug 2027, is avadhi mein aapka Personal Year 1 hai. A year of new beginnings. Start projects, apply for new roles and take initiative; seeds planted now grow over the coming cycle. Career ke liye is saal ki shuruaat ka sahi upyog karein.\n\n28 Aug 2027 – 27 Aug 2028, is avadhi mein aapka Personal Year 2 hai. A year of patience and partnership. Relationships, teamwork and quiet preparation matter more than bold moves.\n\n28 Aug 2028 – 27 Aug 2029, is avadhi mein aapka Personal Year 3 hai. A year of expansion, learning and social connection. Communication, creativity and study are favoured.\n\n28 Aug 2029 – 27 Aug 2030, is avadhi mein aapka Personal Year 4 hai. A year of hard work and building foundations. Organise finances, health routines and paperwork; property matters can move.",
       "source": "template",
       "attempts": 1,
       "warnings": []
@@ -90,7 +90,7 @@
     {
       "id": "relationships",
       "title": "Love, Marriage & Family",
-      "text": "In relationships you are loyal and protective but like to have the final word. A partner who respects your independence suits you. Aapke liye anukool partner ke ank 1, 2, 3 aur 9 hain.\n\nSagai ke is samay mein dono parivaron ke beech achhi baatcheet bahut shubh rahegi. Prem 53/100 aur parivar 57/100 indicator dikhate hain.",
+      "text": "In relationships you are loyal and protective but like to have the final word. A partner who respects your independence suits you. Aapke liye anukool partner ke ank 1, 2, 3, 5 aur 9 hain.\n\nSagai ke is samay mein dono parivaron ke beech achhi baatcheet bahut shubh rahegi. Prem 53/100 aur parivar 57/100 indicator dikhate hain.",
       "source": "template",
       "attempts": 1,
       "warnings": []
@@ -106,7 +106,7 @@
     {
       "id": "name",
       "title": "Name Numerology",
-      "text": "Chaldean paddhati se \"Rahul Sharma\" ka yog 33 hai, jo ank 6 banta hai. Your name carries a favourable compound vibration, which supports reputation and the way people respond to you.\n\nYeh ank aapke Moolank se shatru aur Bhagyank se shatru hai. Compatibility score 20/100 hai.\n\nSujhaye gaye naam: Rahull Sharma (36/9, score 100), Raahull Sharma (37/1, score 100) aur Rahhool Sharma (46/1, score 100). Use the corrected spelling in your signature, email and social profiles, business cards and nameplate. Official documents can stay unchanged; what matters is the name you use daily.",
+      "text": "Chaldean paddhati se \"Rahul Sharma\" ka yog 33 hai, jo ank 6 banta hai. Your name carries a favourable compound vibration, which supports reputation and the way people respond to you.\n\nYeh ank aapke Moolank se sam aur Bhagyank se sam hai. Compatibility score 68/100 hai.\n\nAapke naam ki vartani pehle se aapke ankon ke anukool hai.",
       "source": "template",
       "attempts": 1,
       "warnings": []
@@ -114,7 +114,7 @@
     {
       "id": "mobile",
       "title": "Mobile Number Analysis",
-      "text": "Aapke mobile 98XXXXXX10 ka yog 45 hai, yaani ank 9. Yeh Bhagyank ko support karta hai. Score 92/100, nishkarsh: Highly Lucky. Your mobile number works strongly in your favour. Keep it and use it for important work.\n\nYeh aapke grid ke 3, 4, 5, 6 aur 7 ank ki kami poori karta hai. Naye number ka yog 1, 2, 3 ya 9 hona chahiye.",
+      "text": "Aapke mobile 98XXXXXX10 ka yog 45 hai, yaani ank 9. Yeh Bhagyank ko support karta hai. Score 75/100, nishkarsh: Highly Lucky. Your mobile number works strongly in your favour. Keep it and use it for important work.\n\nIsme 98 aur 87 jaise kathin jode hain. Yeh aapke grid ke 3, 4, 5, 6 aur 7 ank ki kami poori karta hai. Naye number ka yog 1, 3, 5 ya 6 hona chahiye.",
       "source": "template",
       "attempts": 1,
       "warnings": []
@@ -122,7 +122,7 @@
     {
       "id": "aadhaar",
       "title": "Aadhaar Number Vibration",
-      "text": "Aadhaar XXXX-XXXX-0124 ka kampan 6 hai (Needs Change). An Aadhaar number cannot be changed, so its vibration is used only to fine-tune your remedies, never as a cause for worry.",
+      "text": "Aadhaar XXXX-XXXX-0124 ka kampan 6 hai (Supportive). An Aadhaar number cannot be changed, so its vibration is used only to fine-tune your remedies, never as a cause for worry.",
       "source": "template",
       "attempts": 1,
       "warnings": []
@@ -130,7 +130,7 @@
     {
       "id": "couple",
       "title": "Couple Compatibility",
-      "text": "Rahul ji aur Priya Verma ki kul compatibility 69% hai. Compatibility in numerology shows natural strengths and the areas that need conscious effort. Every pairing has its own strengths, and every challenge has a remedy.\n\nSabse mazboot kshetra long-term stability (88) aur finance (80) hain, jabki love and emotional bond (42) aur physical harmony (40) par dhyan dena hoga. Vivah ke liye 3, 5 aur 9 ank wali tareekhein shubh hain aur 2034 shubh varsh hain.",
+      "text": "Rahul ji aur Priya Verma ki kul compatibility 76% hai. Compatibility in numerology shows natural strengths and the areas that need conscious effort. Every pairing has its own strengths, and every challenge has a remedy.\n\nSabse mazboot kshetra long-term stability (100) aur finance (90) hain, jabki love and emotional bond (54) aur physical harmony (53) par dhyan dena hoga. Vivah ke liye 3, 5, 6 aur 9 ank wali tareekhein shubh hain aur 2034 shubh varsh hain.",
       "source": "template",
       "attempts": 1,
       "warnings": []
@@ -146,7 +146,7 @@
     {
       "id": "closing",
       "title": "A Closing Word",
-      "text": "Rahul ji, Numbers show tendencies, not fixed fate. Your choices, effort and the remedies you follow shape how these energies unfold. 2026 ka Personal Year 1 aur 2027 ka Personal Year 2 aapke liye naye avsar laa rahe hain. Upay niyamit roop se karein aur vishwas rakhein. Shubhkamnaon sahit.",
+      "text": "Rahul ji, Numbers show tendencies, not fixed fate. Your choices, effort and the remedies you follow shape how these energies unfold. Abhi chal raha Personal Year 1 aur agle janmdin se shuru hone wala Personal Year 2 aapke liye naye avsar laa rahe hain. Upay niyamit roop se karein aur vishwas rakhein. Shubhkamnaon sahit.",
       "source": "template",
       "attempts": 1,
       "warnings": []

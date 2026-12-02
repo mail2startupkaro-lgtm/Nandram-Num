@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "engineVersion": "1.0.0",
+  "engineVersion": "1.1.0",
   "asOf": "2026-11-03",
   "modules": [
     "complete"
@@ -277,7 +277,7 @@
             "orientation": "horizontal",
             "presentCount": 0,
             "status": "empty",
-            "arrow": "Arrow of Hypersensitivity",
+            "arrow": "Arrow of Scepticism",
             "yog": null
           },
           {
@@ -349,7 +349,7 @@
             "orientation": "diagonal",
             "presentCount": 0,
             "status": "empty",
-            "arrow": "Arrow of Scepticism",
+            "arrow": "Arrow of Frustration",
             "yog": null
           },
           {
@@ -371,7 +371,7 @@
         "arrowsOfStrength": [],
         "arrowsOfWeakness": [
           {
-            "name": "Arrow of Hypersensitivity",
+            "name": "Arrow of Scepticism",
             "lineId": "emotional",
             "numbers": [
               3,
@@ -380,7 +380,7 @@
             ]
           },
           {
-            "name": "Arrow of Scepticism",
+            "name": "Arrow of Frustration",
             "lineId": "golden",
             "numbers": [
               4,
@@ -515,54 +515,86 @@
       },
       "personalCycles": {
         "asOf": "2026-11-03",
+        "basis": "birthday",
         "current": {
           "personalYear": 1,
           "personalMonth": 3,
-          "personalDay": 6
+          "personalDay": 6,
+          "startYear": 2026,
+          "from": "2026-08-28",
+          "to": "2027-08-27",
+          "label": "28 Aug 2026 – 27 Aug 2027"
         },
         "timeline": [
           {
             "year": 2026,
+            "from": "2026-08-28",
+            "to": "2027-08-27",
+            "label": "28 Aug 2026 – 27 Aug 2027",
             "universalYear": 1,
             "personalYear": 1
           },
           {
             "year": 2027,
+            "from": "2027-08-28",
+            "to": "2028-08-27",
+            "label": "28 Aug 2027 – 27 Aug 2028",
             "universalYear": 2,
             "personalYear": 2
           },
           {
             "year": 2028,
+            "from": "2028-08-28",
+            "to": "2029-08-27",
+            "label": "28 Aug 2028 – 27 Aug 2029",
             "universalYear": 3,
             "personalYear": 3
           },
           {
             "year": 2029,
+            "from": "2029-08-28",
+            "to": "2030-08-27",
+            "label": "28 Aug 2029 – 27 Aug 2030",
             "universalYear": 4,
             "personalYear": 4
           },
           {
             "year": 2030,
+            "from": "2030-08-28",
+            "to": "2031-08-27",
+            "label": "28 Aug 2030 – 27 Aug 2031",
             "universalYear": 5,
             "personalYear": 5
           },
           {
             "year": 2031,
+            "from": "2031-08-28",
+            "to": "2032-08-27",
+            "label": "28 Aug 2031 – 27 Aug 2032",
             "universalYear": 6,
             "personalYear": 6
           },
           {
             "year": 2032,
+            "from": "2032-08-28",
+            "to": "2033-08-27",
+            "label": "28 Aug 2032 – 27 Aug 2033",
             "universalYear": 7,
             "personalYear": 7
           },
           {
             "year": 2033,
+            "from": "2033-08-28",
+            "to": "2034-08-27",
+            "label": "28 Aug 2033 – 27 Aug 2034",
             "universalYear": 8,
             "personalYear": 8
           },
           {
             "year": 2034,
+            "from": "2034-08-28",
+            "to": "2035-08-27",
+            "label": "28 Aug 2034 – 27 Aug 2035",
             "universalYear": 9,
             "personalYear": 9
           }
@@ -570,221 +602,281 @@
         "detailed": [
           {
             "year": 2026,
+            "from": "2026-08-28",
+            "to": "2027-08-27",
+            "label": "28 Aug 2026 – 27 Aug 2027",
             "universalYear": 1,
             "personalYear": 1,
             "months": [
               {
-                "month": 1,
-                "personalMonth": 2
-              },
-              {
-                "month": 2,
-                "personalMonth": 3
-              },
-              {
-                "month": 3,
-                "personalMonth": 4
-              },
-              {
-                "month": 4,
-                "personalMonth": 5
-              },
-              {
-                "month": 5,
-                "personalMonth": 6
-              },
-              {
-                "month": 6,
-                "personalMonth": 7
-              },
-              {
-                "month": 7,
-                "personalMonth": 8
-              },
-              {
                 "month": 8,
+                "year": 2026,
                 "personalMonth": 9
               },
               {
                 "month": 9,
+                "year": 2026,
                 "personalMonth": 1
               },
               {
                 "month": 10,
+                "year": 2026,
                 "personalMonth": 2
               },
               {
                 "month": 11,
+                "year": 2026,
                 "personalMonth": 3
               },
               {
                 "month": 12,
+                "year": 2026,
                 "personalMonth": 4
+              },
+              {
+                "month": 1,
+                "year": 2027,
+                "personalMonth": 2
+              },
+              {
+                "month": 2,
+                "year": 2027,
+                "personalMonth": 3
+              },
+              {
+                "month": 3,
+                "year": 2027,
+                "personalMonth": 4
+              },
+              {
+                "month": 4,
+                "year": 2027,
+                "personalMonth": 5
+              },
+              {
+                "month": 5,
+                "year": 2027,
+                "personalMonth": 6
+              },
+              {
+                "month": 6,
+                "year": 2027,
+                "personalMonth": 7
+              },
+              {
+                "month": 7,
+                "year": 2027,
+                "personalMonth": 8
               }
             ]
           },
           {
             "year": 2027,
+            "from": "2027-08-28",
+            "to": "2028-08-27",
+            "label": "28 Aug 2027 – 27 Aug 2028",
             "universalYear": 2,
             "personalYear": 2,
             "months": [
               {
-                "month": 1,
-                "personalMonth": 3
-              },
-              {
-                "month": 2,
-                "personalMonth": 4
-              },
-              {
-                "month": 3,
-                "personalMonth": 5
-              },
-              {
-                "month": 4,
-                "personalMonth": 6
-              },
-              {
-                "month": 5,
-                "personalMonth": 7
-              },
-              {
-                "month": 6,
-                "personalMonth": 8
-              },
-              {
-                "month": 7,
-                "personalMonth": 9
-              },
-              {
                 "month": 8,
+                "year": 2027,
                 "personalMonth": 1
               },
               {
                 "month": 9,
+                "year": 2027,
                 "personalMonth": 2
               },
               {
                 "month": 10,
+                "year": 2027,
                 "personalMonth": 3
               },
               {
                 "month": 11,
+                "year": 2027,
                 "personalMonth": 4
               },
               {
                 "month": 12,
+                "year": 2027,
                 "personalMonth": 5
+              },
+              {
+                "month": 1,
+                "year": 2028,
+                "personalMonth": 3
+              },
+              {
+                "month": 2,
+                "year": 2028,
+                "personalMonth": 4
+              },
+              {
+                "month": 3,
+                "year": 2028,
+                "personalMonth": 5
+              },
+              {
+                "month": 4,
+                "year": 2028,
+                "personalMonth": 6
+              },
+              {
+                "month": 5,
+                "year": 2028,
+                "personalMonth": 7
+              },
+              {
+                "month": 6,
+                "year": 2028,
+                "personalMonth": 8
+              },
+              {
+                "month": 7,
+                "year": 2028,
+                "personalMonth": 9
               }
             ]
           },
           {
             "year": 2028,
+            "from": "2028-08-28",
+            "to": "2029-08-27",
+            "label": "28 Aug 2028 – 27 Aug 2029",
             "universalYear": 3,
             "personalYear": 3,
             "months": [
               {
-                "month": 1,
-                "personalMonth": 4
-              },
-              {
-                "month": 2,
-                "personalMonth": 5
-              },
-              {
-                "month": 3,
-                "personalMonth": 6
-              },
-              {
-                "month": 4,
-                "personalMonth": 7
-              },
-              {
-                "month": 5,
-                "personalMonth": 8
-              },
-              {
-                "month": 6,
-                "personalMonth": 9
-              },
-              {
-                "month": 7,
-                "personalMonth": 1
-              },
-              {
                 "month": 8,
+                "year": 2028,
                 "personalMonth": 2
               },
               {
                 "month": 9,
+                "year": 2028,
                 "personalMonth": 3
               },
               {
                 "month": 10,
+                "year": 2028,
                 "personalMonth": 4
               },
               {
                 "month": 11,
+                "year": 2028,
                 "personalMonth": 5
               },
               {
                 "month": 12,
+                "year": 2028,
                 "personalMonth": 6
+              },
+              {
+                "month": 1,
+                "year": 2029,
+                "personalMonth": 4
+              },
+              {
+                "month": 2,
+                "year": 2029,
+                "personalMonth": 5
+              },
+              {
+                "month": 3,
+                "year": 2029,
+                "personalMonth": 6
+              },
+              {
+                "month": 4,
+                "year": 2029,
+                "personalMonth": 7
+              },
+              {
+                "month": 5,
+                "year": 2029,
+                "personalMonth": 8
+              },
+              {
+                "month": 6,
+                "year": 2029,
+                "personalMonth": 9
+              },
+              {
+                "month": 7,
+                "year": 2029,
+                "personalMonth": 1
               }
             ]
           },
           {
             "year": 2029,
+            "from": "2029-08-28",
+            "to": "2030-08-27",
+            "label": "28 Aug 2029 – 27 Aug 2030",
             "universalYear": 4,
             "personalYear": 4,
             "months": [
               {
-                "month": 1,
-                "personalMonth": 5
-              },
-              {
-                "month": 2,
-                "personalMonth": 6
-              },
-              {
-                "month": 3,
-                "personalMonth": 7
-              },
-              {
-                "month": 4,
-                "personalMonth": 8
-              },
-              {
-                "month": 5,
-                "personalMonth": 9
-              },
-              {
-                "month": 6,
-                "personalMonth": 1
-              },
-              {
-                "month": 7,
-                "personalMonth": 2
-              },
-              {
                 "month": 8,
+                "year": 2029,
                 "personalMonth": 3
               },
               {
                 "month": 9,
+                "year": 2029,
                 "personalMonth": 4
               },
               {
                 "month": 10,
+                "year": 2029,
                 "personalMonth": 5
               },
               {
                 "month": 11,
+                "year": 2029,
                 "personalMonth": 6
               },
               {
                 "month": 12,
+                "year": 2029,
                 "personalMonth": 7
+              },
+              {
+                "month": 1,
+                "year": 2030,
+                "personalMonth": 5
+              },
+              {
+                "month": 2,
+                "year": 2030,
+                "personalMonth": 6
+              },
+              {
+                "month": 3,
+                "year": 2030,
+                "personalMonth": 7
+              },
+              {
+                "month": 4,
+                "year": 2030,
+                "personalMonth": 8
+              },
+              {
+                "month": 5,
+                "year": 2030,
+                "personalMonth": 9
+              },
+              {
+                "month": 6,
+                "year": 2030,
+                "personalMonth": 1
+              },
+              {
+                "month": 7,
+                "year": 2030,
+                "personalMonth": 2
               }
             ]
           }
@@ -796,15 +888,15 @@
             1,
             2,
             3,
+            5,
             9
           ],
           "neutral": [
-            5
-          ],
-          "enemy": [
             4,
             6,
-            7,
+            7
+          ],
+          "enemy": [
             8
           ]
         },
@@ -813,15 +905,15 @@
             1,
             2,
             3,
+            5,
             9
           ],
           "neutral": [
-            5
-          ],
-          "enemy": [
             4,
             6,
-            7,
+            7
+          ],
+          "enemy": [
             8
           ]
         },
@@ -830,15 +922,15 @@
             1,
             2,
             3,
+            5,
             9
           ],
           "neutral": [
-            5
-          ],
-          "enemy": [
             4,
             6,
-            7,
+            7
+          ],
+          "enemy": [
             8
           ]
         }
@@ -1156,11 +1248,22 @@
           "category": "mixed"
         }
       },
-      "relationWithBhagyank": "enemy",
-      "relationWithMoolank": "enemy",
-      "compatibilityScore": 20,
-      "needsCorrection": true,
+      "relationWithBhagyank": "neutral",
+      "relationWithMoolank": "neutral",
+      "compatibilityScore": 68,
+      "needsCorrection": false,
       "corrections": [
+        {
+          "spelling": "Rahool",
+          "fullName": "Rahool Sharma",
+          "compound": 41,
+          "single": 5,
+          "category": "favourable",
+          "score": 100,
+          "changes": [
+            "'U' → 'OO'"
+          ]
+        },
         {
           "spelling": "Rahull",
           "fullName": "Rahull Sharma",
@@ -1197,36 +1300,22 @@
           ]
         },
         {
-          "spelling": "Rahuul",
-          "fullName": "Rahuul Sharma",
-          "compound": 39,
-          "single": 3,
-          "category": "mixed",
-          "score": 90,
+          "spelling": "Rahhull",
+          "fullName": "Rahhull Sharma",
+          "compound": 41,
+          "single": 5,
+          "category": "favourable",
+          "score": 100,
           "changes": [
-            "double 'U'"
-          ]
-        },
-        {
-          "spelling": "Raahhul",
-          "fullName": "Raahhul Sharma",
-          "compound": 39,
-          "single": 3,
-          "category": "mixed",
-          "score": 90,
-          "changes": [
-            "double 'A'",
-            "double 'H'"
+            "double 'H'",
+            "double 'L'"
           ]
         }
       ],
       "strengths": [
         "COMPOUND_33_FAVOURABLE"
       ],
-      "weaknesses": [
-        "NAME_BHAGYANK_ENEMY",
-        "NAME_MOOLANK_ENEMY"
-      ]
+      "weaknesses": []
     },
     "mobile": {
       "module": "mobile",
@@ -1258,50 +1347,107 @@
         {
           "position": 1,
           "pair": "98",
-          "kind": "neutral"
+          "kind": "malefic",
+          "last4": false,
+          "points": -15,
+          "en": "Conflicts, injuries, BP issues",
+          "hi": "विवाद, चोट, BP की समस्या",
+          "remEn": "Hanuman puja on Tuesday and Saturday; donate red lentils.",
+          "remHi": "मंगलवार और शनिवार को हनुमान पूजा; मसूर दाल का दान करें।"
         },
         {
           "position": 2,
           "pair": "87",
-          "kind": "neutral"
+          "kind": "malefic",
+          "last4": false,
+          "points": -15,
+          "en": "Delays, isolation, low luck",
+          "hi": "देरी, अकेलापन, भाग्य का कम साथ",
+          "remEn": "Donate black sesame on Saturdays; Ganesha puja.",
+          "remHi": "शनिवार को काले तिल का दान; गणेश पूजा।"
         },
         {
           "position": 3,
           "pair": "76",
-          "kind": "neutral"
+          "kind": "neutral",
+          "last4": false,
+          "points": 0,
+          "en": "Balanced – no strong effect",
+          "hi": "संतुलित – कोई तेज़ असर नहीं",
+          "remEn": "",
+          "remHi": ""
         },
         {
           "position": 4,
           "pair": "65",
-          "kind": "supportive"
+          "kind": "supportive",
+          "last4": false,
+          "points": 8,
+          "en": "Creativity, luxury, sales",
+          "hi": "रचनात्मकता, सुख-सुविधा, सेल्स",
+          "remEn": "",
+          "remHi": ""
         },
         {
           "position": 5,
           "pair": "54",
-          "kind": "supportive"
+          "kind": "supportive",
+          "last4": false,
+          "points": 8,
+          "en": "Media, tech, communication",
+          "hi": "मीडिया, टेक्नोलॉजी, संवाद",
+          "remEn": "",
+          "remHi": ""
         },
         {
           "position": 6,
           "pair": "43",
-          "kind": "neutral"
+          "kind": "neutral",
+          "last4": false,
+          "points": 0,
+          "en": "Balanced – no strong effect",
+          "hi": "संतुलित – कोई तेज़ असर नहीं",
+          "remEn": "",
+          "remHi": ""
         },
         {
           "position": 7,
           "pair": "32",
-          "kind": "neutral"
+          "kind": "supportive",
+          "last4": true,
+          "points": 8,
+          "en": "Gaj-Kesari yog: prosperity, peace",
+          "hi": "गजकेरी योग: समृद्धि, शांति",
+          "remEn": "",
+          "remHi": ""
         },
         {
           "position": 8,
           "pair": "21",
-          "kind": "supportive"
+          "kind": "supportive",
+          "last4": true,
+          "points": 8,
+          "en": "Fame, good public image",
+          "hi": "प्रसिद्धि, अच्छी छवि",
+          "remEn": "",
+          "remHi": ""
         },
         {
           "position": 9,
           "pair": "10",
-          "kind": "neutral"
+          "kind": "neutral",
+          "last4": true,
+          "points": 0,
+          "en": "Balanced – no strong effect",
+          "hi": "संतुलित – कोई तेज़ असर नहीं",
+          "remEn": "",
+          "remHi": ""
         }
       ],
-      "maleficPairs": [],
+      "maleficPairs": [
+        "98",
+        "87"
+      ],
       "conflictPairs": [],
       "missingNumbersFilled": [
         3,
@@ -1314,69 +1460,189 @@
         "digits": "3210",
         "compound": 6,
         "single": 6,
-        "relationWithBhagyank": "enemy"
+        "relationWithBhagyank": "neutral"
       },
       "scoreBreakdown": {
-        "base": 50,
-        "bhagyankRelation": 18,
-        "moolankRelation": 14,
+        "base": 65,
+        "goodPairs": 32,
+        "badPairs": -30,
+        "last4BadPairs": 0,
+        "root": 0,
         "compound": 6,
-        "heavy48": 0,
-        "maleficPairs": 0,
+        "lastDigit": -8,
+        "repeats": 0,
         "zeros": 0,
-        "repeatedEnemyDigits": 0,
-        "missingFilled": 8,
-        "last4": -4
+        "birthRelation": 5,
+        "destinyRelation": 5,
+        "capAdjustment": 0
       },
-      "score": 92,
+      "score": 75,
       "verdict": "Highly Lucky",
       "suggestion": {
         "idealTotals": [
           1,
-          2,
           3,
-          9
+          5,
+          6
         ],
         "idealCompounds": [
+          10,
           19,
-          21,
-          27,
-          36,
+          23,
+          24,
+          32,
           37,
-          45,
+          41,
           46,
-          55,
-          64
+          50,
+          51
         ],
         "favourableDigitPairs": [
           "11",
           "12",
           "13",
+          "15",
           "19",
-          "21",
-          "22",
-          "31",
+          "23",
+          "29",
           "33",
+          "37",
           "39",
-          "91",
-          "93",
-          "99"
+          "45",
+          "55",
+          "56",
+          "57",
+          "58",
+          "68"
         ],
         "avoidDigits": [
+          0,
           4,
-          6,
-          7,
           8
         ],
         "avoidPairs": [
-          "48",
-          "84",
+          "14",
+          "16",
+          "17",
+          "18",
+          "24",
+          "26",
+          "27",
+          "28",
+          "36",
           "44",
+          "47",
+          "48",
+          "49",
+          "77",
+          "78",
           "88",
-          "00"
+          "89",
+          "00",
+          "02",
+          "04",
+          "08"
         ]
       },
-      "flags": []
+      "flags": [
+        "MALEFIC_PAIRS"
+      ],
+      "combo": {
+        "compound": 45,
+        "compClass": "good",
+        "root": 9,
+        "rootClass": "average",
+        "last": 0,
+        "lastClass": "bad",
+        "goodCombo": true,
+        "checks": [
+          {
+            "en": "Score 60 or more",
+            "hi": "स्कोर 60 या ज़्यादा",
+            "ok": true
+          },
+          {
+            "en": "No bad pair in the last 4 digits",
+            "hi": "आख़िरी 4 अंकों में कोई अशुभ जोड़ी नहीं",
+            "ok": true
+          },
+          {
+            "en": "Fewer than 3 bad pairs",
+            "hi": "3 से कम अशुभ जोड़ियाँ",
+            "ok": true
+          },
+          {
+            "en": "Not a weak root together with a bad pair",
+            "hi": "कमज़ोर रूट के साथ अशुभ जोड़ी नहीं",
+            "ok": true
+          },
+          {
+            "en": "No extreme repetition",
+            "hi": "किसी अंक की अत्यधिक पुनरावृत्ति नहीं",
+            "ok": true
+          },
+          {
+            "en": "Not enemy of both Birth and Destiny No.",
+            "hi": "मूलांक और भाग्यांक दोनों से शत्रुता नहीं",
+            "ok": true
+          }
+        ],
+        "steps": [
+          {
+            "en": "Starting score",
+            "hi": "शुरुआती स्कोर",
+            "points": 65
+          },
+          {
+            "en": "4 good pair(s) × +8",
+            "hi": "4 शुभ जोड़ी × +8",
+            "points": 32
+          },
+          {
+            "en": "2 bad pair(s) × −15",
+            "hi": "2 अशुभ जोड़ी × −15",
+            "points": -30
+          },
+          {
+            "en": "Root 9 (Mars) – average",
+            "hi": "रूट 9 (मंगल) – सामान्य",
+            "points": 0
+          },
+          {
+            "en": "Compound 45 – good",
+            "hi": "कंपाउंड 45 – शुभ",
+            "points": 6
+          },
+          {
+            "en": "Last digit 0 – bad",
+            "hi": "आख़िरी अंक 0 – अशुभ",
+            "points": -8
+          },
+          {
+            "en": "Root 9 vs Birth No. 1 – friend",
+            "hi": "रूट 9 बनाम मूलांक 1 – मित्र",
+            "points": 5
+          },
+          {
+            "en": "Root 9 vs Destiny No. 1 – friend",
+            "hi": "रूट 9 बनाम भाग्यांक 1 – मित्र",
+            "points": 5
+          }
+        ],
+        "raw": 75,
+        "scoreBeforeCap": 75,
+        "nGood": 4,
+        "nBad": 2,
+        "nBad4": 0,
+        "nNeutral": 3,
+        "advice": "keep",
+        "remedyPlanets": [
+          9,
+          8,
+          7,
+          1
+        ]
+      }
     },
     "aadhaar": {
       "module": "aadhaar",
@@ -1387,8 +1653,8 @@
         "master": null,
         "category": "favourable"
       },
-      "relationWithBhagyank": "enemy",
-      "relationWithMoolank": "enemy",
+      "relationWithBhagyank": "neutral",
+      "relationWithMoolank": "neutral",
       "gridEffect": {
         "missingNumbersFilled": [
           3,
@@ -1401,8 +1667,8 @@
           1
         ]
       },
-      "score": 29,
-      "verdict": "Needs Change",
+      "score": 68,
+      "verdict": "Supportive",
       "note": "An Aadhaar number cannot be changed; use this vibration only to choose supportive remedies."
     },
     "couple": {
@@ -1435,30 +1701,30 @@
       },
       "relations": {
         "moolank": {
-          "aToB": "enemy",
+          "aToB": "neutral",
           "bToA": "enemy",
-          "harmony": 0
+          "harmony": 25
         },
         "bhagyank": {
-          "aToB": "neutral",
-          "bToA": "friend",
-          "harmony": 75
-        },
-        "nameNumber": {
           "aToB": "friend",
           "bToA": "friend",
           "harmony": 100
+        },
+        "nameNumber": {
+          "aToB": "neutral",
+          "bToA": "neutral",
+          "harmony": 50
         }
       },
       "areaScores": {
-        "love": 42,
-        "communication": 78,
-        "finance": 80,
-        "family": 75,
-        "health": 40,
-        "stability": 88
+        "love": 54,
+        "communication": 58,
+        "finance": 90,
+        "family": 85,
+        "health": 53,
+        "stability": 100
       },
-      "overall": 69,
+      "overall": 76,
       "combinedGrid": {
         "overlay": [
           {
@@ -1552,17 +1818,21 @@
         "favourableDateNumbers": [
           3,
           5,
+          6,
           9
         ],
         "favourableDatesOfMonth": [
           3,
           5,
+          6,
           9,
           12,
           14,
+          15,
           18,
           21,
           23,
+          24,
           27,
           30
         ],
@@ -1657,20 +1927,24 @@
           1,
           2,
           3,
+          5,
           9
         ],
         "dates": [
           1,
           2,
           3,
+          5,
           9,
           10,
           11,
           12,
+          14,
           18,
           19,
           20,
           21,
+          23,
           27,
           28,
           29,
@@ -1687,9 +1961,6 @@
           "Saffron"
         ],
         "avoidColours": [
-          "Grey",
-          "White",
-          "Smoky grey",
           "Navy blue"
         ],
         "directions": {
@@ -1807,64 +2078,87 @@
         "marriage": [
           {
             "year": 2027,
-            "personalYear": 2
+            "personalYear": 2,
+            "period": "28 Aug 2027 – 27 Aug 2028"
           },
           {
             "year": 2031,
-            "personalYear": 6
+            "personalYear": 6,
+            "period": "28 Aug 2031 – 27 Aug 2032"
           }
         ],
         "jobChange": [
           {
             "year": 2026,
-            "personalYear": 1
+            "personalYear": 1,
+            "period": "28 Aug 2026 – 27 Aug 2027"
           },
           {
             "year": 2030,
-            "personalYear": 5
+            "personalYear": 5,
+            "period": "28 Aug 2030 – 27 Aug 2031"
           },
           {
             "year": 2035,
-            "personalYear": 1
+            "personalYear": 1,
+            "period": "28 Aug 2035 – 27 Aug 2036"
           }
         ],
         "businessStart": [
           {
             "year": 2026,
-            "personalYear": 1
+            "personalYear": 1,
+            "period": "28 Aug 2026 – 27 Aug 2027"
           },
           {
             "year": 2028,
-            "personalYear": 3
+            "personalYear": 3,
+            "period": "28 Aug 2028 – 27 Aug 2029"
           },
           {
             "year": 2030,
-            "personalYear": 5
+            "personalYear": 5,
+            "period": "28 Aug 2030 – 27 Aug 2031"
           },
           {
             "year": 2035,
-            "personalYear": 1
+            "personalYear": 1,
+            "period": "28 Aug 2035 – 27 Aug 2036"
           }
         ],
         "propertyPurchase": [
           {
             "year": 2029,
-            "personalYear": 4
+            "personalYear": 4,
+            "period": "28 Aug 2029 – 27 Aug 2030"
           },
           {
             "year": 2031,
-            "personalYear": 6
+            "personalYear": 6,
+            "period": "28 Aug 2031 – 27 Aug 2032"
           },
           {
             "year": 2033,
-            "personalYear": 8
+            "personalYear": 8,
+            "period": "28 Aug 2033 – 27 Aug 2034"
           }
         ]
       },
       "nameCorrection": {
-        "needed": true,
-        "currentScore": 20,
+        "needed": false,
+        "currentScore": 68,
         "options": [
+          {
+            "spelling": "Rahool",
+            "fullName": "Rahool Sharma",
+            "compound": 41,
+            "single": 5,
+            "category": "favourable",
+            "score": 100,
+            "changes": [
+              "'U' → 'OO'"
+            ]
+          },
           {
             "spelling": "Rahull",
             "fullName": "Rahull Sharma",
@@ -1901,76 +2195,85 @@
             ]
           },
           {
-            "spelling": "Rahuul",
-            "fullName": "Rahuul Sharma",
-            "compound": 39,
-            "single": 3,
-            "category": "mixed",
-            "score": 90,
+            "spelling": "Rahhull",
+            "fullName": "Rahhull Sharma",
+            "compound": 41,
+            "single": 5,
+            "category": "favourable",
+            "score": 100,
             "changes": [
-              "double 'U'"
-            ]
-          },
-          {
-            "spelling": "Raahhul",
-            "fullName": "Raahhul Sharma",
-            "compound": 39,
-            "single": 3,
-            "category": "mixed",
-            "score": 90,
-            "changes": [
-              "double 'A'",
-              "double 'H'"
+              "double 'H'",
+              "double 'L'"
             ]
           }
         ]
       },
       "mobileSuggestion": {
-        "currentScore": 92,
+        "currentScore": 75,
         "verdict": "Highly Lucky",
         "idealTotals": [
           1,
-          2,
           3,
-          9
+          5,
+          6
         ],
         "idealCompounds": [
+          10,
           19,
-          21,
-          27,
-          36,
+          23,
+          24,
+          32,
           37,
-          45,
+          41,
           46,
-          55,
-          64
+          50,
+          51
         ],
         "favourableDigitPairs": [
           "11",
           "12",
           "13",
+          "15",
           "19",
-          "21",
-          "22",
-          "31",
+          "23",
+          "29",
           "33",
+          "37",
           "39",
-          "91",
-          "93",
-          "99"
+          "45",
+          "55",
+          "56",
+          "57",
+          "58",
+          "68"
         ],
         "avoidDigits": [
+          0,
           4,
-          6,
-          7,
           8
         ],
         "avoidPairs": [
-          "48",
-          "84",
+          "14",
+          "16",
+          "17",
+          "18",
+          "24",
+          "26",
+          "27",
+          "28",
+          "36",
           "44",
+          "47",
+          "48",
+          "49",
+          "77",
+          "78",
           "88",
-          "00"
+          "89",
+          "00",
+          "02",
+          "04",
+          "08"
         ]
       },
       "career": {
@@ -1985,12 +2288,10 @@
           1,
           2,
           3,
+          5,
           9
         ],
         "challengingPartnerNumbers": [
-          4,
-          6,
-          7,
           8
         ]
       },

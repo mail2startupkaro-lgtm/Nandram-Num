@@ -28,7 +28,7 @@ Your Moolank and Bhagyank are both 1, a doubling of the same energy that makes y
 
 Your personality and your destiny pull in the same direction, so effort turns into results without much inner conflict.
 
-Numbers that support you are 1, 2, 3 and 9, while 4, 6, 7 and 8 tend to create friction. Your luckiest numbers for dates, vehicle numbers and important choices are 1, 2, 3 and 9.
+Numbers that support you are 1, 2, 3, 5 and 9, while 8 tend to create friction. Your luckiest numbers for dates, vehicle numbers and important choices are 1, 2, 3, 5 and 9.
 
 ## Your Lo Shu Grid
 
@@ -44,7 +44,7 @@ Number 3: focus and imagination may scatter, and studies can need extra effort. 
 
 Number 6: home and family responsibilities may feel heavy or unsettled. Care, gratitude and a beautiful home environment strengthen it. Number 7: lessons may come through loss or disappointment until you learn to trust your inner guidance. Quiet reflection builds this strength.
 
-Your emotional plane is empty, so you may feel things deeply and hide them. Expressing feelings openly with trusted people is important for you. The success line is empty, so you may doubt opportunities or people. Measured trust and reliable advice help you grow.
+Your emotional plane is empty, so you may trust only what you can see and prove, and keep your feelings guarded. Staying open to intuition and sharing feelings with trusted people brings balance. The success line is empty, so results may feel slower than your effort deserves and expectations of others can lead to disappointment. Patience and realistic goals protect your peace of mind.
 
 Each of these gaps has a simple remedy, listed in the remedies section.
 
@@ -56,13 +56,13 @@ Face South-East when you work or sign important papers; it is your success direc
 
 ## Year-by-Year Forecast
 
-Right now, in 2026, you are in Personal Year 1. A year of new beginnings. Start projects, apply for new roles and take initiative; seeds planted now grow over the coming cycle. For career, use this energy deliberately rather than waiting for the right moment.
+Right now (28 Aug 2026 to 27 Aug 2027) you are in Personal Year 1. A year of new beginnings. Start projects, apply for new roles and take initiative; seeds planted now grow over the coming cycle. For career, use this energy deliberately rather than waiting for the right moment.
 
-Then comes 2027, Personal Year 2. A year of patience and partnership. Relationships, teamwork and quiet preparation matter more than bold moves.
+Then comes Personal Year 2, from your birthday in 2027. A year of patience and partnership. Relationships, teamwork and quiet preparation matter more than bold moves.
 
-Then comes 2028, Personal Year 3. A year of expansion, learning and social connection. Communication, creativity and study are favoured.
+Then comes Personal Year 3, from your birthday in 2028. A year of expansion, learning and social connection. Communication, creativity and study are favoured.
 
-In 2029 the energy shifts to Personal Year 4. A year of hard work and building foundations. Organise finances, health routines and paperwork; property matters can move.
+From your birthday in 2029 the energy shifts to Personal Year 4. A year of hard work and building foundations. Organise finances, health routines and paperwork; property matters can move.
 
 ## Life Cycles & Pinnacles
 
@@ -84,9 +84,9 @@ The most favourable years for a job change are 2026, 2030 and 2035. For starting
 
 In relationships you are loyal and protective but like to have the final word. A partner who respects your independence suits you.
 
-Partners whose Moolank or Bhagyank is 1, 2, 3 or 9 tend to understand you naturally, while 4, 6, 7 and 8 need more patience on both sides.
+Partners whose Moolank or Bhagyank is 1, 2, 3, 5 or 9 tend to understand you naturally, while 8 need more patience on both sides.
 
-This engagement period is a good time to build understanding between both families. Favourable years for the wedding are 2027 and 2031.
+This engagement period is a good time to build understanding between both families. By your own numbers, favourable years for the wedding are 2027 and 2031.
 
 Your love indicator reads 53 out of 100 and your family indicator 57.
 
@@ -100,27 +100,27 @@ For any health concern, please consult a qualified doctor; numerology can suppor
 
 In the Chaldean system, "Rahul Sharma" adds up to 33, a name number of 6. Your name carries a favourable compound vibration, which supports reputation and the way people respond to you.
 
-This number is not friendly to your Moolank and not friendly to your Bhagyank, giving a compatibility score of 20 out of 100. Your soul urge is 9 and your outer personality number is 6.
+This number is neutral to your Moolank and neutral to your Bhagyank, giving a compatibility score of 68 out of 100. Your soul urge is 9 and your outer personality number is 6.
 
-A small change in spelling, without changing how your name sounds, can bring it into line with your numbers. The strongest options are Rahull Sharma (36/9, score 100), Raahull Sharma (37/1, score 100) and Rahhool Sharma (46/1, score 100). Use the corrected spelling in your signature, email and social profiles, business cards and nameplate. Official documents can stay unchanged; what matters is the name you use daily.
+Your present spelling already works well with your numbers, so no correction is needed.
 
 ## Mobile Number Analysis
 
-Your mobile number 98XXXXXX10 totals 45, a single vibration of 9, which supports your Bhagyank. It scores 92 out of 100: Highly Lucky. Your mobile number works strongly in your favour. Keep it and use it for important work.
+Your mobile number 98XXXXXX10 totals 45, a single vibration of 9, which supports your Bhagyank. It scores 75 out of 100: Highly Lucky. Your mobile number works strongly in your favour. Keep it and use it for important work.
 
-There are no strongly malefic digit pairs in it. It also brings in 3, 4, 5, 6 and 7, numbers missing from your grid. If you ever choose a new number, aim for a total that reduces to 1, 2, 3 or 9.
+It contains the difficult pairs 98 and 87. It also brings in 3, 4, 5, 6 and 7, numbers missing from your grid. If you ever choose a new number, aim for a total that reduces to 1, 3, 5 or 6.
 
 ## Aadhaar Number Vibration
 
-Your Aadhaar (XXXX-XXXX-0124) carries a vibration of 6, which is not a natural match for your numbers. An Aadhaar number cannot be changed, so its vibration is used only to fine-tune your remedies, never as a cause for worry. On the positive side, it brings in 3, 4, 5, 6 and 7 from your missing numbers.
+Your Aadhaar (XXXX-XXXX-0124) carries a vibration of 6, which supports your numbers. An Aadhaar number cannot be changed, so its vibration is used only to fine-tune your remedies, never as a cause for worry. On the positive side, it brings in 3, 4, 5, 6 and 7 from your missing numbers.
 
 ## Couple Compatibility
 
-The combined numbers of you and Priya Verma give an overall harmony of 69%. Compatibility in numerology shows natural strengths and the areas that need conscious effort. Every pairing has its own strengths, and every challenge has a remedy.
+The combined numbers of you and Priya Verma give an overall harmony of 76%. Compatibility in numerology shows natural strengths and the areas that need conscious effort. Every pairing has its own strengths, and every challenge has a remedy.
 
-Your strongest areas are long-term stability (88) and finance (80). The areas asking for conscious effort are love and emotional bond (42) and physical harmony (40).
+Your strongest areas are long-term stability (100) and finance (90). The areas asking for conscious effort are love and emotional bond (54) and physical harmony (53).
 
-Neither of you has 3 or 4 in your grid, so the remedies for these numbers are worth following together. For the wedding or other important joint decisions, dates that reduce to 3, 5 or 9 are favourable, and 2034 is especially auspicious.
+Neither of you has 3 or 4 in your grid, so the remedies for these numbers are worth following together. For the wedding or other important joint decisions, dates that reduce to 3, 5, 6 or 9 are favourable, and 2034 is especially auspicious for the two of you together.
 
 ## Your Remedies (Upay)
 
@@ -132,8 +132,8 @@ Your gemstone is Ruby (Manik), with 1 or 12 Mukhi Rudraksha as a gentle alternat
 
 Simple changes at home support your missing numbers. Healthy green plants in the East. Money plant or bamboo in the South-East. Keep the centre of the home clutter-free; place a crystal bowl there. Metal wind chime (6 rods) in the North-West. A green aventurine bracelet is an easy wearable remedy.
 
-Use grey, white, smoky grey and navy blue sparingly for important occasions. Read or learn something new for 15 minutes daily. Plan the next day in writing every night.
+Use navy blue sparingly for important occasions. Read or learn something new for 15 minutes daily. Plan the next day in writing every night.
 
 ## A Closing Word
 
-Numbers show tendencies, not fixed fate. Your choices, effort and the remedies you follow shape how these energies unfold. With Personal Year 1 in 2026 and Personal Year 2 waiting in 2027, the timing is on your side, Rahul ji. Follow the remedies with patience and you will feel the difference. With my blessings and best wishes.
+Numbers show tendencies, not fixed fate. Your choices, effort and the remedies you follow shape how these energies unfold. With Personal Year 1 running now and Personal Year 2 starting on your next birthday, the timing is on your side, Rahul ji. Follow the remedies with patience and you will feel the difference. With my blessings and best wishes.

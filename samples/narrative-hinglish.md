@@ -30,7 +30,7 @@ Moolank 1 aur Bhagyank 1 aapas mein mitra hain, yeh ek shubh sanyog hai.
 
 Your personality and your destiny pull in the same direction, so effort turns into results without much inner conflict.
 
-Aapke liye mitra ank 1, 2, 3 aur 9 hain, jabki 4, 6, 7 aur 8 se savdhaan rahein. Shubh ank: 1, 2, 3 aur 9.
+Aapke liye mitra ank 1, 2, 3, 5 aur 9 hain, jabki 8 se savdhaan rahein. Shubh ank: 1, 2, 3, 5 aur 9.
 
 ## Your Lo Shu Grid
 
@@ -46,7 +46,7 @@ Ank 3: focus and imagination may scatter, and studies can need extra effort. Reg
 
 Ank 6: home and family responsibilities may feel heavy or unsettled. Care, gratitude and a beautiful home environment strengthen it. Ank 7: lessons may come through loss or disappointment until you learn to trust your inner guidance. Quiet reflection builds this strength.
 
-Your emotional plane is empty, so you may feel things deeply and hide them. Expressing feelings openly with trusted people is important for you. The success line is empty, so you may doubt opportunities or people. Measured trust and reliable advice help you grow.
+Your emotional plane is empty, so you may trust only what you can see and prove, and keep your feelings guarded. Staying open to intuition and sharing feelings with trusted people brings balance. The success line is empty, so results may feel slower than your effort deserves and expectations of others can lead to disappointment. Patience and realistic goals protect your peace of mind.
 
 In sabke liye saral upay, upay section mein diye gaye hain.
 
@@ -58,13 +58,13 @@ Safalta ke liye South-East, swasthya ke liye East, rishton ke liye South aur vya
 
 ## Year-by-Year Forecast
 
-2026 mein aapka Personal Year 1 hai. A year of new beginnings. Start projects, apply for new roles and take initiative; seeds planted now grow over the coming cycle. Career ke liye is saal ki shuruaat ka sahi upyog karein.
+28 Aug 2026 – 27 Aug 2027, is avadhi mein aapka Personal Year 1 hai. A year of new beginnings. Start projects, apply for new roles and take initiative; seeds planted now grow over the coming cycle. Career ke liye is saal ki shuruaat ka sahi upyog karein.
 
-2027 mein aapka Personal Year 2 hai. A year of patience and partnership. Relationships, teamwork and quiet preparation matter more than bold moves.
+28 Aug 2027 – 27 Aug 2028, is avadhi mein aapka Personal Year 2 hai. A year of patience and partnership. Relationships, teamwork and quiet preparation matter more than bold moves.
 
-2028 mein aapka Personal Year 3 hai. A year of expansion, learning and social connection. Communication, creativity and study are favoured.
+28 Aug 2028 – 27 Aug 2029, is avadhi mein aapka Personal Year 3 hai. A year of expansion, learning and social connection. Communication, creativity and study are favoured.
 
-2029 mein aapka Personal Year 4 hai. A year of hard work and building foundations. Organise finances, health routines and paperwork; property matters can move.
+28 Aug 2029 – 27 Aug 2030, is avadhi mein aapka Personal Year 4 hai. A year of hard work and building foundations. Organise finances, health routines and paperwork; property matters can move.
 
 ## Life Cycles & Pinnacles
 
@@ -82,7 +82,7 @@ Naukri badalne ke liye 2026, 2030 aur 2035 shubh hain. Naya vyavsay shuru karne 
 
 ## Love, Marriage & Family
 
-In relationships you are loyal and protective but like to have the final word. A partner who respects your independence suits you. Aapke liye anukool partner ke ank 1, 2, 3 aur 9 hain.
+In relationships you are loyal and protective but like to have the final word. A partner who respects your independence suits you. Aapke liye anukool partner ke ank 1, 2, 3, 5 aur 9 hain.
 
 Sagai ke is samay mein dono parivaron ke beech achhi baatcheet bahut shubh rahegi. Prem 53/100 aur parivar 57/100 indicator dikhate hain.
 
@@ -96,25 +96,25 @@ Swasthya se jude kisi bhi sawal ke liye hamesha doctor se salah lein.
 
 Chaldean paddhati se "Rahul Sharma" ka yog 33 hai, jo ank 6 banta hai. Your name carries a favourable compound vibration, which supports reputation and the way people respond to you.
 
-Yeh ank aapke Moolank se shatru aur Bhagyank se shatru hai. Compatibility score 20/100 hai.
+Yeh ank aapke Moolank se sam aur Bhagyank se sam hai. Compatibility score 68/100 hai.
 
-Sujhaye gaye naam: Rahull Sharma (36/9, score 100), Raahull Sharma (37/1, score 100) aur Rahhool Sharma (46/1, score 100). Use the corrected spelling in your signature, email and social profiles, business cards and nameplate. Official documents can stay unchanged; what matters is the name you use daily.
+Aapke naam ki vartani pehle se aapke ankon ke anukool hai.
 
 ## Mobile Number Analysis
 
-Aapke mobile 98XXXXXX10 ka yog 45 hai, yaani ank 9. Yeh Bhagyank ko support karta hai. Score 92/100, nishkarsh: Highly Lucky. Your mobile number works strongly in your favour. Keep it and use it for important work.
+Aapke mobile 98XXXXXX10 ka yog 45 hai, yaani ank 9. Yeh Bhagyank ko support karta hai. Score 75/100, nishkarsh: Highly Lucky. Your mobile number works strongly in your favour. Keep it and use it for important work.
 
-Yeh aapke grid ke 3, 4, 5, 6 aur 7 ank ki kami poori karta hai. Naye number ka yog 1, 2, 3 ya 9 hona chahiye.
+Isme 98 aur 87 jaise kathin jode hain. Yeh aapke grid ke 3, 4, 5, 6 aur 7 ank ki kami poori karta hai. Naye number ka yog 1, 3, 5 ya 6 hona chahiye.
 
 ## Aadhaar Number Vibration
 
-Aadhaar XXXX-XXXX-0124 ka kampan 6 hai (Needs Change). An Aadhaar number cannot be changed, so its vibration is used only to fine-tune your remedies, never as a cause for worry.
+Aadhaar XXXX-XXXX-0124 ka kampan 6 hai (Supportive). An Aadhaar number cannot be changed, so its vibration is used only to fine-tune your remedies, never as a cause for worry.
 
 ## Couple Compatibility
 
-Rahul ji aur Priya Verma ki kul compatibility 69% hai. Compatibility in numerology shows natural strengths and the areas that need conscious effort. Every pairing has its own strengths, and every challenge has a remedy.
+Rahul ji aur Priya Verma ki kul compatibility 76% hai. Compatibility in numerology shows natural strengths and the areas that need conscious effort. Every pairing has its own strengths, and every challenge has a remedy.
 
-Sabse mazboot kshetra long-term stability (88) aur finance (80) hain, jabki love and emotional bond (42) aur physical harmony (40) par dhyan dena hoga. Vivah ke liye 3, 5 aur 9 ank wali tareekhein shubh hain aur 2034 shubh varsh hain.
+Sabse mazboot kshetra long-term stability (100) aur finance (90) hain, jabki love and emotional bond (54) aur physical harmony (53) par dhyan dena hoga. Vivah ke liye 3, 5, 6 aur 9 ank wali tareekhein shubh hain aur 2034 shubh varsh hain.
 
 ## Your Remedies (Upay)
 
@@ -128,4 +128,4 @@ Read or learn something new for 15 minutes daily. Plan the next day in writing e
 
 ## A Closing Word
 
-Rahul ji, Numbers show tendencies, not fixed fate. Your choices, effort and the remedies you follow shape how these energies unfold. 2026 ka Personal Year 1 aur 2027 ka Personal Year 2 aapke liye naye avsar laa rahe hain. Upay niyamit roop se karein aur vishwas rakhein. Shubhkamnaon sahit.
+Rahul ji, Numbers show tendencies, not fixed fate. Your choices, effort and the remedies you follow shape how these energies unfold. Abhi chal raha Personal Year 1 aur agle janmdin se shuru hone wala Personal Year 2 aapke liye naye avsar laa rahe hain. Upay niyamit roop se karein aur vishwas rakhein. Shubhkamnaon sahit.

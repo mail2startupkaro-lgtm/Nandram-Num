@@ -318,8 +318,8 @@ function buildChapters(inp: TemplateInput, lab: Labels): ChapterParts[] {
     const m = r.mobile, a = r.aadhaar;
     const mobileHead = m ? `<div class="row" style="align-items:center;margin-bottom:4mm"><figure class="center" style="flex:0 0 60mm">${gaugeSvg(m.score, t, T(m.verdict), 200)}</figure>
         <div><div class="serif" style="font-size:15pt;letter-spacing:.08em">${esc(m.masked)}</div><div class="small muted" style="margin-bottom:2mm">${m.total.compound} → ${m.total.single}</div>
-        <div class="small muted">${esc(lab.pairs)}</div><div class="chips" style="margin-bottom:1mm">${m.pairs.map((p) => chip(p.pair, p.kind === 'malefic' ? 'bad' : p.kind === 'conflict' ? 'warn' : p.kind === 'supportive' ? 'good' : 'neu')).join('')}</div>
-        <div class="small muted" style="margin-bottom:2mm"><span style="color:${t.good}">■</span> ${esc(lab.pairGood)} <span style="color:${t.warn}">■</span> ${esc(lab.pairWarn)} <span style="color:${t.bad}">■</span> ${esc(lab.pairBad)}</div>
+        <div class="small muted">${esc(lab.pairs)}</div><div class="chips" style="margin-bottom:1mm">${m.pairs.map((p) => chip(p.pair, p.kind === 'malefic' ? 'bad' : p.kind === 'supportive' ? 'good' : 'neu')).join('')}</div>
+        <div class="small muted" style="margin-bottom:2mm"><span style="color:${t.good}">■</span> ${esc(lab.pairGood)} <span style="color:${t.bad}">■</span> ${esc(lab.pairBad)}</div>
         ${box('advice', lab.ideal, `<b>${m.suggestion.idealTotals.join(', ')}</b> · ${m.suggestion.idealCompounds.slice(0, 8).join(', ')}`, t, 'number')}</div></div>` : '';
     const aadhaarHead = a ? `<div class="row" style="align-items:center;margin-top:3mm"><figure class="center" style="flex:0 0 50mm">${gaugeSvg(a.score, t, T(a.verdict), 160)}</figure><div><div class="serif" style="font-size:14pt;letter-spacing:.1em">${esc(a.masked)}</div><div class="small muted">${a.total.compound} → ${a.total.single}</div></div></div>` : '';
     ch.push({
