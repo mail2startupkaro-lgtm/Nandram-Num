@@ -75,6 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN" className={fontVariables} suppressHydrationWarning>
       <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WMGZN93F" />
         <script dangerouslySetInnerHTML={{ __html: gtmHeadScript }} />
         {metaPixelScript && <script dangerouslySetInnerHTML={{ __html: metaPixelScript }} />}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
