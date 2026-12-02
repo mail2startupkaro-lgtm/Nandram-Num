@@ -134,8 +134,8 @@ export async function generateNarrative(result: NumerologyResult, opts: Narrativ
   if (opts.sections?.length) plan = plan.filter((s) => opts.sections!.includes(s.id));
   const gAllowed = globalAllowed(result, ctx);
   const system = systemPrompt(persona, ctx.language, ps.extraStyleRules);
-  const batchSize = Math.max(1, opts.batchSize ?? 4);
-  const maxAttempts = opts.maxAttempts ?? 3;
+  const batchSize = Math.max(1, opts.batchSize ?? 9);
+  const maxAttempts = opts.maxAttempts ?? 2;
 
   const drafts: (Omit<NarrativeSection, 'title'> & { plan: SectionPlan })[] = [];
   let languageFallback = false;

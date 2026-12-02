@@ -110,10 +110,16 @@ const SERVICE_NAMES = new Map<string, string>(DEFAULT_SERVICES.map((s) => [s.cod
 
 const num = (v: unknown) => Number(v ?? 0);
 
+const execReportCache = new WeakMap<object, Map<ExecutivePeriod, { at: number; data: ExecutiveReportData }>>();
+const EXEC_CACHE_TTL_MS = 30_000;
+
 export async function buildExecutiveReport(
   period: ExecutivePeriod = '30',
   db: Db = getDb(),
 ): Promise<ExecutiveReportData> {
+  const byDb = execReportCache.get(db as object);
+  const cached = byDb?.get(period);
+  if (cached && Date.now() - cached.at < EXEC_CACHE_TTL_MS) return cached.data;
   await Promise.all([ensureDeliveryColumns(db), ensureTelegramColumns(db)]);
   const cutoff = period === 'all' ? null : new Date(Date.now() - Number(period) * 86_400_000);
   const slaGraceCutoff = new Date(Date.now() - SERVICE_TURNAROUND_MIN * 60_000);
@@ -220,7 +226,7 @@ export async function buildExecutiveReport(
   const leadTotal = num(leadTotals?.total);
   const leadConverted = num(leadTotals?.converted);
 
-  return {
+  const out: ExecutiveReportData = {
     period,
     generatedAt: new Date().toISOString(),
     slaMinutes: SERVICE_TURNAROUND_MIN,
@@ -282,6 +288,10 @@ export async function buildExecutiveReport(
       topMoolank: leadMoolankRows.map((x) => ({ moolank: num(x.moolank), count: num(x.count) })),
     },
   };
+  let m = execReportCache.get(db as object);
+  if (!m) { m = new Map(); execReportCache.set(db as object, m); }
+  m.set(period, { at: Date.now(), data: out });
+  return out;
 }
 
 export function executiveReportToCsv(d: ExecutiveReportData): string {

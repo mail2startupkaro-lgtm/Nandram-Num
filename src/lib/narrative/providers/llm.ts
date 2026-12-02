@@ -31,10 +31,33 @@ export interface LlmConfig {
   baseUrl?: string;
 }
 
-/** Gemini models tried, in order, after the configured one (newest stable first). */
-export const GEMINI_FALLBACK_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest'];
-const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
+/** Gemini models tried, in order, after the configured one (real, fast models first). */
+export const GEMINI_FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest'];
+const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
 const PROVIDERS = ['gemini', 'anthropic', 'openai', 'template'] as const;
+
+const BAD_MODEL_TTL_MS = 15 * 60_000;
+const badGeminiModels = new Map<string, number>();
+let preferredGeminiModel: string | null = null;
+
+export function markGeminiModelBad(model: string) {
+  badGeminiModels.set(model, Date.now() + BAD_MODEL_TTL_MS);
+  if (preferredGeminiModel === model) preferredGeminiModel = null;
+}
+
+export function markGeminiModelGood(model: string) {
+  badGeminiModels.delete(model);
+  preferredGeminiModel = model;
+}
+
+/** Orders Gemini candidate models with known-working sticky model first and known-bad (404/unavailable) models skipped unless all failed. */
+export function orderGeminiCandidates(requested: string): string[] {
+  const now = Date.now();
+  const base = [preferredGeminiModel, requested, ...GEMINI_FALLBACK_MODELS].filter((m): m is string => Boolean(m));
+  const unique = [...new Set(base)];
+  const fresh = unique.filter((m) => (badGeminiModels.get(m) ?? 0) <= now);
+  return fresh.length ? fresh : unique;
+}
 
 /** Removes surrounding quotes, spaces and \r (Windows line endings) that break keys and model names on Linux servers. */
 export function cleanEnv(v: string | undefined): string | undefined {
@@ -52,13 +75,13 @@ export function configFromEnv(env: Record<string, string | undefined> = process.
   // Unknown / empty LLM_PROVIDER → pick from whichever key is set (an empty "LLM_PROVIDER=" line used to switch AI off).
   const provider = (requested && (PROVIDERS as readonly string[]).includes(requested) ? requested : auto) as LlmConfig['provider'];
   const t = Number(cleanEnv(env.LLM_TEMPERATURE) ?? 0.5);
-  const timeout = Number(cleanEnv(env.LLM_TIMEOUT_MS) ?? 45000);
+  const timeout = Number(cleanEnv(env.LLM_TIMEOUT_MS) ?? 24000);
   return {
     provider,
     model: cleanEnv(env.LLM_MODEL) || (provider === 'gemini' ? DEFAULT_GEMINI_MODEL : ''),
     apiKey: provider === 'gemini' ? geminiKey : provider === 'anthropic' ? anthropicKey : provider === 'openai' ? openaiKey : undefined,
     temperature: Math.min(0.6, Math.max(0.4, Number.isFinite(t) ? t : 0.5)),
-    timeoutMs: Number.isFinite(timeout) && timeout >= 5000 ? timeout : 45000,
+    timeoutMs: Number.isFinite(timeout) && timeout >= 5000 ? timeout : 24000,
     baseUrl: cleanEnv(env.LLM_BASE_URL)?.replace(/\/+$/, '') || undefined,
   };
 }
@@ -94,7 +117,7 @@ function networkError(e: unknown, timeoutMs: number): Error {
 }
 
 async function postJson(url: string, headers: Record<string, string>, body: unknown, timeoutMs: number, fetchImpl: typeof fetch) {
-  const maxAttempts = 3;
+  const maxAttempts = 2;
   let last: Error = new Error('LLM HTTP 429');
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const ctrl = new AbortController();
@@ -105,13 +128,13 @@ async function postJson(url: string, headers: Record<string, string>, body: unkn
     } catch (e) {
       clearTimeout(timer);
       last = networkError(e, timeoutMs);
-      if (attempt < maxAttempts) { await new Promise((r) => setTimeout(r, 700 * attempt)); continue; }
+      if (attempt < maxAttempts) { await new Promise((r) => setTimeout(r, 350 * attempt)); continue; }
       throw last;
     }
     try {
       if ((res.status === 429 || res.status === 500 || res.status === 503) && attempt < maxAttempts) {
         const retryHdr = Number(res.headers.get('retry-after') ?? 0);
-        const waitMs = Math.min(8000, retryHdr > 0 ? retryHdr * 1000 : 600 * attempt + Math.floor(Math.random() * 500));
+        const waitMs = Math.min(2000, retryHdr > 0 ? retryHdr * 1000 : 350 * attempt + Math.floor(Math.random() * 250));
         last = new LlmHttpError(res.status, await readApiMessage(res));
         await new Promise((r) => setTimeout(r, waitMs));
         continue;
@@ -196,7 +219,7 @@ export class GeminiProvider implements LlmProvider {
   }
 
   async complete(req: LlmRequest): Promise<string> {
-    const models = [this.cfg.model, ...GEMINI_FALLBACK_MODELS.filter((m) => m !== this.cfg.model)];
+    const models = orderGeminiCandidates(this.active || this.cfg.model);
     let lastErr: unknown;
     for (const model of models) {
       try {
@@ -210,10 +233,15 @@ export class GeminiProvider implements LlmProvider {
           throw new Error(`Gemini returned an empty reply (${why})`);
         }
         this.active = model;
+        markGeminiModelGood(model);
         return text;
       } catch (e) {
         lastErr = e;
-        if (isModelUnavailable(e)) { console.warn(`[llm] Gemini model "${model}" unavailable – trying the next one`); continue; }
+        if (isModelUnavailable(e)) {
+          markGeminiModelBad(model);
+          console.warn(`[llm] Gemini model "${model}" unavailable – trying the next one`);
+          continue;
+        }
         throw e;
       }
     }

@@ -4,6 +4,7 @@
  * and Chaldean/Vedic planetary numerology to audit shapes, typography, negative space, symmetry,
  * and brand colour harmony against the owner's Moolank, Bhagyank, Kua, and business name number.
  */
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { relationOf, type Relation } from '@/lib/numerology/data/relations';
 import { planetOf } from '@/lib/numerology/data/planets';
@@ -355,6 +356,24 @@ function rulesLogoAnalysis(
   };
 }
 
+const decodedPixelCache = new Map<string, Promise<{ width: number; height: number; rgba: Uint8Array }>>();
+const logoResultCache = new Map<string, { at: number; res: LogoAgentResult }>();
+const LOGO_CACHE_TTL = 10 * 60_000;
+
+async function decodeLogoCached(dataUrl: string) {
+  const key = createHash('sha256').update(dataUrl).digest('hex');
+  let p = decodedPixelCache.get(key);
+  if (!p) {
+    if (decodedPixelCache.size > 40) decodedPixelCache.delete(decodedPixelCache.keys().next().value as string);
+    p = decodeImageRgba(dataUrl).catch((e) => {
+      decodedPixelCache.delete(key);
+      throw e;
+    });
+    decodedPixelCache.set(key, p);
+  }
+  return p;
+}
+
 /** Runs the full Logo Analysis Agent (pixel measurement + optional AI Vision + Numerology alignment). */
 export async function runLogoAgent(
   input: {
@@ -374,7 +393,13 @@ export async function runLogoAgent(
   },
   opts: { env?: Record<string, string | undefined>; fetchImpl?: typeof fetch } = {},
 ): Promise<LogoAgentResult> {
-  const px = await decodeImageRgba(input.logoImage);
+  const resKey = !opts.fetchImpl ? createHash('sha256').update(JSON.stringify(input)).digest('hex') : '';
+  if (resKey) {
+    const hit = logoResultCache.get(resKey);
+    if (hit && Date.now() - hit.at < LOGO_CACHE_TTL) return structuredClone(hit.res);
+  }
+
+  const px = await decodeLogoCached(input.logoImage);
   const metrics = analyseLogoPixels(px.rgba, px.width, px.height, input.brandNumber);
   const scores = scoreLogoAlignment(metrics, {
     brandNumber: input.brandNumber,
@@ -409,7 +434,12 @@ Write every text value in ${input.lang === 'hi' ? 'natural Hindi (Devanagari)' :
       const images: SigImage[] = [{ mediaType: mt[1] as SigImage['mediaType'], base64: mt[2] }];
       const raw = await callVision(cfg, cfg.model, system, prompt, images, fetchImpl);
       const parsed = VisionOutputSchema.parse(extractJson(raw));
-      return { source: 'ai', model: cfg.model, metrics, scores, analysis: parsed };
+      const out: LogoAgentResult = { source: 'ai', model: cfg.model, metrics, scores, analysis: parsed };
+      if (resKey) {
+        if (logoResultCache.size > 60) logoResultCache.delete(logoResultCache.keys().next().value as string);
+        logoResultCache.set(resKey, { at: Date.now(), res: structuredClone(out) });
+      }
+      return out;
     } catch (e) {
       console.warn('[logo-agent] Vision inspection fallback to rules:', e instanceof Error ? e.message : e);
     }

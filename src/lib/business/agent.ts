@@ -4,6 +4,7 @@
  * Falls back to a deterministic writer when no LLM is configured or the reply is invalid.
  * Model: BUSINESS_LLM_MODEL (optional) or LLM_MODEL.
  */
+import { createHash } from 'node:crypto';
 import { scrubDeep } from '@/lib/narrative/filter';
 import { PLAIN_LANGUAGE } from '@/lib/narrative/prompts';
 import { z } from 'zod';
@@ -169,11 +170,19 @@ export function ruleReportHi(c: BizContext, a: BizAnalytics): BizReport {
   };
 }
 
+const bizCache = new Map<string, { at: number; res: BizAgentResult }>();
+const BIZ_CACHE_TTL = 10 * 60_000;
+
 export async function runBusinessAgent(c: BizContext, a: BizAnalytics, opts: { env?: Record<string, string | undefined>; fetchImpl?: typeof fetch } = {}): Promise<BizAgentResult> {
   const env = opts.env ?? process.env;
   const cfg = configFromEnv(env);
   const model = env.BUSINESS_LLM_MODEL || cfg.model;
   if (cfg.provider === 'template' || !cfg.apiKey || !model) return { report: ruleReport(c, a), source: 'rules', note: 'AI provider not configured – the built-in analyst wrote this report.' };
+  const cacheKey = !opts.fetchImpl ? createHash('sha256').update(JSON.stringify({ c, top: a.top.map((x) => x.id), model })).digest('hex') : '';
+  if (cacheKey) {
+    const hit = bizCache.get(cacheKey);
+    if (hit && Date.now() - hit.at < BIZ_CACHE_TTL) return structuredClone(hit.res);
+  }
   const provider = providerFromConfig({ ...cfg, model }, opts.fetchImpl)!;
   const allowed = new Set(a.top.map((t) => t.id));
   let msg = dataText(c, a); let last = '';
@@ -184,7 +193,14 @@ export async function runBusinessAgent(c: BizContext, a: BizAnalytics, opts: { e
       const parsed = ReportSchema.safeParse(JSON.parse(raw.slice(s, e + 1)));
       if (parsed.success) {
         const picks = parsed.data.topPicks.filter((p) => allowed.has(p.id));
-        if (picks.length) return { report: scrubDeep({ ...parsed.data, topPicks: picks.map((x) => ({ ...x })) }), source: 'ai', model };
+        if (picks.length) {
+          const out: BizAgentResult = { report: scrubDeep({ ...parsed.data, topPicks: picks.map((x) => ({ ...x })) }), source: 'ai', model };
+          if (cacheKey) {
+            if (bizCache.size > 100) bizCache.delete(bizCache.keys().next().value as string);
+            bizCache.set(cacheKey, { at: Date.now(), res: structuredClone(out) });
+          }
+          return out;
+        }
         last = 'topPicks ids not in TOP RANKED list';
       } else last = parsed.error.issues.slice(0, 5).map((x) => `${x.path.join('.')}: ${x.message}`).join('; ');
       msg = `${dataText(c, a)}\n\nYour previous reply was invalid (${last}). Reply again with ONLY the JSON object; topPicks ids must come from TOP RANKED.`;

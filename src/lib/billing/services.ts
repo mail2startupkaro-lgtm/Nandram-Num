@@ -302,15 +302,42 @@ export async function markServiceOrderPaid(paymentId: string, db: Db) {
 
 export async function listServiceOrders(filter: { status?: string; userId?: string } = {}, db: Db = getDb()) {
   await ensureDeliveryColumns(db);
-  const rows = await db.select({ o: serviceOrders, p: { amountPaise: payments.amountPaise, currency: payments.currency, status: payments.status, invoiceNumber: payments.invoiceNumber, billingName: payments.billingName, paidAt: payments.paidAt } })
+  // Select only metadata + SQL boolean flags so multi-MB PDF blobs (report_pdf / report_pdf_hi) are never fetched in list queries.
+  const rows = await db.select({
+    o: {
+      id: serviceOrders.id,
+      paymentId: serviceOrders.paymentId,
+      userId: serviceOrders.userId,
+      serviceCode: serviceOrders.serviceCode,
+      detailsEnc: serviceOrders.detailsEnc,
+      status: serviceOrders.status,
+      adminNote: serviceOrders.adminNote,
+      deliveredAt: serviceOrders.deliveredAt,
+      reportFileName: serviceOrders.reportFileName,
+      reportSavedAt: serviceOrders.reportSavedAt,
+      onHold: serviceOrders.onHold,
+      reportFileNameHi: serviceOrders.reportFileNameHi,
+      deliveredBy: serviceOrders.deliveredBy,
+      deliveryLockAt: serviceOrders.deliveryLockAt,
+      deliveryAttempts: serviceOrders.deliveryAttempts,
+      deliveryError: serviceOrders.deliveryError,
+      notifiedAt: serviceOrders.notifiedAt,
+      notifyLog: serviceOrders.notifyLog,
+      createdAt: serviceOrders.createdAt,
+      updatedAt: serviceOrders.updatedAt,
+    },
+    hasReportEn: sql<boolean>`${serviceOrders.reportPdf} is not null`,
+    hasReportHi: sql<boolean>`${serviceOrders.reportPdfHi} is not null`,
+    p: { amountPaise: payments.amountPaise, currency: payments.currency, status: payments.status, invoiceNumber: payments.invoiceNumber, billingName: payments.billingName, paidAt: payments.paidAt },
+  })
     .from(serviceOrders).innerJoin(payments, eq(payments.id, serviceOrders.paymentId))
     .where(and(filter.userId ? eq(serviceOrders.userId, filter.userId) : undefined,
       filter.status && filter.status !== 'all' ? eq(serviceOrders.status, filter.status) : filter.userId ? undefined : inArray(serviceOrders.status, ['paid', 'in_progress', 'delivered', 'cancelled'])))
     .orderBy(desc(serviceOrders.createdAt)).limit(300);
   // The signature / logo photo is left out of the list (it can be ~1 MB per order) and fetched on its own.
-  return rows.map(({ o: { detailsEnc, reportPdf, reportPdfHi, notifyLog, ...o }, p }) => {
+  return rows.map(({ o: { detailsEnc, notifyLog, ...o }, hasReportEn, hasReportHi, p }) => {
     const { signatureImage, logoImage, ...details } = decryptJson<IntakeDetails>(detailsEnc);
-    return { ...o, payment: p, details, hasSignatureImage: !!signatureImage, hasLogoImage: !!logoImage, hasReportFile: !!(reportPdf || reportPdfHi), hasReportEn: !!reportPdf, hasReportHi: !!reportPdfHi, notify: parseNotifyLog(notifyLog) };
+    return { ...o, payment: p, details, hasSignatureImage: !!signatureImage, hasLogoImage: !!logoImage, hasReportFile: Boolean(hasReportEn || hasReportHi), hasReportEn: Boolean(hasReportEn), hasReportHi: Boolean(hasReportHi), notify: parseNotifyLog(notifyLog) };
   });
 }
 

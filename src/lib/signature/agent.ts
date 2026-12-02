@@ -16,7 +16,7 @@ import { PLAIN_LANGUAGE } from '@/lib/narrative/prompts';
 import { featureHi, hindiParts } from './hindi';
 import { humaniseDeep } from './humanise';
 import { z } from 'zod';
-import { cleanEnv, configFromEnv, GEMINI_FALLBACK_MODELS, type LlmConfig } from '@/lib/narrative/providers/llm';
+import { cleanEnv, configFromEnv, markGeminiModelBad, markGeminiModelGood, orderGeminiCandidates, type LlmConfig } from '@/lib/narrative/providers/llm';
 import { FEATURE_WEIGHT, FEATURES, featureLabel, type Impact } from './catalogue';
 import type { MeasuredFeatures } from './measure';
 import type { SignatureNumbers } from './numbers';
@@ -298,7 +298,7 @@ export function extractJson(text: string): unknown {
 }
 
 export async function callVision(cfg: LlmConfig, model: string, system: string, text: string, images: SigImage[], fetchImpl: typeof fetch): Promise<string> {
-  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), Math.max(cfg.timeoutMs, 90000));
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), Math.min(Math.max(cfg.timeoutMs, 25000), 45000));
   try {
     if (cfg.provider === 'gemini') {
       const parts = [
@@ -307,7 +307,7 @@ export async function callVision(cfg: LlmConfig, model: string, system: string, 
         })),
         { text },
       ];
-      const candidates = [model, ...GEMINI_FALLBACK_MODELS.filter((m) => m !== model)];
+      const candidates = orderGeminiCandidates(model);
       let lastStatus = 0;
       for (const candidate of candidates) {
         const url = `${cfg.baseUrl || 'https://generativelanguage.googleapis.com'}/v1beta/models/${encodeURIComponent(candidate)}:generateContent?key=${cfg.apiKey}`;
@@ -327,9 +327,13 @@ export async function callVision(cfg: LlmConfig, model: string, system: string, 
         });
         if (!res.ok) {
           lastStatus = res.status;
-          if (res.status === 404 || res.status === 429 || res.status === 500 || res.status === 503) continue;
+          if (res.status === 404 || res.status === 429 || res.status === 500 || res.status === 503) {
+            markGeminiModelBad(candidate);
+            continue;
+          }
           throw new Error(`LLM HTTP ${res.status}`);
         }
+        markGeminiModelGood(candidate);
         const j = await res.json();
         return (j.candidates?.[0]?.content?.parts ?? []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? '').join('\n');
       }
