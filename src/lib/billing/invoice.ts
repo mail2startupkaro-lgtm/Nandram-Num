@@ -73,7 +73,7 @@ function otherServiceCards(boughtCode: string, baseUrl: string): PromoCard[] {
       tag: '365 Days Pass',
       pricePaise: annual.pricePaise,
       usdCents: annual.features.usdCents ?? undefined,
-      href: `${baseUrl}/account`,
+      href: `${baseUrl}/annual-numerology-package`,
     });
   }
   const order = ['SVC_PERSONAL_REPORT', 'SVC_SIGNATURE', 'SVC_MOBILE_NUMBER', 'SVC_NAME_CORRECTION', 'SVC_BABY_NAME', 'SVC_BUSINESS_COMPLETE', 'SVC_LOSHU', 'SVC_COUPLE'];
@@ -240,7 +240,7 @@ export function buildInvoiceHtml(
         <p>Explore tailored reports for your family, name, business, signature &amp; annual guidance with Acharya Nandram.</p>
         <div class="inv-btns">
           <a class="inv-btn gold" href="${esc(siteUrl)}/services">Book Next Service →</a>
-          <a class="inv-btn ghost" href="${esc(siteUrl)}/account">Annual Care Package →</a>
+          <a class="inv-btn ghost" href="${esc(siteUrl)}/annual-numerology-package">Annual Care Package →</a>
           <a class="inv-btn ghost" href="${esc(tgUrl)}">Telegram ${esc(tgHandle)} →</a>
         </div>
       </div>

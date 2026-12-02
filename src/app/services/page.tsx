@@ -118,6 +118,16 @@ export default async function ServicesPage() {
           <h2 id="svc-h" className="font-cinzel text-3xl font-bold"><Bi en="Choose Your Service" hi="अपनी सेवा चुनें" /></h2>
           <p className="mt-2 text-muted-foreground"><Bi en="Real price, offer price and your saving – complete transparent pricing." hi="वास्तविक मूल्य, ऑफ़र मूल्य और आपकी बचत – पूर्ण पारदर्शी मूल्य।" /></p>
         </div>
+        <div className="glass flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold/50 bg-gold/10 p-5">
+          <div className="max-w-2xl space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold"><Bi en="Automated 365-Day Member Care · Most Popular" hi="स्वचालित 365-दिन सदस्य पैकेज · लोकप्रिय" /></p>
+            <h3 className="font-cinzel text-xl font-bold"><Bi en="Annual Numerology Package (Good/Bad Calendar + AI Assistant)" hi="वार्षिक अंकज्योतिष पैकेज (शुभ-अशुभ कैलेंडर + पर्सनल असिस्टेंट)" /></h3>
+            <p className="text-sm text-muted-foreground"><Bi en="Daily Good & Caution day scores, Best Work Start Muhurta planner, Manifestation guide, .ics phone reminders, Remedies & Rules-Based Assistant for each member." hi="दैनिक शुभ व सावधानी अंक, कार्य शुभारंभ मुहूर्त, मेनिफेस्टेशन गाइड, .ics फोन रिमाइंडर, उपाय व नियम-आधारित असिस्टेंट।" /></p>
+          </div>
+          <Link href="/annual-numerology-package" className="inline-flex h-11 items-center gap-2 rounded-md bg-gradient-to-r from-gold to-amber-500 px-5 text-sm font-semibold text-black shadow hover:brightness-110">
+            <Bi en="Explore Annual Package" hi="वार्षिक पैकेज देखें" /> <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
         <div className="grid gap-6 md:grid-cols-2">
           {list.map((s, i) => { const off = pctOff(s); return (
             <article key={s.code} id={s.code.toLowerCase()} style={{ animationDelay: `${i * 80}ms` }} className="mk-rise mk-card glass relative flex flex-col overflow-hidden rounded-2xl border border-gold/30 p-6">

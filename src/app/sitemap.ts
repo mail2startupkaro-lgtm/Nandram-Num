@@ -32,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base()}/bhagyank`, lastModified: now, priority: 0.8 },
     { url: `${base()}/contact`, lastModified: now, priority: 0.5 },
     { url: `${base()}/services`, lastModified: now, priority: 0.9 },
+    { url: `${base()}/annual-numerology-package`, lastModified: now, changeFrequency: 'weekly' as const, priority: 0.85 },
     { url: `${base()}/about`, lastModified: now, priority: 0.7 },
     { url: `${base()}/international-numerology`, lastModified: now, priority: 0.7 },
     { url: `${base()}/white-label-numerology-reports`, lastModified: now, priority: 0.7 },
