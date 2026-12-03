@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Award, Briefcase, Calculator, CalendarDays, CheckCircle, ChevronLeft, ChevronRight, Heart, MapPin, Orbit, ScrollText, Smartphone, Sparkles, Type } from 'lucide-react';
+import { Award, BadgeCheck, Briefcase, Calculator, CalendarDays, CheckCircle, ChevronLeft, ChevronRight, Heart, MapPin, Orbit, ScrollText, Smartphone, Sparkles, Star, Type } from 'lucide-react';
 import { SERVICE_PAGES } from '@/lib/service-pages';
 import { api } from '@/lib/client/api';
 import { useDisplayCurrency } from '@/lib/client/currency';
@@ -273,21 +273,66 @@ export function HomeClient() {
     <div className="overflow-x-clip">
       {/* HERO */}
       <section className="relative overflow-hidden">
-        <div className="container grid min-h-[calc(100vh-4rem)] items-center gap-8 py-14 lg:grid-cols-[1.05fr_.95fr]">
+        <div className="container grid min-h-[calc(100vh-4rem)] items-center gap-8 py-10 lg:grid-cols-[1.08fr_.92fr] lg:py-12">
           <div className="text-center lg:text-left">
             <Reveal>
-              <div className="mb-4 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-gold/40 bg-gradient-to-r from-gold/15 via-maroon/20 to-gold/15 px-4 py-1.5 shadow-[0_0_20px_rgba(245,158,11,0.2)] backdrop-blur-md lg:justify-start">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-maroon to-gold font-serif text-xs font-bold text-white shadow-sm">
-                  ॐ
-                </span>
-                <span className="font-serif text-sm font-bold text-foreground sm:text-base">
-                  {lang === 'hi' ? 'आचार्य नंदराम' : 'Acharya Nandram'}
-                </span>
-                <span className="h-3 w-px bg-gold/40" />
-                <span className="rounded bg-gold/20 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-gold">
-                  {lang === 'hi' ? 'अनुभव: 15+ वर्ष' : 'Experience: 15+ Years'}
-                </span>
-              </div>
+              <Link
+                href="/about"
+                className="group relative mb-5 flex flex-col items-center gap-4 overflow-hidden rounded-2xl border border-gold/45 bg-gradient-to-br from-[#2a0f1c]/90 via-card/85 to-[#221509]/90 p-3.5 text-center shadow-[0_12px_36px_rgba(245,158,11,0.16)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/80 hover:shadow-[0_16px_42px_rgba(245,158,11,0.24)] sm:flex-row sm:p-4 sm:text-left"
+              >
+                <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gold/15 blur-2xl transition-opacity group-hover:opacity-100" />
+                <div className="relative h-20 w-20 shrink-0 sm:h-24 sm:w-24">
+                  <span className="mk-spin absolute inset-0 rounded-full border border-dashed border-gold/70" />
+                  <span className="mk-spin-rev absolute inset-1.5 rounded-full border border-gold/30" />
+                  <div className="absolute inset-2.5 overflow-hidden rounded-full border-2 border-gold/75 bg-gradient-to-b from-[#4a1828] via-[#2b0f1b] to-[#170910] shadow-[0_0_18px_rgba(245,158,11,0.3)]">
+                    <Image
+                      src="/images/acharya-nandram.png"
+                      alt={lang === 'hi' ? 'आचार्य नंदराम – प्रमुख अंक ज्योतिषी' : 'Acharya Nandram – Lead Numerologist'}
+                      width={120}
+                      height={120}
+                      priority
+                      className="h-full w-full scale-105 object-cover object-top transition-transform duration-500 group-hover:scale-110"
+                    />
+                  </div>
+                  <span
+                    className="absolute bottom-1 right-1 flex h-6 w-6 items-center justify-center rounded-full border border-background bg-gradient-to-br from-amber-400 to-gold text-black shadow"
+                    title={lang === 'hi' ? 'सत्यापित विशेषज्ञ' : 'Verified Numerologist'}
+                  >
+                    <BadgeCheck className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+
+                <div className="relative min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                    <span className="font-cinzel text-lg font-bold tracking-wide text-foreground sm:text-xl">
+                      {lang === 'hi' ? 'आचार्य नंदराम' : 'Acharya Nandram'}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-gold/40 bg-gold/15 px-2.5 py-0.5 text-[11px] font-semibold text-gold">
+                      <Award className="h-3 w-3" />
+                      {lang === 'hi' ? 'अनुभव: 15+ वर्ष' : 'Experience: 15+ Years'}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+                      <Star className="h-3 w-3 fill-emerald-300 text-emerald-300" />
+                      4.9/5 · 25,000+ {lang === 'hi' ? 'चार्ट्स' : 'Charts'}
+                    </span>
+                  </div>
+
+                  <p className="text-xs font-medium text-gold/95 sm:text-sm">
+                    {lang === 'hi'
+                      ? 'प्रमुख वैदिक, कैल्डियन व लो शू अंक ज्योतिषी · संस्थापक, myNumerologist.com'
+                      : 'Lead Vedic, Chaldean & Lo Shu Numerologist · Founder, myNumerologist.com'}
+                  </p>
+
+                  <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground sm:justify-start">
+                    <span className="inline-flex items-center gap-1"><CheckCircle className="h-3 w-3 text-gold" /> {lang === 'hi' ? 'करियर व व्यापार' : 'Career & Business'}</span>
+                    <span className="inline-flex items-center gap-1"><CheckCircle className="h-3 w-3 text-gold" /> {lang === 'hi' ? 'नाम व हस्ताक्षर' : 'Name & Signature'}</span>
+                    <span className="inline-flex items-center gap-1"><CheckCircle className="h-3 w-3 text-gold" /> {lang === 'hi' ? 'विवाह व लो शू' : 'Marriage & Lo Shu'}</span>
+                    <span className="font-semibold text-gold underline-offset-2 group-hover:underline">
+                      {lang === 'hi' ? 'प्रोफ़ाइल देखें →' : 'View Profile →'}
+                    </span>
+                  </div>
+                </div>
+              </Link>
             </Reveal>
             <Reveal delay={0.05}><span className="mb-6 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/5 px-4 py-1.5 text-xs uppercase tracking-[0.24em] text-gold cz-track"><i className="cz-eyebrow-dot" />{c.eyebrow}</span></Reveal>
             <Reveal delay={0.1}>

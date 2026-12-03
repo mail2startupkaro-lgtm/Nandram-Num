@@ -14,6 +14,7 @@ import { TelegramAdmin } from '@/components/admin/telegram-admin';
 import { ExecutiveReport } from '@/components/admin/executive-report';
 import { ExpertsTab } from '@/components/admin/experts';
 import { PaymentReport, SalesReport } from '@/components/admin/finance';
+import { ProfitLossReport } from '@/components/admin/profit-loss';
 import { ReportStudio } from '@/components/admin/report-studio';
 import { SignatureStudio } from '@/components/admin/signature-studio';
 import { BusinessStudio } from '@/components/admin/business-studio';
@@ -67,6 +68,7 @@ const ADMIN_SECTIONS = [
     ] },
     { label: 'Financial Reports', tabs: [
       { id: 'sales', label: 'Sales report', icon: BarChart3 },
+      { id: 'pnl', label: 'Income & Profit (P&L)', icon: Wallet },
       { id: 'payments', label: 'Payments & GST', icon: Receipt },
     ] },
   ] },
@@ -356,7 +358,7 @@ export default function AdminPage() {
           {tab === 'angel' && <AngelFinderTab />}{tab === 'lucky' && <LuckyFinderTab />}{tab === 'namecalc' && <NameCalculatorTab />}
           {tab === 'mobileadv' && <MobileAdvancedStudio preloadedOrder={preloadedOrder?.serviceCode === 'SVC_MOBILE_NUMBER' ? preloadedOrder : null} onClearPreloadedOrder={() => setPreloadedOrder(null)} />}
           {tab === 'babyname' && <BabyNameStudio preloadedOrder={preloadedOrder?.serviceCode === 'SVC_BABY_NAME' ? preloadedOrder : null} onClearPreloadedOrder={() => setPreloadedOrder(null)} />}
-          {tab === 'celebrity' && <CelebrityStudio />}{tab === 'sales' && <SalesReport />}{tab === 'users' && <UsersTab />}{tab === 'experts' && <ExpertsTab />}{tab === 'plans' && <PlansTab />}{tab === 'coupons' && <CouponsTab />}
+          {tab === 'celebrity' && <CelebrityStudio />}{tab === 'sales' && <SalesReport />}{tab === 'pnl' && <ProfitLossReport />}{tab === 'users' && <UsersTab />}{tab === 'experts' && <ExpertsTab />}{tab === 'plans' && <PlansTab />}{tab === 'coupons' && <CouponsTab />}
           {tab === 'knowledge' && <KnowledgeTab />}{tab === 'themes' && <ThemesTab />}{tab === 'prompts' && <PromptsTab />}{tab === 'telegram' && <TelegramAdmin />}{tab === 'seller' && <SellerTab />}{tab === 'payments' && <PaymentReport />}
           {tab === 'affiliates' && <AffiliatesAdmin view="affiliates" />}{tab === 'affcommissions' && <AffiliatesAdmin view="commissions" />}{tab === 'affpayouts' && <AffiliatesAdmin view="payouts" />}{tab === 'affsettings' && <AffiliatesAdmin view="settings" />}
         </div>

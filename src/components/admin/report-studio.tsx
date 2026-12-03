@@ -97,6 +97,10 @@ export function ReportStudio({
   const [confirmed, setConfirmed] = React.useState(false);
   const [emailSuccess, setEmailSuccess] = React.useState<string | null>(null);
   const [sendEmailWithPdf, setSendEmailWithPdf] = React.useState(true);
+  const [studioFee, setStudioFee] = React.useState('');
+  const [studioMode, setStudioMode] = React.useState('upi');
+  const [feeMsg, setFeeMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  const [feeBusy, setFeeBusy] = React.useState(false);
 
   const setCv = (k: keyof typeof c, v: unknown) => { setC((prev) => ({ ...prev, [k]: v })); setP(null); setConfirmed(false); };
   const setOv = (k: keyof typeof o, v: unknown) => setO((prev) => ({ ...prev, [k]: v }));
@@ -243,6 +247,42 @@ export function ReportStudio({
       setErr(errText(e));
     } finally {
       setBusy('');
+    }
+  }
+
+  async function saveSelfGenFee() {
+    setFeeMsg(null);
+    const amountPaise = Math.round(Number(studioFee) * 100);
+    if (!Number.isFinite(amountPaise) || amountPaise < 100) {
+      setFeeMsg({ ok: false, text: 'Enter a valid fee in ₹ (min ₹1).' });
+      return;
+    }
+    setFeeBusy(true);
+    try {
+      const who = c.commonName.trim() || c.fullName.trim() || 'Client';
+      const repTitle = o.reportTitle.trim() || currentPreset?.label || 'Numerology Report';
+      await api('/api/admin/profit-loss', {
+        method: 'POST',
+        json: {
+          action: 'add',
+          entryType: 'income',
+          category: 'admin_report',
+          title: `${repTitle} – ${who}`,
+          amountPaise,
+          currency: 'INR',
+          entryDate: today(),
+          paymentMode: studioMode,
+          clientName: who,
+          reportType: repTitle,
+          source: 'studio',
+        },
+      });
+      setFeeMsg({ ok: true, text: `Recorded ₹${Number(studioFee).toLocaleString('en-IN')} (${studioMode.toUpperCase()}) in Income & Profit Report.` });
+      setStudioFee('');
+    } catch {
+      setFeeMsg({ ok: false, text: 'Could not save fee to Income & Profit Report.' });
+    } finally {
+      setFeeBusy(false);
     }
   }
 
@@ -515,6 +555,37 @@ export function ReportStudio({
                     When checked, generating the PDF will automatically deliver a copy to the client&apos;s email ID.
                   </p>
                 </div>
+              )}
+
+              {!activeOrderBanner ? (
+                <div className="rounded-md border border-border/70 bg-background/40 p-3">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-gold">Self-Generated Report Income (optional · P&amp;L)</p>
+                    <div className="flex flex-wrap gap-1">
+                      {['475', '999', '1500', '2100'].map((amt) => (
+                        <button key={amt} type="button" onClick={() => setStudioFee(amt)} className="rounded-full border border-border px-2 py-0.5 text-[11px] hover:border-gold hover:text-gold">₹{amt}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <Field label="Fee received (₹)">
+                      <Input type="number" min="1" step="1" value={studioFee} onChange={(e) => setStudioFee(e.target.value)} placeholder="e.g. 999" className="w-32" />
+                    </Field>
+                    <Field label="Payment mode">
+                      <Select value={studioMode} onChange={(e) => setStudioMode(e.target.value)} className="w-36">
+                        <option value="upi">Direct UPI</option>
+                        <option value="bank">Bank Transfer</option>
+                        <option value="cash">Cash</option>
+                      </Select>
+                    </Field>
+                    <Button type="button" size="sm" variant="outline" onClick={saveSelfGenFee} disabled={feeBusy || !studioFee.trim()}>
+                      {feeBusy ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5 text-gold" />} Save to Income &amp; Profit
+                    </Button>
+                  </div>
+                  {feeMsg && <p className={cn('mt-1.5 text-xs', feeMsg.ok ? 'text-success' : 'text-danger')}>{feeMsg.text}</p>}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">This report is linked to an online paid order and is already counted in Online Client Payments.</p>
               )}
             </div>
 
