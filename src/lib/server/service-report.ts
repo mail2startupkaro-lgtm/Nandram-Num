@@ -33,6 +33,7 @@ import { signatureNumbers } from '@/lib/signature/numbers';
 import { classifyMetrics, inkColourOf, measureMultiPass, rgbaToGray, type MeasuredFeatures } from '@/lib/signature/measure';
 import { renderSignatureReportPdf } from '@/lib/signature/report';
 import { buildCover } from '@/lib/report/cover-server';
+import { buildAngelCompleteData, angelCoverRequest, angelReportHtml } from '@/lib/angel/report';
 import { answerClientQuestions } from '@/lib/report/client-questions';
 import { bizCoverRequest, bizReportHtml, chartCoverRequest, chartReportHtml, compatCoverRequest, compatReportHtml, type BizReportResult, type ChartResult } from '@/lib/report/print-html';
 
@@ -117,6 +118,20 @@ export async function generateServiceReport(order: { serviceCode: string; detail
       const cover = await buildCover(chartCoverRequest(r, lang, BY));
       const out = await renderHtmlDocumentPdf(chartReportHtml(r, lang, BY, cover, qa), { title: `${r.report[lang].title} – ${r.name}`, subject: reportTitle(code, lang), language: lang });
       return { pdf: out.pdf, fileName: file(r.name), pageCount: out.pageCount };
+    }
+    case 'SVC_ANGEL_NUMBER': {
+      const data = buildAngelCompleteData({
+        name: who,
+        dob,
+        gender: gender3(d.gender),
+        questions: d.questions,
+        challenges: d.challenges,
+        asOf: asOfIso(),
+      });
+      const cover = await buildCover(angelCoverRequest(data, lang, BY));
+      const title = reportTitle(code, lang);
+      const out = await renderHtmlDocumentPdf(angelReportHtml(data, lang, BY, cover, qa), { title: `${title} – ${data.name}`, subject: title, language: lang });
+      return { pdf: out.pdf, fileName: file(data.name), pageCount: out.pageCount };
     }
     case 'SVC_BUSINESS_NAME': case 'SVC_BUSINESS_COMPLETE': {
       const full = code === 'SVC_BUSINESS_COMPLETE';

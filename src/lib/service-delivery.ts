@@ -118,6 +118,7 @@ export const SERVICE_REPORT_TITLES: Record<string, { en: string; hi: string }> =
   SVC_BUSINESS_COMPLETE: { en: 'Complete Business Numerology Report', hi: 'संपूर्ण व्यवसाय अंक ज्योतिष रिपोर्ट' },
   SVC_BUSINESS_COMPAT: { en: 'Business Compatibility Report', hi: 'व्यवसाय अनुकूलता रिपोर्ट' },
   SVC_SIGNATURE: { en: 'Signature Analysis Report', hi: 'हस्ताक्षर विश्लेषण रिपोर्ट' },
+  SVC_ANGEL_NUMBER: { en: 'Find Your Angel Number – Complete Report', hi: 'फाइंड योर एंजेल नंबर – संपूर्ण रिपोर्ट' },
 };
 export const reportTitle = (code: string, lang: 'en' | 'hi') => SERVICE_REPORT_TITLES[code]?.[lang] ?? (lang === 'hi' ? 'अंक ज्योतिष रिपोर्ट' : 'Numerology Report');
 
@@ -142,6 +143,7 @@ export function canAutoGenerate(code: string, d: Details, opts: { hasSignatureIm
     case 'SVC_MOBILE_NUMBER': return latin(personName(d)) && !!dob && mobilesIn(d).length > 0;
     case 'SVC_BABY_NAME': return !!dob;
     case 'SVC_DESTINY_MATRIX': case 'SVC_BIRTH_CHART': return personName(d).length >= 2 && !!dob;
+    case 'SVC_ANGEL_NUMBER': return personName(d).length >= 2 && !!dob;
     case 'SVC_BUSINESS_NAME': return latin(d.clientName) && !!dob && bizNames(d.businessName || d.currentName || '').length > 0;
     case 'SVC_BUSINESS_COMPLETE': return latin(d.clientName) && !!dob && bizNames(d.businessName || d.currentName || '').length > 0;
     case 'SVC_BUSINESS_COMPAT': return latin(d.clientName) && !!dob;

@@ -286,6 +286,63 @@ export const SERVICE_PAGES: ServicePage[] = [
       { en: ['I was born after 2000 and my square has many empty cells. Is that bad?', 'No. Dates of this century contain more zeros, so squares naturally have fewer digits. Empty cells show qualities to build through life – the report explains how.'], hi: ['मेरा जन्म 2000 के बाद हुआ और मेरे वर्ग में कई खाने खाली हैं। क्या यह बुरा है?', 'नहीं। इस शताब्दी की तिथियों में शून्य अधिक होते हैं, इसलिए वर्ग में स्वाभाविक रूप से कम अंक होते हैं। खाली खाने जीवन में विकसित करने वाले गुण दिखाते हैं – रिपोर्ट इसका तरीका बताती है।'] },
     ],
   },
+  {
+    slug: 'find-your-angel-number', serviceCode: 'SVC_ANGEL_NUMBER',
+    menu: { en: 'Find Your Angel Number', hi: 'अपना एंजेल नंबर जानें' },
+    menuSub: { en: 'Personal angel numbers & complete PDF report', hi: 'व्यक्तिगत एंजेल नंबर और संपूर्ण PDF रिपोर्ट' },
+    title: 'Find Your Angel Number – Complete Report | Acharya Nandram',
+    description: 'Find your personal angel numbers from your date of birth, decode recurring signs like 111, 222, 444 or 1111, check compatibility with your Bhagyank and get your complete PDF report.',
+    h1: { en: 'Find Your Angel Number – Complete Report', hi: 'अपना एंजेल नंबर जानें – संपूर्ण रिपोर्ट' },
+    intro: {
+      en: [
+        'Do you keep seeing repeating numbers like 111, 222, 444, 777 or 11:11 on clocks, bills and phone screens? In numerology, your date of birth also carries four lifelong personal angel numbers — your Life Path Angel, Mulank Angel, Birthday Mirror and current Personal Year Angel Number.',
+        'Try the free angel number finder below, then book your Complete Report by Acharya Nandram: a full PDF reading decoding both your birth-chart angel numbers and the recurring signs you keep seeing, complete with compatibility scores, career/love meanings, Personal Questions Answered and daily remedies.',
+      ],
+      hi: [
+        'क्या आपको घड़ी, बिल या फ़ोन स्क्रीन पर बार-बार 111, 222, 444, 777 या 11:11 जैसे अंक दिखते हैं? अंक ज्योतिष में आपकी जन्म तिथि से भी आपके चार व्यक्तिगत एंजेल नंबर निकलते हैं — जीवन-पथ एंजेल, मूलांक एंजेल, जन्मदिन एंजेल और वर्तमान व्यक्तिगत वर्ष एंजेल नंबर।',
+        'नीचे मुफ़्त कैलकुलेटर आज़माएँ, फिर आचार्य नंदराम की संपूर्ण रिपोर्ट बुक करें: एक डिज़ाइन की हुई PDF जिसमें आपके जन्म एंजेल नंबर और बार-बार दिखने वाले संकेतों की संगति, करियर-प्रेम संदेश, व्यक्तिगत प्रश्नों के उत्तर और सरल उपाय मिलते हैं।',
+      ],
+    },
+    forWho: {
+      en: [
+        'You keep noticing 111, 222, 444, 777, 1111 or a specific number repeatedly',
+        'You want to discover your exact Life Path, Mulank & Personal Year angel numbers',
+        'You want to know if a recurring number aligns with your Moolank & Bhagyank',
+        'You are seeking clarity on love, career decisions or timing from recurring signs',
+        'You want a complete written A4 PDF report with personalised remedies and Q&A',
+      ],
+      hi: [
+        'आपको बार-बार 111, 222, 444, 777, 1111 या कोई विशेष अंक दिखाई दे रहा है',
+        'आप अपने जीवन-पथ, मूलांक और व्यक्तिगत वर्ष के सटीक एंजेल नंबर जानना चाहते हैं',
+        'आप जानना चाहते हैं कि बार-बार दिखने वाला अंक आपके मूलांक व भाग्यांक से मेल खाता है या नहीं',
+        'आप प्रेम, करियर या सही समय के संकेतों पर स्पष्ट मार्गदर्शन चाहते हैं',
+        'आप व्यक्तिगत उपायों और प्रश्नों के उत्तर सहित संपूर्ण A4 PDF रिपोर्ट चाहते हैं',
+      ],
+    },
+    related: [
+      { href: '/angel-numbers/calculator', label: { en: 'Angel number calculator', hi: 'एंजेल नंबर कैलकुलेटर' } },
+      { href: '/angel-numbers', label: { en: 'All angel number meanings', hi: 'सभी एंजेल नंबरों के अर्थ' } },
+      { href: '/personal-numerology-report', label: { en: 'Complete Life Report', hi: 'संपूर्ण जीवन रिपोर्ट' } },
+    ],
+    faq: [
+      {
+        en: ['How do you find my personal angel numbers from my date of birth?', 'We calculate four personal angel numbers from your birth chart: Life Path Angel (from Bhagyank), Mulank Angel (from day of birth), Birthday Mirror Angel (e.g. 14 → 1414), and Personal Year Angel (from your active birthday-to-birthday cycle).'],
+        hi: ['जन्म तिथि से मेरे व्यक्तिगत एंजेल नंबर कैसे निकाले जाते हैं?', 'हम आपकी जन्म कुंडली से चार व्यक्तिगत एंजेल नंबर निकालते हैं: जीवन-पथ एंजेल (भाग्यांक से), मूलांक एंजेल (जन्म दिन से), जन्मदिन एंजेल (जैसे 14 → 1414) और वर्तमान व्यक्तिगत वर्ष एंजेल नंबर।'],
+      },
+      {
+        en: ['Can I include the recurring angel numbers I keep seeing?', 'Yes. When booking, write any repeating numbers you keep noticing (such as 1111, 777, 505) in your questions/notes box — your Complete Report scores each one against your Bhagyank and explains what it is guiding you to do.'],
+        hi: ['क्या मैं वे एंजेल नंबर लिख सकता हूँ जो मुझे बार-बार दिख रहे हैं?', 'हाँ। बुकिंग करते समय अपने प्रश्नों/टिप्पणी बॉक्स में बार-बार दिखने वाले अंक (जैसे 1111, 777, 505) लिखें — आपकी संपूर्ण रिपोर्ट हर अंक का भाग्यांक से मिलान और उसका सटीक संदेश समझाती है।'],
+      },
+      {
+        en: ['Does an angel number mean the same thing for everyone?', 'No. Seeing 444 or 888 carries its universal root theme, but its effect on your life depends on whether that root digit is friendly, neutral or challenging for your Moolank and Bhagyank. That personal compatibility is explained in the report.'],
+        hi: ['क्या हर व्यक्ति के लिए किसी एंजेल नंबर का अर्थ एक जैसा होता है?', 'नहीं। 444 या 888 का एक सामान्य अर्थ होता है, पर आपके जीवन पर उसका प्रभाव इस बात पर निर्भर करता है कि उसका मूल अंक आपके मूलांक व भाग्यांक का मित्र, सम या शत्रु है। रिपोर्ट यही व्यक्तिगत संगति बताती है।'],
+      },
+      {
+        en: ['How fast is the Complete Report delivered and in what languages?', 'Your PDF report is delivered to your email and Telegram within 3 hours (and available in your My Reports dashboard), in English or Hindi.'],
+        hi: ['संपूर्ण रिपोर्ट कितने समय में और किन भाषाओं में मिलती है?', 'आपकी PDF रिपोर्ट 3 घंटे के भीतर आपके ईमेल और Telegram पर भेज दी जाती है (और My Reports में भी उपलब्ध रहती है), अंग्रेज़ी या हिंदी में।'],
+      },
+    ],
+  },
 ];
 
 export const servicePageBySlug = (slug: string) => SERVICE_PAGES.find((p) => p.slug === slug);

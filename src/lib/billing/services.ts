@@ -154,6 +154,27 @@ export const DEFAULT_SERVICES: (typeof services.$inferInsert)[] = [
         'आचार्य नंदराम द्वारा उत्तरित अधिकतम 12 गहन व्यक्तिगत प्रश्न',
       ], 'My Account में पूरे 1 वर्ष के लिए तुरंत सक्रिय'),
   },
+  {
+    code: 'SVC_ANGEL_NUMBER', sort: 14, featured: true, pricePaise: 475_00, mrpPaise: 999_00, priceConfirmed: true, intake: ['clientName', 'dob', 'gender', 'concerns', 'questions'],
+    en: t('Find Your Angel Number – Complete Report', 'Discover your 4 personal angel numbers from your birth chart, decode the recurring numbers you keep seeing, and receive a full PDF report with compatibility scores & remedies.',
+      [
+        'Your 4 personal angel numbers (Life Path, Mulank, Birthday & Personal Year)',
+        'Compatibility score (%) of recurring angel numbers with your Moolank & Bhagyank',
+        'Deep spiritual, love, career and money meanings for each number',
+        'Why you keep seeing specific numbers & practical step-by-step actions',
+        'Personalised lucky numbers, days, colours, mantra & daily habits',
+        'Answers to your own questions in an A4 designed PDF by Acharya Nandram',
+      ], 'Delivered as a PDF within 3 hours'),
+    hi: t('फाइंड योर एंजेल नंबर – संपूर्ण रिपोर्ट', 'अपनी जन्म कुंडली से अपने 4 व्यक्तिगत एंजेल नंबर जानें, बार-बार दिखने वाले अंकों का अर्थ समझें और अनुकूलता स्कोर व उपायों सहित संपूर्ण PDF रिपोर्ट पाएँ।',
+      [
+        'आपके 4 व्यक्तिगत एंजेल नंबर (जीवन-पथ, मूलांक, जन्मदिन और व्यक्तिगत वर्ष)',
+        'बार-बार दिखने वाले एंजेल नंबरों का मूलांक व भाग्यांक से अनुकूलता स्कोर (%)',
+        'प्रत्येक अंक का आध्यात्मिक, प्रेम, करियर और धन संबंधी गहरा अर्थ',
+        'ये अंक बार-बार क्यों दिख रहे हैं और आगे क्या व्यावहारिक कदम उठाएँ',
+        'व्यक्तिगत शुभ अंक, दिन, रंग, मंत्र और दैनिक अभ्यास',
+        'आचार्य नंदराम द्वारा डिज़ाइन की हुई A4 PDF में आपके प्रश्नों के उत्तर',
+      ], '3 घंटे के भीतर PDF के रूप में'),
+  },
 ];
 
 /**
@@ -168,6 +189,7 @@ const SEED_BATCHES: string[][] = [
   ['SVC_BUSINESS_COMPLETE'],
   ['SVC_DESTINY_MATRIX', 'SVC_BIRTH_CHART'],
   ['SVC_SANKALP_365'],
+  ['SVC_ANGEL_NUMBER'],
 ];
 let seeded = false;
 export async function ensureServices(db: Db = getDb()) {

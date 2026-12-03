@@ -118,6 +118,14 @@ export const SERVICE_HERO: Record<string, ServiceHero> = {
     },
     freeTitle: FREE_DOB,
   },
+  'find-your-angel-number': {
+    icon: 'matrix', tag: { en: 'Angel Signs × Birth Chart', hi: 'एंजेल संकेत × जन्म कुंडली' },
+    hook: {
+      en: 'Keep seeing 111, 222, 444, 777 or 11:11? Discover your 4 personal angel numbers from your date of birth, see which recurring numbers truly align with your Bhagyank, and unlock your Complete Report PDF.',
+      hi: 'क्या आपको बार-बार 111, 222, 444, 777 या 11:11 दिख रहे हैं? अपनी जन्म तिथि से अपने 4 व्यक्तिगत एंजेल नंबर जानें, अपने भाग्यांक से उनकी संगति जाँचें और संपूर्ण PDF रिपोर्ट पाएँ।',
+    },
+    freeTitle: FREE_DOB,
+  },
 };
 
 const FALLBACK: ServiceHero = { icon: 'user', tag: { en: 'Personal numerology', hi: 'व्यक्तिगत अंक ज्योतिष' }, hook: { en: 'Clear, practical guidance from your numbers – prepared personally for you.', hi: 'आपके अंकों से स्पष्ट, व्यावहारिक मार्गदर्शन – आपके लिए स्वयं तैयार।' }, freeTitle: FREE_DOB };

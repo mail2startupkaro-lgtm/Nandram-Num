@@ -104,6 +104,17 @@ export const SERVICE_PRESETS: ServicePreset[] = [
     keyFields: ['fullName', 'dob', 'gender'],
     icon: '📅',
   },
+  {
+    code: 'SVC_ANGEL_NUMBER',
+    label: 'Find Your Angel Number – Complete Report',
+    badge: 'Angel Signs',
+    description: 'Personal angel numbers from birth date, recurring number compatibility & daily alignment remedies.',
+    reportTitle: 'Find Your Angel Number – Complete Report',
+    modules: ['dob'],
+    includedChapters: ['glance', 'core', 'timing', 'remedies'],
+    keyFields: ['fullName', 'dob', 'gender'],
+    icon: '✨',
+  },
 ];
 
 export function getServicePreset(code: string): ServicePreset | undefined {

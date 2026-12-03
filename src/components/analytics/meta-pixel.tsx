@@ -33,6 +33,7 @@ const SERVICE_PATHS = [
   'signature-analysis',
   'destiny-matrix-analysis',
   'pythagorean-birth-chart',
+  'find-your-angel-number',
   'reading',
   'services',
   'pricing',

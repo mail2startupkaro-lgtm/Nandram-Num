@@ -93,6 +93,28 @@ export const SERVICE_REPORTS: Record<string, ServiceReportMeta> = {
     desc: { en: 'Pages from a sample report for a fictional client (Riya, 14 Aug 1992), calculated by the same engine as your report.', hi: 'एक काल्पनिक क्लाइंट (रिया, 14 अगस्त 1992) की नमूना रिपोर्ट के पृष्ठ, उसी इंजन से जो आपकी रिपोर्ट बनाता है।' },
     pages: PYTH_PAGES,
   },
+  'find-your-angel-number': {
+    kicker: { en: 'Designed A4 PDF with personal cover', hi: 'व्यक्तिगत कवर के साथ डिज़ाइन की हुई A4 PDF' },
+    h2: { en: 'Inside Your Find Your Angel Number Complete Report', hi: 'आपकी फाइंड योर एंजेल नंबर संपूर्ण रिपोर्ट के अंदर' },
+    desc: {
+      en: 'Sample report preview showing your 4 birth angel numbers, recurring number alignment scores, deep life messages and daily remedies.',
+      hi: 'नमूना रिपोर्ट पूर्वावलोकन जिसमें आपके 4 जन्म एंजेल नंबर, बार-बार दिखने वाले अंकों का संगति स्कोर, गहरा अर्थ और दैनिक उपाय दिखते हैं।',
+    },
+    pages: [
+      {
+        caption: { en: 'Your 4 personal angel numbers (Life Path, Mulank, Birthday, Personal Year)', hi: 'आपके 4 व्यक्तिगत एंजेल नंबर (जीवन-पथ, मूलांक, जन्मदिन, व्यक्तिगत वर्ष)' },
+        renderDoc: (hi) => <MiniPage head={hi ? 'व्यक्तिगत एंजेल' : 'Personal Angels'} page={2} total={5} title={hi ? 'जन्म कुंडली एंजेल नंबर' : 'Your 4 Personal Angel Numbers'}><Rows rows={[[hi ? 'जीवन-पथ एंजेल' : 'Life Path Angel', '777'], [hi ? 'मूलांक एंजेल' : 'Mulank Angel', '555'], [hi ? 'जन्मदिन एंजेल' : 'Birthday Angel', '1414'], [hi ? 'व्यक्तिगत वर्ष एंजेल' : 'Personal Year Angel', '444']]} /></MiniPage>,
+      },
+      {
+        caption: { en: 'Recurring angel numbers scored against your Moolank & Bhagyank', hi: 'बार-बार दिखने वाले एंजेल नंबरों का मूलांक व भाग्यांक से स्कोर' },
+        renderDoc: (hi) => <MiniPage head={hi ? 'संगति स्कोर' : 'Alignment'} page={3} total={5} title={hi ? 'बार-बार दिखने वाले अंक' : 'Recurring Signals'}><Rows rows={[['777', hi ? '92% · अत्यंत अनुकूल' : '92% · Highly aligned'], ['1111', hi ? '78% · सहायक' : '78% · Supportive'], ['444', hi ? '68% · सहायक' : '68% · Supportive']] as [string, string][]} /></MiniPage>,
+      },
+      {
+        caption: { en: 'Deep spiritual, love & career meanings + daily habits & remedies', hi: 'आध्यात्मिक, प्रेम व करियर संदेश + दैनिक अभ्यास व उपाय' },
+        renderDoc: (hi) => <MiniPage head={hi ? 'मार्गदर्शन व उपाय' : 'Guidance & Remedies'} page={4} total={5} title={hi ? 'व्यक्तिगत उपाय व प्रश्न उत्तर' : 'Remedies & Q&A'}><p className="text-[8.5px] leading-snug">{hi ? 'मुख्य संदेश, शुभ अंक (1, 5, 6), शुभ दिन (बुधवार, शुक्रवार), दैनिक मंत्र और आपके प्रश्नों के उत्तर।' : 'Clear action steps, lucky numbers (1, 5, 6), lucky days (Wed, Fri), mantra & your personal questions answered.'}</p></MiniPage>,
+      },
+    ],
+  },
   'personal-numerology-report': {
     kicker: { en: '15+ page designed PDF', hi: '15+ पृष्ठ की डिज़ाइन की हुई PDF' },
     h2: { en: 'Inside Your Personal Numerology Report', hi: 'आपकी व्यक्तिगत अंक ज्योतिष रिपोर्ट के अंदर' },
