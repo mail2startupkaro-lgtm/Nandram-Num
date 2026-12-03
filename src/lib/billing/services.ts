@@ -6,7 +6,7 @@
 import { and, asc, desc, eq, inArray, isNull, lt, lte, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { getDb, type Db } from '@/lib/db/client';
-import { appSettings, payments, serviceOrders, services, users, type Service, type ServiceIntakeField, type ServiceText } from '@/lib/db/schema';
+import { appSettings, payments, plans, serviceOrders, services, users, type Service, type ServiceIntakeField, type ServiceText } from '@/lib/db/schema';
 import { decryptJson, encryptJson } from '@/lib/security/crypto';
 import { ensureTelegramColumns } from '@/lib/telegram/bot';
 
@@ -133,6 +133,27 @@ export const DEFAULT_SERVICES: (typeof services.$inferInsert)[] = [
     hi: t('पाइथागोरस जन्म चार्ट विश्लेषण', 'आपकी जन्म तिथि से पाइथागोरस वर्ग (साइकोमैट्रिक्स) – चरित्र, ऊर्जा, स्वास्थ्य, तर्क, प्रतिभा, कर्तव्य और स्मृति, साथ में उद्देश्य, परिवार, धन और प्रतिभा की जीवन रेखाएँ।',
       ['चार कार्य-अंकों के साथ बना आपका पाइथागोरस वर्ग', 'सभी नौ गुण उनकी शक्ति के साथ – चरित्र, ऊर्जा, रुचि, स्वास्थ्य, तर्क, श्रम, भाग्य, कर्तव्य, स्मृति', 'आठ जीवन रेखाएँ: उद्देश्य, परिवार, आदतें, आत्म-सम्मान, धन व घर, प्रतिभा, आध्यात्मिकता, स्वभाव', 'आपकी ताक़त और विकसित करने योग्य बातें, सरल अभ्यासों के साथ', 'आपके प्रश्नों के व्यक्तिगत उत्तर'], '3 घंटे के भीतर'),
   },
+  {
+    code: 'SVC_SANKALP_365', sort: 13, featured: true, pricePaise: 99_900, mrpPaise: 2_49_900, priceConfirmed: true, intake: ['clientName', 'dob', 'gender', 'mobile', 'questions'],
+    en: t('Sankalp 365 — Annual Numerology Suite', 'Member-wise 365-day personalised suite: Good & Caution calendar, Best Work Start Muhurta planner, Manifestation blueprint, .ics phone reminders & 12 personal Q&As with Acharya Nandram.',
+      [
+        '365-Day personal Good & Caution calendar tailored to each member',
+        'Best Work Start Muhurta Planner (business, job, finance, property, contracts)',
+        'Unlimited 24×7 Rules-Based Personal Numerologist Assistant',
+        'Manifestation blueprint, Lo Shu remedies & daily planetary affirmations',
+        '60-day .ics reminders for Google, Apple & Outlook phone calendars',
+        'Up to 12 deep human-reviewed questions answered by Acharya Nandram',
+      ], 'Activated immediately for 1 full year in My Account'),
+    hi: t('संकल्प 365 — वार्षिक अंकज्योतिष पैकेज', 'प्रति सदस्य 365-दिन का व्यक्तिगत पैकेज: शुभ-अशुभ कैलेंडर, कार्य शुभारंभ मुहूर्त प्लानर, मेनिफेस्टेशन गाइड, .ics फोन रिमाइंडर और आचार्य नंदराम से 12 व्यक्तिगत प्रश्न-उत्तर।',
+      [
+        'हर सदस्य के लिए 365 दिनों का व्यक्तिगत शुभ व सावधानी कैलेंडर',
+        'सर्वश्रेष्ठ कार्य शुभारंभ मुहूर्त प्लानर (व्यापार, नौकरी, धन, संपत्ति, अनुबंध)',
+        '24×7 असीमित नियम-आधारित व्यक्तिगत अंकज्योतिष सहायक',
+        'मेनिफेस्टेशन ब्लूप्रिंट, लो शू उपाय और दैनिक ग्रह संकल्प',
+        'Google, Apple व Outlook कैलेंडर के लिए 60-दिन .ics फोन रिमाइंडर',
+        'आचार्य नंदराम द्वारा उत्तरित अधिकतम 12 गहन व्यक्तिगत प्रश्न',
+      ], 'My Account में पूरे 1 वर्ष के लिए तुरंत सक्रिय'),
+  },
 ];
 
 /**
@@ -146,6 +167,7 @@ const SEED_BATCHES: string[][] = [
   ['SVC_SIGNATURE'],
   ['SVC_BUSINESS_COMPLETE'],
   ['SVC_DESTINY_MATRIX', 'SVC_BIRTH_CHART'],
+  ['SVC_SANKALP_365'],
 ];
 let seeded = false;
 export async function ensureServices(db: Db = getDb()) {
@@ -202,8 +224,29 @@ export const ServiceSchema = z.object({
 });
 export async function saveService(input: z.infer<typeof ServiceSchema>, db: Db = getDb()) {
   const usdCents = input.usdCents ?? null;
-  const row = { ...input, mrpPaise: input.mrpPaise && input.mrpPaise > input.pricePaise ? input.mrpPaise : null, usdCents, usdMrpCents: usdCents && input.usdMrpCents && input.usdMrpCents > usdCents ? input.usdMrpCents : null, updatedAt: new Date() };
+  const mrpPaise = input.mrpPaise && input.mrpPaise > input.pricePaise ? input.mrpPaise : null;
+  const usdMrpCents = usdCents && input.usdMrpCents && input.usdMrpCents > usdCents ? input.usdMrpCents : null;
+  const row = { ...input, mrpPaise, usdCents, usdMrpCents, updatedAt: new Date() };
   await db.insert(services).values(row).onConflictDoUpdate({ target: services.code, set: row });
+
+  // Keep MEMBER_ANNUAL plan pricing in sync when Sankalp 365 is edited from Admin → Services.
+  if (input.code === 'SVC_SANKALP_365') {
+    const [existingPlan] = await db.select().from(plans).where(eq(plans.code, 'MEMBER_ANNUAL')).limit(1);
+    if (existingPlan) {
+      const nextFeatures = {
+        ...existingPlan.features,
+        mrpPaise: mrpPaise ?? existingPlan.features?.mrpPaise ?? null,
+        usdCents: usdCents ?? existingPlan.features?.usdCents ?? 29_00,
+        usdMrpCents: usdMrpCents ?? existingPlan.features?.usdMrpCents ?? 59_00,
+      };
+      await db.update(plans).set({
+        name: input.en.name,
+        pricePaise: input.pricePaise,
+        active: input.active,
+        features: nextFeatures,
+      }).where(eq(plans.code, 'MEMBER_ANNUAL'));
+    }
+  }
 }
 export async function deleteService(code: string, db: Db = getDb()) {
   const [used] = await db.select({ id: serviceOrders.id }).from(serviceOrders).where(eq(serviceOrders.serviceCode, code)).limit(1);

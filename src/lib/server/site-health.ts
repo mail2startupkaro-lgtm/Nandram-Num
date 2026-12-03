@@ -5,6 +5,7 @@
 import { and, eq, gte, inArray, isNotNull, isNull, lt, lte, sql } from 'drizzle-orm';
 import { getDb, type Db } from '@/lib/db/client';
 import { appSettings, payments, serviceOrders } from '@/lib/db/schema';
+import type { SellerSettings } from '@/lib/admin/settings';
 import { configFromEnv, providerFromConfig } from '@/lib/narrative/providers/llm';
 import { SERVICE_TURNAROUND_MIN } from '@/lib/service-delivery';
 import { ensureDeliveryColumns } from '@/lib/billing/services';
@@ -17,11 +18,13 @@ export type CheckStatus = 'ok' | 'warn' | 'fail' | 'info';
 export interface Check { id: string; group: string; label: string; status: CheckStatus; detail: string; fix?: string }
 
 
-/** Settings the website needs, from the environment (no secrets are returned – only whether they are set). */
-export function configChecks(env: Record<string, string | undefined> = process.env): Check[] {
-  const e = (k: string) => !!env[k]?.replace(/\r/g, '').trim().replace(/^['"]|['"]$/g, '');
+/** Settings the website needs, from the environment + saved admin settings (no secrets are returned – only whether they are set). */
+export function configChecks(env: Record<string, string | undefined> = process.env, seller?: Partial<SellerSettings>): Check[] {
+  const val = (k: string) => env[k]?.replace(/\r/g, '').trim().replace(/^['"]|['"]$/g, '') ?? '';
+  const e = (k: string) => !!val(k);
   /** A switch is on only for 1 / true / on / yes – "0", "false" or "off" mean off (AUTH_DEV_SHOW_OTP=0 used to show as ON). */
-  const on = (k: string) => /^(1|true|on|yes)$/i.test(env[k]?.replace(/\r/g, '').trim() ?? '');
+  const on = (k: string) => /^(1|true|on|yes)$/i.test(val(k));
+  const offWord = (v: string) => /^(0|false|off|no|none|disabled)$/i.test(v);
   const prod = () => env.NODE_ENV === 'production';
   const c: Check[] = [];
   const appUrl = env.APP_URL?.trim() ?? '';
@@ -31,7 +34,20 @@ export function configChecks(env: Record<string, string | undefined> = process.e
     detail: e('ENCRYPTION_KEY') ? `Set${e('ENCRYPTION_KEY_PREVIOUS') ? ' (with a previous key for rotation)' : ''}` : 'Not set', fix: 'Set ENCRYPTION_KEY (32 random bytes, base64). Never change it without moving the old one to ENCRYPTION_KEY_PREVIOUS.' });
   c.push({ id: 'admins', group: 'Security', label: 'Super admin accounts', status: e('SUPER_ADMIN_EMAILS') || e('SUPER_ADMIN_MOBILES') ? 'ok' : 'warn',
     detail: e('SUPER_ADMIN_EMAILS') || e('SUPER_ADMIN_MOBILES') ? 'Configured' : 'Not set', fix: 'Set SUPER_ADMIN_EMAILS (comma-separated).' });
-  if (e('AUTH_DEV_BYPASS_EMAIL') || on('AUTH_DEV_SHOW_OTP')) c.push({ id: 'dev-auth', group: 'Security', label: 'Developer login shortcuts', status: prod() ? 'fail' : 'warn', detail: 'AUTH_DEV_BYPASS_EMAIL / AUTH_DEV_SHOW_OTP is set', fix: 'Remove these on the live website.' });
+  const devEmailRaw = val('AUTH_DEV_BYPASS_EMAIL');
+  const devBypassOn = !!devEmailRaw && !offWord(devEmailRaw);
+  if (devBypassOn || on('AUTH_DEV_SHOW_OTP')) {
+    c.push({
+      id: 'dev-auth',
+      group: 'Security',
+      label: 'Developer login shortcuts',
+      status: prod() ? 'ok' : 'warn',
+      detail: prod()
+        ? 'Env flag ignored automatically in production (NODE_ENV=production).'
+        : 'AUTH_DEV_BYPASS_EMAIL / AUTH_DEV_SHOW_OTP is active for local development.',
+      fix: prod() ? undefined : 'Automatically disabled in production when NODE_ENV=production.',
+    });
+  }
   const cashfree = e('CASHFREE_APP_ID') && e('CASHFREE_SECRET_KEY'), razor = e('RAZORPAY_KEY_ID') && e('RAZORPAY_KEY_SECRET');
   const mock = env.ALLOW_MOCK_PAYMENTS === '1' || env.ALLOW_MOCK_PAYMENTS === 'true';
   c.push({ id: 'payments', group: 'Payments', label: 'Payment gateway', status: mock && prod() ? 'fail' : cashfree || razor ? 'ok' : mock ? 'warn' : 'fail',
@@ -39,8 +55,17 @@ export function configChecks(env: Record<string, string | undefined> = process.e
     fix: 'Set CASHFREE_APP_ID + CASHFREE_SECRET_KEY (or Razorpay keys). Remove ALLOW_MOCK_PAYMENTS on the live site.' });
   if (cashfree && /sandbox|test/i.test(env.CASHFREE_ENV ?? '')) c.push({ id: 'cashfree-env', group: 'Payments', label: 'Cashfree mode', status: prod() ? 'warn' : 'info', detail: 'Sandbox – real payments are not taken', fix: 'Set CASHFREE_ENV=production on the live site.' });
   if (razor) c.push({ id: 'razorpay-webhook', group: 'Payments', label: 'Razorpay webhook secret', status: e('RAZORPAY_WEBHOOK_SECRET') ? 'ok' : 'warn', detail: e('RAZORPAY_WEBHOOK_SECRET') ? 'Set' : 'Not set – payments are confirmed only by the checkout callback', fix: 'Set RAZORPAY_WEBHOOK_SECRET.' });
-  c.push({ id: 'invoice', group: 'Payments', label: 'GST invoice details', status: e('SELLER_LEGAL_NAME') && e('SELLER_ADDRESS') ? 'ok' : 'warn',
-    detail: [e('SELLER_LEGAL_NAME') ? 'name' : '', e('SELLER_ADDRESS') ? 'address' : '', e('SELLER_GSTIN') ? 'GSTIN' : ''].filter(Boolean).join(', ') || 'Not set', fix: 'Set SELLER_LEGAL_NAME, SELLER_ADDRESS, SELLER_STATE, SELLER_GSTIN (or edit Admin → Invoice settings).' });
+  const hasLegalName = e('SELLER_LEGAL_NAME') || (!!seller?.legalName?.trim() && seller.legalName.trim() !== '[Legal business name]');
+  const hasAddress = e('SELLER_ADDRESS') || (!!seller?.address?.trim() && seller.address.trim() !== '[Registered address]');
+  const hasGstin = e('SELLER_GSTIN') || !!seller?.gstin?.trim();
+  c.push({
+    id: 'invoice',
+    group: 'Payments',
+    label: 'Invoice details (GSTIN optional)',
+    status: hasLegalName && hasAddress ? 'ok' : 'warn',
+    detail: [hasLegalName ? 'Legal name' : '', hasAddress ? 'Address' : '', hasGstin ? 'GSTIN set' : 'GSTIN not set (optional)'].filter(Boolean).join(' · ') || 'Not set',
+    fix: 'Set Legal business name, Address and State in Admin → Invoice settings (or SELLER_LEGAL_NAME, SELLER_ADDRESS, SELLER_STATE). GSTIN is optional.',
+  });
   const email = e('HOSTINGER_MAIL_API_TOKEN') || e('HOSTINGER_API_TOKEN') || e('HOSTINGER_TOKEN') ? 'Hostinger Mail' : e('RESEND_API_KEY') ? 'Resend' : '';
   c.push({ id: 'email', group: 'Messages', label: 'Email sending (reports, password reset, notifications)', status: email ? 'ok' : prod() ? 'fail' : 'warn', detail: email ? `${email}${env.EMAIL_FROM ? ` · from ${env.EMAIL_FROM}` : ''}` : 'No provider – emails are only simulated', fix: 'Set HOSTINGER_MAIL_API_TOKEN (or RESEND_API_KEY) and EMAIL_FROM.' });
   c.push({ id: 'sms', group: 'Messages', label: 'SMS (report-ready texts)', status: e('FAST2SMS_API_KEY') ? 'ok' : 'warn', detail: e('FAST2SMS_API_KEY') ? 'Fast2SMS' : 'No key – SMS are only simulated', fix: 'Set FAST2SMS_API_KEY.' });

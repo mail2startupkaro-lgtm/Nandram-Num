@@ -98,7 +98,7 @@ const FEATURES_LIST = [
   { en: 'Automated Rules-Based Personal Numerologist Assistant (Unlimited Instant Q&A)', hi: 'स्वचालित व्यक्तिगत अंकज्योतिष सहायक (नियम-आधारित असीमित त्वरित उत्तर)' },
   { en: 'Manifestation Blueprint, Daily Reminders, Lo Shu Remedies & Affirmations', hi: 'मेनिफेस्टेशन गाइड, स्वचालित रिमाइंडर, लो शू उपाय व दैनिक संकल्प' },
   { en: 'Monthly & Birthday-to-Birthday Personal Year Roadmap (9-Year Forecast)', hi: 'मासिक व जन्मदिन-से-जन्मदिन व्यक्तिगत वर्ष मार्गदर्शन (9-वर्षीय चक्र)' },
-  { en: 'Limited Personal Questions Answered Personally by Acharya Prashant + Vastu Sync', hi: 'आचार्य प्रशांत द्वारा व्यक्तिगत प्रश्नों के उत्तर + कुआ वास्तु व परिवार मिलान' },
+  { en: 'Limited Personal Questions Answered Personally by Acharya Nandram + Vastu Sync', hi: 'आचार्य नंदराम द्वारा व्यक्तिगत प्रश्नों के उत्तर + कुआ वास्तु व परिवार मिलान' },
 ];
 
 export function MemberSubscribeModal({
@@ -435,8 +435,8 @@ export function MemberCareDrawer({
                 {L(`Sankalp 365 for ${person.fullName}`, `${person.fullName} के लिए संकल्प 365`)}
               </h3>
               <p className="text-sm text-muted-foreground">
-                {L('All member features (Work Start Muhurta Planning, Monthly & Personal Year Guidance, Remedies & Q&A by Acharya Prashant) are strictly available to actively subscribed members.',
-                  'कार्य शुभारंभ मुहूर्त, मासिक व व्यक्तिगत वर्ष मार्गदर्शन, दैनिक उपाय और आचार्य प्रशांत द्वारा प्रश्न-उत्तर केवल सक्रिय वार्षिक सदस्यता पर ही उपलब्ध हैं।')}
+                {L('All member features (Work Start Muhurta Planning, Monthly & Personal Year Guidance, Remedies & Q&A by Acharya Nandram) are strictly available to actively subscribed members.',
+                  'कार्य शुभारंभ मुहूर्त, मासिक व व्यक्तिगत वर्ष मार्गदर्शन, दैनिक उपाय और आचार्य नंदराम द्वारा प्रश्न-उत्तर केवल सक्रिय वार्षिक सदस्यता पर ही उपलब्ध हैं।')}
               </p>
               <ul className="space-y-2 rounded-lg border border-border/60 bg-background/60 p-4 text-left text-sm">
                 {FEATURES_LIST.map((f, i) => (

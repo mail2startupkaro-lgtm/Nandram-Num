@@ -4,6 +4,7 @@ import { json, readJson } from '@/lib/server/http';
 import { rateLimit, tooMany } from '@/lib/server/rate-limit';
 import { deleteResolvedSiteErrors, ERROR_SOURCES, errorSummary, listSiteErrors, recordSiteError, resolveSiteErrors } from '@/lib/server/site-errors';
 import { aiEngineStatus, configChecks, databaseChecks, overall, problemChecks, runtimeInfo, testAiEngine } from '@/lib/server/site-health';
+import { getSetting } from '@/lib/admin/settings';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -30,13 +31,14 @@ export const GET = withAdmin(async (req) => {
     }
     return json({ errors: rows, sources: ERROR_SOURCES });
   }
-  const [summary, problems, db, ai] = await Promise.all([
+  const [summary, problems, db, ai, seller] = await Promise.all([
     errorSummary().catch(() => null),
     problemChecks().catch((e) => [{ id: 'problems', label: 'Problem checks', status: 'fail' as const, count: 0, detail: e instanceof Error ? e.message : 'failed' }]),
     databaseChecks().catch((e) => [{ id: 'db', group: 'Database', label: 'Database connection', status: 'fail' as const, detail: e instanceof Error ? e.message.slice(0, 200) : 'failed', fix: 'Check DATABASE_URL on the server.' }]),
     aiEngineStatus().catch(() => null),
+    getSetting('seller').catch(() => undefined),
   ]);
-  const requirements = [...db, ...configChecks()];
+  const requirements = [...db, ...configChecks(process.env, seller)];
   return json({ summary, problems, requirements, ai, runtime: runtimeInfo(),
     status: { requirements: overall(requirements), problems: overall(problems), errors: (summary?.openErrors ?? 0) > 0 ? 'warn' : 'ok' } });
 });

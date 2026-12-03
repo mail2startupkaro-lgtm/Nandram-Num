@@ -7,7 +7,7 @@ import { rateLimit, tooMany } from '@/lib/server/rate-limit';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/** Submit a limited personal question answered by Acharya Prashant (strictly gated by active member subscription & quota). */
+/** Submit a limited personal question answered by Acharya Nandram (strictly gated by active member subscription & quota). */
 export const POST = withUser(async (req, user) => {
   const rl = rateLimit(`member-q:${user.id}`, 20, 15 * 60_000);
   if (!rl.ok) return tooMany(rl.retryAfter);

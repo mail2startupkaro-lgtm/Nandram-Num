@@ -9,7 +9,7 @@ describe('Member-Wise Annual Numerology Care', () => {
   it('defines MEMBER_ANNUAL plan cleanly with 365-day cycle and 12-question limit', () => {
     expect(isMemberPlanCode(MEMBER_ANNUAL_CODE)).toBe(true);
     expect(isMemberPlanCode('SINGLE')).toBe(false);
-    expect(MEMBER_EXPERT_NAME).toBe('Acharya Prashant');
+    expect(MEMBER_EXPERT_NAME).toBe('Acharya Nandram');
 
     const plan = DEFAULT_PLANS.find((p) => p.code === MEMBER_ANNUAL_CODE)!;
     expect(plan).toBeDefined();

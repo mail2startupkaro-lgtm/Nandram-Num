@@ -11,7 +11,7 @@ import { json, readJson } from '@/lib/server/http';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/** Admin / Acharya Prashant workspace: list all member annual subscriptions & client questions. */
+/** Admin / Acharya Nandram workspace: list all member annual subscriptions & client questions. */
 export const GET = withAdmin(async () => json(await listAdminMemberCare()));
 
 const AnswerBody = z.object({

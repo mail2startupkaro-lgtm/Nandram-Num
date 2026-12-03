@@ -114,6 +114,13 @@ describe('website errors', () => {
     expect(by('app-url').status).toBe('ok'); expect(by('payments').status).toBe('ok'); expect(by('email').status).toBe('fail'); expect(by('sms').status).toBe('ok');
     expect(JSON.stringify(c)).not.toContain('SECRET123');
     expect(configChecks({ NODE_ENV: 'production', ALLOW_MOCK_PAYMENTS: '1' }).find((x) => x.id === 'payments')!.status).toBe('fail');
+    // dev shortcuts: false/off strings do not trigger, and production mode marks them ok/ignored rather than failing
+    expect(configChecks({ NODE_ENV: 'production', AUTH_DEV_BYPASS_EMAIL: 'false', AUTH_DEV_SHOW_OTP: '0' }).find((x) => x.id === 'dev-auth')).toBeUndefined();
+    expect(configChecks({ NODE_ENV: 'production', AUTH_DEV_BYPASS_EMAIL: 'dev@example.com' }).find((x) => x.id === 'dev-auth')!.status).toBe('ok');
+    // invoice check: GSTIN is strictly optional and Admin → Invoice settings satisfy it cleanly
+    const invFromDb = configChecks({ NODE_ENV: 'production' }, { legalName: 'Nandram Consultations', address: 'Jaipur, RJ', gstin: '' }).find((x) => x.id === 'invoice')!;
+    expect(invFromDb.status).toBe('ok');
+    expect(invFromDb.detail).toContain('optional');
     expect(overall([{ status: 'ok' }, { status: 'warn' }])).toBe('warn');
   });
 });

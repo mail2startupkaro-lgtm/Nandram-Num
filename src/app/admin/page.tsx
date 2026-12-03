@@ -76,7 +76,7 @@ const ADMIN_SECTIONS = [
       { id: 'queue', label: 'Automated report queue', icon: ListChecks },
     ] },
     { label: 'Client Relations', tabs: [
-      { id: 'membercare', label: 'Acharya Prashant Q&A', icon: MessageSquareQuote },
+      { id: 'membercare', label: 'Acharya Nandram Q&A', icon: MessageSquareQuote },
       { id: 'messages', label: 'Messages', icon: Inbox },
       { id: 'crm', label: 'CRM & leads', icon: Contact2 },
     ] },
@@ -746,10 +746,11 @@ function SellerTab() {
   const { wrap, node } = useMsg();
   if (!s) return <div className="h-40 animate-pulse rounded-lg bg-muted" />;
   const v = s.seller;
-  const fields: [string, string][] = [['legalName', 'Legal business name'], ['gstin', 'GSTIN'], ['address', 'Registered address'], ['state', 'State'], ['stateCode', 'State code (2 digits)'], ['sac', 'SAC code (confirm with your CA)'], ['email', 'Billing email'], ['phone', 'Phone'], ['invoicePrefix', 'Invoice prefix']];
+  const fields: [string, string][] = [['legalName', 'Legal business name'], ['gstin', 'GSTIN (optional)'], ['address', 'Registered address'], ['state', 'State'], ['stateCode', 'State code (2 digits)'], ['sac', 'SAC code (optional, confirm with your CA)'], ['email', 'Billing email'], ['phone', 'Phone'], ['invoicePrefix', 'Invoice prefix']];
   return (
-    <Card title="Invoice / GST settings">
-      <div className="grid gap-3 md:grid-cols-2">{fields.map(([k, label]) => <Field key={k} label={label}><Input value={v[k] ?? ''} onChange={(e) => setS({ ...s, seller: { ...v, [k]: e.target.value } })} /></Field>)}</div>
+    <Card title="Invoice settings (GSTIN optional)">
+      <p className="mb-3 text-xs text-muted-foreground">Leave GSTIN blank if not GST-registered — client receipts &amp; invoices still generate cleanly without GSTIN.</p>
+      <div className="grid gap-3 md:grid-cols-2">{fields.map(([k, label]) => <Field key={k} label={label}><Input value={v[k] ?? ''} onChange={(e) => setS({ ...s, seller: { ...v, [k]: e.target.value } })} placeholder={k === 'gstin' ? 'Optional – leave blank if not GST registered' : undefined} /></Field>)}</div>
       <Button className="mt-4" onClick={() => wrap(() => api('/api/admin/settings', { method: 'PUT', json: { key: 'seller', value: v } }))}><Save /> Save</Button>
       <div className="mt-2">{node}</div>
     </Card>

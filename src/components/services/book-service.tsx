@@ -34,6 +34,7 @@ export function BookService({ svc, className }: { svc: PublicService; className?
   }, []);
   const t = T[lang];
   if (!svc.payable) return <Link href={`/contact?topic=service`} className={buttonVariants({ variant: 'outline', className })}><MessageCircle className="h-4 w-4" />{t.enquire}</Link>;
+  if (svc.code === 'SVC_SANKALP_365') return <Link href={`/annual-numerology-package${forId ? `?profileId=${encodeURIComponent(forId)}` : ''}`} className={buttonVariants({ variant: 'gold', className })}><Sparkles className="h-4 w-4" />{t.book}</Link>;
   return <Link href={`/reading?type=${encodeURIComponent(svc.code)}${forId ? `&for=${encodeURIComponent(forId)}` : ''}`} className={buttonVariants({ variant: 'gold', className })}><Sparkles className="h-4 w-4" />{t.book}</Link>;
 }
 

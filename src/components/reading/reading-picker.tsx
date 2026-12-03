@@ -130,7 +130,7 @@ export function ReadingPicker({
           );
         })()}
         {list === null && Array.from({ length: 5 }, (_, i) => <div key={i} className="h-64 animate-pulse rounded-xl bg-muted/40" />)}
-        {list?.map((s, i) => {
+        {list?.filter((s) => s.code !== 'SVC_SANKALP_365').map((s, i) => {
           const Icon = SERVICE_ICON[s.code] ?? Sparkles;
           const p = priceOf(s, usd);
           const text = s[lang];

@@ -124,7 +124,7 @@ export function FamilyPanel({ mode = 'browse' }: { mode?: 'browse' | 'checkout' 
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold/30 bg-gold/5 px-3.5 py-2.5 text-xs">
           <span>
             <strong className="text-gold">{hi ? 'संकल्प 365 (वार्षिक पैकेज):' : 'Sankalp 365 Annual Suite:'}</strong>{' '}
-            {hi ? `365-दिन शुभ-अशुभ कैलेंडर, कार्य शुभारंभ, मेनिफेस्टेशन, रिमाइंडर व पर्सनल असिस्टेंट + आचार्य प्रशांत से ${plan.questionLimit} प्रश्न`
+            {hi ? `365-दिन शुभ-अशुभ कैलेंडर, कार्य शुभारंभ, मेनिफेस्टेशन, रिमाइंडर व पर्सनल असिस्टेंट + आचार्य नंदराम से ${plan.questionLimit} प्रश्न`
               : `365-Day Good/Bad Calendar, Work Start Planner, Manifestation, Reminders & Automated Assistant + ${plan.questionLimit} Expert Q&As`}
           </span>
           <span className="font-semibold text-gold">

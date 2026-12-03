@@ -2,7 +2,7 @@
 
 export const MEMBER_ANNUAL_CODE = 'MEMBER_ANNUAL' as const;
 export const DEFAULT_MEMBER_QUESTION_LIMIT = 12;
-export const MEMBER_EXPERT_NAME = 'Acharya Prashant' as const;
+export const MEMBER_EXPERT_NAME = 'Acharya Nandram' as const;
 export const ANNUAL_BRAND_NAME = { en: 'Sankalp 365', hi: 'संकल्प 365' } as const;
 export const ANNUAL_BRAND_SUB = { en: 'Annual Numerology Suite', hi: 'वार्षिक अंकज्योतिष पैकेज' } as const;
 

@@ -80,16 +80,16 @@ const MODULES = [
   },
   {
     icon: MessageSquare,
-    en: ['Personal Q&A with Acharya Prashant', 'Send up to 12 deep questions directly to Acharya Prashant alongside your unlimited automated assistant.'],
-    hi: ['आचार्य प्रशांत से व्यक्तिगत प्रश्न-उत्तर', 'स्वचालित सहायक के साथ सीधे आचार्य प्रशांत से अधिकतम 12 व्यक्तिगत प्रश्न पूछने की सुविधा।'],
+    en: ['Personal Q&A with Acharya Nandram', 'Send up to 12 deep questions directly to Acharya Nandram alongside your unlimited automated assistant.'],
+    hi: ['आचार्य नंदराम से व्यक्तिगत प्रश्न-उत्तर', 'स्वचालित सहायक के साथ सीधे आचार्य नंदराम से अधिकतम 12 व्यक्तिगत प्रश्न पूछने की सुविधा।'],
   },
 ];
 
 const STEPS = [
   { icon: Users, en: ['Add a Member Profile', 'Add yourself or any family member with Name, Date of Birth & Gender (for Kua Vastu directions).'], hi: ['सदस्य प्रोफ़ाइल जोड़ें', 'अपना या परिवार के किसी सदस्य का नाम, जन्म तिथि व लिंग (कुआ दिशा हेतु) जोड़ें।'] },
-  { icon: LockKeyhole, en: ['Activate 365-Day Pass', 'Pay securely once a year via UPI, Card, NetBanking or International Card ($ USD) with GST invoice receipt.'], hi: ['365-दिन पास सक्रिय करें', 'UPI, कार्ड, नेटबैंकिंग या अंतरराष्ट्रीय कार्ड द्वारा सुरक्षित भुगतान करें और तुरंत GST इनवॉइस पाएँ।'] },
+  { icon: LockKeyhole, en: ['Activate 365-Day Pass', 'Pay securely once a year via UPI, Card, NetBanking or International Card ($ USD) with invoice receipt.'], hi: ['365-दिन पास सक्रिय करें', 'UPI, कार्ड, नेटबैंकिंग या अंतरराष्ट्रीय कार्ड द्वारा सुरक्षित भुगतान करें और तुरंत इनवॉइस पाएँ।'] },
   { icon: CalendarDays, en: ['Open Calendar & Sync Alerts', 'Explore Good & Caution days for every month and sync 60-day automated reminders straight to your phone calendar.'], hi: ['कैलेंडर देखें व अलर्ट जोड़ें', 'हर माह के शुभ व सावधानी दिन देखें और 60 दिनों के रिमाइंडर अपने फोन कैलेंडर में जोड़ें।'] },
-  { icon: Bot, en: ['Use Assistant & Ask Expert', 'Check any future date or Work Start instantly anytime, plus send limited questions directly to Acharya Prashant.'], hi: ['सहायक व विशेषज्ञ का उपयोग करें', 'कभी भी किसी भी तिथि या कार्य शुभारंभ की जाँच करें और आचार्य प्रशांत से अपने प्रश्न पूछें।'] },
+  { icon: Bot, en: ['Use Assistant & Ask Expert', 'Check any future date or Work Start instantly anytime, plus send limited questions directly to Acharya Nandram.'], hi: ['सहायक व विशेषज्ञ का उपयोग करें', 'कभी भी किसी भी तिथि या कार्य शुभारंभ की जाँच करें और आचार्य नंदराम से अपने प्रश्न पूछें।'] },
 ];
 
 const FAQS: { en: [string, string]; hi: [string, string] }[] = [
@@ -106,8 +106,8 @@ const FAQS: { en: [string, string]; hi: [string, string] }[] = [
     hi: ['रिमाइंडर कैसे काम करते हैं?', 'हब में आज की स्थिति, आगामी श्रेष्ठ शुभारंभ तिथियाँ, सावधानी दिवस, साप्ताहिक उपाय दिवस और माह परिवर्तन स्वतः दिखते हैं। एक क्लिक में .ics फ़ाइल डाउनलोड कर Google/Apple कैलेंडर में सुबह 8 बजे के रिमाइंडर जोड़ सकते हैं।'],
   },
   {
-    en: ['What is the difference between Personal Assistant and Ask Acharya Prashant?', 'The Rules-Based Personal Assistant answers unlimited questions instantaneously 24×7 using your live numerology rules (date checks, work start timing, manifestation, remedies). Ask Acharya Prashant lets you send up to 12 deeper human-reviewed questions per year.'],
-    hi: ['पर्सनल असिस्टेंट और आचार्य प्रशांत से पूछने में क्या अंतर है?', 'नियम-आधारित पर्सनल असिस्टेंट 24×7 असीमित प्रश्नों के त्वरित उत्तर देता है (तिथि जाँच, कार्य शुभारंभ, मेनिफेस्टेशन, उपाय)। वहीं आचार्य प्रशांत टैब से आप प्रति वर्ष 12 गहन व्यक्तिगत प्रश्न सीधे विशेषज्ञ को भेज सकते हैं।'],
+    en: ['What is the difference between Personal Assistant and Ask Acharya Nandram?', 'The Rules-Based Personal Assistant answers unlimited questions instantaneously 24×7 using your live numerology rules (date checks, work start timing, manifestation, remedies). Ask Acharya Nandram lets you send up to 12 deeper human-reviewed questions per year.'],
+    hi: ['पर्सनल असिस्टेंट और आचार्य नंदराम से पूछने में क्या अंतर है?', 'नियम-आधारित पर्सनल असिस्टेंट 24×7 असीमित प्रश्नों के त्वरित उत्तर देता है (तिथि जाँच, कार्य शुभारंभ, मेनिफेस्टेशन, उपाय)। वहीं आचार्य नंदराम टैब से आप प्रति वर्ष 12 गहन व्यक्तिगत प्रश्न सीधे विशेषज्ञ को भेज सकते हैं।'],
   },
 ];
 

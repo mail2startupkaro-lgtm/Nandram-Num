@@ -45,20 +45,21 @@ export async function ensureMemberCareTables(db: Db = getDb()) {
       topic varchar(40) DEFAULT 'general' NOT NULL,
       question text NOT NULL,
       answer text,
-      answered_by text DEFAULT 'Acharya Prashant' NOT NULL,
+      answered_by text DEFAULT 'Acharya Nandram' NOT NULL,
       answered_at timestamp with time zone,
       status varchar(20) DEFAULT 'pending' NOT NULL,
       created_at timestamp with time zone DEFAULT now() NOT NULL,
       updated_at timestamp with time zone DEFAULT now() NOT NULL
     )
   `);
+  await db.execute(sql`UPDATE member_questions SET answered_by = 'Acharya Nandram' WHERE answered_by = 'Acharya Prashant'`);
   await db.execute(sql`CREATE INDEX IF NOT EXISTS member_questions_profile_idx ON member_questions USING btree (profile_id, created_at)`);
   await db.execute(sql`CREATE INDEX IF NOT EXISTS member_questions_status_idx ON member_questions USING btree (status, created_at)`);
   // Seed MEMBER_ANNUAL plan safely even if DB already had earlier default plans.
   await db.insert(plans).values({
     code: MEMBER_ANNUAL_CODE,
-    name: 'Member Annual Numerology Care',
-    description: 'Member-wise 1-year subscription: Work Start Muhurta Planner, Monthly & Personal Year Guidance, Lucky Remedies, Kua Vastu & 12 personal Q&A answered by Acharya Prashant.',
+    name: 'Sankalp 365 — Annual Numerology Suite',
+    description: 'Member-wise 1-year subscription: Work Start Muhurta Planner, Monthly & Personal Year Guidance, Lucky Remedies, Kua Vastu & 12 personal Q&A answered by Acharya Nandram.',
     pricePaise: 99_900,
     intervalDays: 365,
     credits: 0,
@@ -232,7 +233,7 @@ export async function getMemberCareHub(userId: string, profileId: string, db: Db
   };
 }
 
-/** Submits a limited question for Acharya Prashant under an active member subscription (atomic quota check). */
+/** Submits a limited question for Acharya Nandram under an active member subscription (atomic quota check). */
 export async function askMemberQuestion(params: {
   userId: string;
   profileId: string;

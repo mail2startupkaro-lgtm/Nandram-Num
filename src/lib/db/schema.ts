@@ -588,7 +588,7 @@ export const memberSubscriptions = pgTable('member_subscriptions', {
 }, (t) => ({ userIdx: index('member_subs_user_idx').on(t.userId, t.endsAt) }));
 export type MemberSubscription = typeof memberSubscriptions.$inferSelect;
 
-/** Limited Q&A submitted by subscribed members and personally answered by Acharya Prashant. */
+/** Limited Q&A submitted by subscribed members and personally answered by Acharya Nandram. */
 export const memberQuestions = pgTable('member_questions', {
   id: id(),
   subscriptionId: text('subscription_id').notNull().references(() => memberSubscriptions.id, { onDelete: 'cascade' }),
@@ -598,7 +598,7 @@ export const memberQuestions = pgTable('member_questions', {
   topic: varchar('topic', { length: 40 }).notNull().default('general'),
   question: text('question').notNull(),
   answer: text('answer'),
-  answeredBy: text('answered_by').notNull().default('Acharya Prashant'),
+  answeredBy: text('answered_by').notNull().default('Acharya Nandram'),
   answeredAt: timestamp('answered_at', { withTimezone: true }),
   status: varchar('status', { length: 20 }).notNull().default('pending'),
   createdAt: created(),
