@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Award, BadgeCheck, Briefcase, Calculator, CalendarDays, CheckCircle, ChevronLeft, ChevronRight, Heart, MapPin, Orbit, ScrollText, Smartphone, Sparkles, Star, Type } from 'lucide-react';
+import { Award, BadgeCheck, Briefcase, Calculator, CalendarDays, CheckCircle, ChevronLeft, ChevronRight, Heart, Orbit, ScrollText, Smartphone, Sparkles, Star, Type } from 'lucide-react';
 import { SERVICE_PAGES } from '@/lib/service-pages';
 import { api } from '@/lib/client/api';
 import { useDisplayCurrency } from '@/lib/client/currency';
@@ -22,7 +22,6 @@ const ORB: Record<number, string> = { 1: '#ffb347', 2: '#dfe7ff', 3: '#f6d365', 
 
 const C = {
   en: {
-    eyebrow: 'Vedic · Chaldean · Lo Shu',
     h1a: 'Online Numerology Reading –', h1b: 'every number carries a divine message',
     sub: 'Discover what your date of birth, name and mobile number reveal about your',
     words: ['career', 'relationships', 'wealth', 'health habits', 'life purpose'],
@@ -46,15 +45,19 @@ const C = {
     stats: [['18', 'report sections'], ['6', 'reading modules'], ['3', 'languages'], ['4', 'report themes']],
     faqK: 'Questions', faqH: 'Frequently asked',
     faq: [
-      ['What is the difference between Moolank and Bhagyank?', 'Moolank (driver number) comes from your day of birth and describes your nature. Bhagyank (conductor or destiny number) comes from your full date of birth and describes the direction of your life.'],
-      ['Is my Aadhaar number safe?', 'The Aadhaar reading is optional and needs your consent. It is calculated in memory and never saved; only the last four digits are kept, shown as XXXX-XXXX-1234.'],
-      ['Can I get the report in Hindi?', 'Yes. Reports are available in English, Hindi and Hinglish.'],
-      ['Should I change my name based on numerology?', 'Name suggestions are guidance only. Any legal name change is your personal decision.'],
+      ['What is the difference between Moolank and Bhagyank?', 'Moolank (driver number) comes from your day of birth and describes your inner nature and strengths. Bhagyank (conductor or destiny number) comes from your full date of birth and reveals the overall direction, opportunities and purpose of your life.'],
+      ['What is included in a Complete Life Numerology Report?', 'Your PDF report covers Moolank, Bhagyank, Kua number & lucky directions, Lo Shu Grid & Raj Yog analysis, Chaldean & Pythagorean name harmony, mobile number vibration, Destiny Matrix, current Personal Year + next 3-year timing, career/marriage insights, answers to your personal questions, and zero-cost daily remedies.'],
+      ['How are Personal Questions Answered prepared?', 'Each question you submit is read directly against your birth chart — checking your Moolank–Bhagyank planetary harmony, missing Lo Shu numbers, Kua directions and upcoming Personal Year & Month windows — to provide realistic timing and practical guidance.'],
+      ['What is Sankalp 365 (Annual Numerology Suite)?', 'Sankalp 365 is our member-wise 1-year suite providing a personalised 365-day Good & Caution calendar, Best Work Start Muhurta planner, 24×7 Rules-Based Personal Numerology Assistant, Manifestation Guide, .ics phone calendar alerts, and 12 personal questions answered by Acharya Nandram.'],
+      ['How long does report delivery take?', 'Automated reports are generated quickly, and Acharya Nandram’s personally reviewed service reports are delivered to your email and Telegram within 3 hours (and also saved in your My Reports dashboard).'],
+      ['Can I get my report in Hindi or Hinglish?', 'Yes. Every report can be generated in English, Hindi (Devanagari), or Hinglish — you can select your preferred language before checkout or while ordering.'],
+      ['Should I change my legal name or just my everyday spelling?', 'In most cases you do not need a legal gazette name change. Using the harmonised spelling consistently on signatures, visiting cards, social profiles, email and business branding brings alignment cleanly.'],
+      ['Is my date of birth, mobile or Aadhaar data safe?', 'Yes. All personal details are stored encrypted and never shared or sold. The Aadhaar check is completely optional with your explicit consent — processed in memory and only the last four digits (XXXX-XXXX-1234) are shown.'],
+      ['Can clients outside India pay and order reports?', 'Yes. Clients outside India see pricing in US Dollars ($ USD) and can pay via international cards, receiving full digital reports and Sankalp 365 access anywhere in the world.'],
     ],
     bandH: 'Your numbers are waiting', bandP: 'It takes less than a minute to begin.', bandC: 'Begin my free reading',
   },
   hi: {
-    eyebrow: 'वैदिक · कैल्डियन · लो शू',
     h1a: 'ऑनलाइन अंक ज्योतिष – हर अंक में छिपा है', h1b: 'आपका भाग्य',
     sub: 'जानिए आपकी जन्म तिथि, नाम और मोबाइल नंबर क्या बताते हैं आपके',
     words: ['करियर', 'रिश्तों', 'धन', 'स्वास्थ्य', 'जीवन उद्देश्य'],
@@ -78,10 +81,15 @@ const C = {
     stats: [['18', 'रिपोर्ट खंड'], ['6', 'रीडिंग मॉड्यूल'], ['3', 'भाषाएँ'], ['4', 'रिपोर्ट थीम']],
     faqK: 'प्रश्न', faqH: 'अक्सर पूछे जाने वाले प्रश्न',
     faq: [
-      ['मूलांक और भाग्यांक में क्या अंतर है?', 'मूलांक जन्म के दिन से निकलता है और स्वभाव बताता है। भाग्यांक पूरी जन्म तिथि से निकलता है और जीवन की दिशा बताता है।'],
-      ['क्या मेरा आधार नंबर सुरक्षित है?', 'आधार रीडिंग वैकल्पिक है और सहमति से होती है। पूरा नंबर कभी सेव नहीं होता; केवल अंतिम चार अंक XXXX-XXXX-1234 के रूप में रहते हैं।'],
-      ['क्या रिपोर्ट हिंदी में मिल सकती है?', 'हाँ। रिपोर्ट अंग्रेज़ी, हिंदी और हिंग्लिश – तीनों भाषाओं में उपलब्ध है।'],
-      ['क्या अंक ज्योतिष के आधार पर नाम बदलना चाहिए?', 'नाम सुझाव केवल मार्गदर्शन हैं। कानूनी नाम परिवर्तन आपका व्यक्तिगत निर्णय है।'],
+      ['मूलांक और भाग्यांक में क्या अंतर है?', 'मूलांक आपके जन्म के दिन से निकलता है और आपके स्वभाव व मूल ऊर्जा को दर्शाता है। भाग्यांक पूरी जन्म तिथि के योग से बनता है और जीवन की समग्र दिशा, करियर और भाग्य मार्ग बताता है।'],
+      ['संपूर्ण जीवन अंक ज्योतिष रिपोर्ट में क्या-क्या मिलता है?', 'रिपोर्ट PDF में मूलांक, भाग्यांक, कुआ अंक व शुभ दिशाएँ, लो शू ग्रिड व राज योग, कैल्डियन व पाइथागोरस नाम विश्लेषण, मोबाइल नंबर जांच, डेस्टिनी मैट्रिक्स, वर्तमान व्यक्तिगत वर्ष + 3 वर्षों का पूर्वानुमान, करियर-विवाह मार्गदर्शन, आपके व्यक्तिगत प्रश्नों के उत्तर और बिना महँगे रत्नों वाले सरल उपाय शामिल होते हैं।'],
+      ['रिपोर्ट में व्यक्तिगत प्रश्नों के उत्तर कैसे तैयार होते हैं?', 'आपका हर प्रश्न आपके मूलांक-भाग्यांक ग्रह तालमेल, लो शू ग्रिड के अनुपस्थित अंक, कुआ दिशा और आने वाले व्यक्तिगत वर्ष व माह चक्र के आधार पर जाँचकर व्यावहारिक और यथार्थवादी सुझावों के साथ उत्तरित किया जाता है।'],
+      ['संकल्प 365 (वार्षिक अंकज्योतिष पैकेज) क्या है?', 'संकल्प 365 प्रति सदस्य 1 वर्ष का पूर्ण पैकेज है जिसमें व्यक्तिगत 365-दिन शुभ व सावधानी कैलेंडर, कार्य शुभारंभ मुहूर्त प्लानर, 24×7 नियम-आधारित पर्सनल असिस्टेंट, मेनिफेस्टेशन गाइड, .ics फोन रिमाइंडर और आचार्य नंदराम से 12 व्यक्तिगत प्रश्न-उत्तर मिलते हैं।'],
+      ['रिपोर्ट कितने समय में मिल जाती है?', 'आचार्य नंदराम की सेवा रिपोर्ट्स 3 घंटे के भीतर आपके ईमेल और Telegram पर भेज दी जाती हैं और आपके My Reports डैशबोर्ड में भी उपलब्ध रहती हैं।'],
+      ['क्या रिपोर्ट हिंदी या हिंग्लिश में मिल सकती है?', 'हाँ। रिपोर्ट अंग्रेज़ी, शुद्ध हिंदी (देवनागरी) और हिंग्लिश – तीनों भाषाओं में उपलब्ध है।'],
+      ['क्या नाम सुधार के लिए क़ानूनी रूप से नाम बदलना ज़रूरी है?', 'अधिकतर मामलों में क़ानूनी बदलाव ज़रूरी नहीं होता। हस्ताक्षर, विज़िटिंग कार्ड, ईमेल, व्यवसाय और सोशल मीडिया पर सुधारी हुई वर्तनी का नियमित उपयोग ही पर्याप्त रहता है।'],
+      ['क्या मेरी जन्म तिथि, मोबाइल और आधार जानकारी सुरक्षित है?', 'हाँ। आपका पूरा डेटा एन्क्रिप्टेड रहता है और कभी साझा नहीं किया जाता। आधार जाँच पूरी तरह वैकल्पिक और आपकी सहमति से होती है – पूरा नंबर कभी सेव नहीं होता, केवल अंतिम 4 अंक (XXXX-XXXX-1234) दिखते हैं।'],
+      ['क्या भारत के बाहर रहने वाले ग्राहक भी सेवा ले सकते हैं?', 'हाँ। विदेश में रहने वाले क्लाइंट्स $ USD में भुगतान कर सकते हैं और अपनी सभी रिपोर्ट व संकल्प 365 पैकेज ऑनलाइन प्राप्त कर सकते हैं।'],
     ],
     bandH: 'आपके अंक आपका इंतज़ार कर रहे हैं', bandP: 'शुरू करने में एक मिनट से भी कम लगता है।', bandC: 'मुफ़्त रीडिंग शुरू करें',
   },
@@ -117,8 +125,8 @@ function Typer({ words }: { words: string[] }) {
   return <span className="cz-caret font-cinzel text-gold">{txt}</span>;
 }
 
-const EXPLORE_ICONS = [Sparkles, Orbit, Calculator, MapPin];
-const EXPLORE_MARKS = ['111', '1–9', '∑', '500+'];
+const EXPLORE_ICONS = [Sparkles, Orbit, Award, Calculator];
+const EXPLORE_MARKS = ['111', 'M 1–9', 'B 1–9', '∑'];
 
 function Counter({ to }: { to: number }) {
   const ref = React.useRef<HTMLSpanElement>(null);
@@ -334,7 +342,6 @@ export function HomeClient() {
                 </div>
               </Link>
             </Reveal>
-            <Reveal delay={0.05}><span className="mb-6 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/5 px-4 py-1.5 text-xs uppercase tracking-[0.24em] text-gold cz-track"><i className="cz-eyebrow-dot" />{c.eyebrow}</span></Reveal>
             <Reveal delay={0.1}>
               <h1 className="font-cinzel text-[34px] font-bold leading-[1.15] sm:text-5xl xl:text-[56px]">{c.h1a}<br className="hidden sm:block" /> <span className="cz-shine">{c.h1b}</span></h1>
             </Reveal>
@@ -381,14 +388,14 @@ export function HomeClient() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {(lang === 'hi' ? [
             ['/angel-numbers', 'एंजेल नंबर का अर्थ', '222, 777, 444, 1111 और 1,400+ नंबरों का अर्थ – प्रेम, करियर और ट्विन फ्लेम।'],
-            ['/mulank', 'मूलांक 1 से 9', 'जन्म तिथि से मूलांक, स्वभाव, ग्रह, शुभ दिन, रंग और उपाय।'],
+            ['/mulank', 'मूलांक 1 से 9', 'जन्म तिथि के दिन से मूलांक, स्वभाव, ग्रह, शुभ दिन, रंग और उपाय।'],
+            ['/bhagyank', 'भाग्यांक 1 से 9', 'पूरी जन्म तिथि से भाग्यांक, जीवन पथ, करियर, विवाह सामंजस्य और शुभ अंक।'],
             ['/calculators', 'मुफ़्त कैलकुलेटर', 'मूलांक, भाग्यांक, लो शू ग्रिड, नाम और मोबाइल नंबर कैलकुलेटर।'],
-            ['/blog', 'शहर अनुसार गाइड', 'मुंबई, दिल्ली, बेंगलुरु सहित 500+ शहरों के लिए अंक ज्योतिष गाइड।'],
           ] : [
             ['/angel-numbers', 'Angel number meanings', 'Meanings of 222, 777, 444, 1111 and 1,400+ numbers for love, career and twin flames.'],
-            ['/mulank', 'Mulank 1 to 9', 'Your root number from your date of birth: nature, planet, lucky days, colours and remedies.'],
+            ['/mulank', 'Mulank 1 to 9', 'Your root number from your day of birth: nature, planet, lucky days, colours and remedies.'],
+            ['/bhagyank', 'Bhagyank 1 to 9', 'Your destiny number from full birth date: life direction, career suitability, love harmony and lucky dates.'],
             ['/calculators', 'Free numerology calculators', 'Moolank, Bhagyank, Lo Shu grid, name, mobile number and Kua calculators.'],
-            ['/blog', 'Numerologist city guides', 'Online numerology guides for Mumbai, Delhi, Bengaluru and 500+ Indian cities.'],
           ]).map(([href, t, d], i) => {
             const Icon = EXPLORE_ICONS[i];
             return (
