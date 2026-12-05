@@ -90,3 +90,60 @@ describe('free-text matching from the booking form', () => {
     expect(r.unmatched).toEqual(['xyz widgets']);
   });
 });
+
+describe('business compatibility report HTML & realistic business Q&A', () => {
+  it('structures the report like other reports and shows only categories with score >= 80', async () => {
+    const { compatReportHtml } = await import('@/lib/report/print-html');
+    const a = run({ shortlist: ['cafe'] });
+    const ctx = { fullName: 'Rahul Verma', dobText: '1988-11-26', birthPlace: 'Delhi', mode: 'business or profession', capitalLabel: 'Medium', risk: 'medium', interests: [], language: 'en' as const };
+    const report = ruleReport(ctx, a);
+    const html = compatReportHtml('Rahul Verma', { data: a, report, source: 'rules', generatedAt: '2026-11-16T10:00:00.000Z' }, { by: 'Acharya Nandram', appendix: true, lang: 'en', meta: { dob: '26-11-1988', place: 'Delhi' } }, null, []);
+    expect(html).toContain('class="head"');
+    expect(html).toContain('<h2>1. ');
+    expect(html).toContain('Score 80+');
+    // Every score cell in the appendix table must be >= 80
+    const appMatch = html.match(/<table class="app">[\s\S]*?<\/table>/);
+    expect(appMatch).toBeTruthy();
+    const scores = [...appMatch![0].matchAll(/<b>(\d+)<\/b><\/td><\/tr>/g)].map((m) => Number(m[1]));
+    expect(scores.length).toBeGreaterThan(0);
+    expect(scores.every((s) => s >= 80)).toBe(true);
+    // Low-scoring categories from avoid list should not be rendered with their <80 scores
+    const lowest = a.avoid[0];
+    if (lowest && lowest.score < 80) {
+      expect(html).not.toContain(`${lowest.label} (${lowest.score})`);
+    }
+  });
+
+  it('gives realistic, practical answers to business questions in English and Hindi', async () => {
+    const { answerClientQuestions } = await import('@/lib/report/client-questions');
+    const qs = [
+      'Should I leave my job to start a café?',
+      'Should I take a business partner or work solo?',
+      'My current shop is facing slow sales and losses, what should I do?',
+    ].join('\n');
+    const en = await answerClientQuestions({
+      questions: qs,
+      name: 'Rahul Verma',
+      dob: '1988-11-26',
+      gender: 'male',
+      serviceCode: 'SVC_BUSINESS_COMPAT',
+      lang: 'en',
+      businessContext: { topMatches: [{ label: 'Digital marketing agency', score: 88 }], bestSectors: ['Technology & Media'] },
+    }, { useAi: false });
+    expect(en).toHaveLength(3);
+    expect(en[0].a).toMatch(/cash-flow|runway|margin/i);
+    expect(en[1].a).toMatch(/partnership deed|written roles|exit/i);
+    expect(en[2].a).toMatch(/unit economics|cash flow|credit terms/i);
+
+    const hi = await answerClientQuestions({
+      questions: 'क्या मुझे नौकरी छोड़कर व्यवसाय शुरू करना चाहिए?',
+      name: 'Rahul Verma',
+      dob: '1988-11-26',
+      gender: 'male',
+      serviceCode: 'SVC_BUSINESS_COMPAT',
+      lang: 'hi',
+    }, { useAi: false });
+    expect(hi).toHaveLength(1);
+    expect(hi[0].a).toMatch(/नकदी प्रवाह|पायलट|बफ़र/);
+  });
+});

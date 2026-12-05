@@ -6,7 +6,7 @@
  */
 import { MessageCircleQuestion } from 'lucide-react';
 import { api } from '@/lib/client/api';
-import type { QA } from '@/lib/report/client-questions';
+import type { BusinessQaContext, QA } from '@/lib/report/client-questions';
 
 export const orderQuestions = (d: Record<string, string | undefined> | undefined) => [d?.questions, d?.challenges].map((x) => x?.trim()).filter(Boolean).join('\n');
 
@@ -22,7 +22,7 @@ export function ClientQuestionsField({ value, onChange, id = 'client-questions' 
 }
 
 /** Answers for reports printed in the browser (Destiny Matrix, birth chart, Business reports). Never blocks printing. */
-export async function fetchAnswers(b: { questions: string; name?: string; dob: string; gender?: string; lang: 'en' | 'hi' }): Promise<QA[]> {
+export async function fetchAnswers(b: { questions: string; name?: string; dob: string; gender?: string; serviceCode?: string; lang: 'en' | 'hi'; businessContext?: BusinessQaContext }): Promise<QA[]> {
   if (!b.questions.trim() || !b.dob) return [];
   try { return (await api<{ qa: QA[] }>('/api/admin/client-questions', { method: 'POST', json: b })).qa; } catch { return []; }
 }

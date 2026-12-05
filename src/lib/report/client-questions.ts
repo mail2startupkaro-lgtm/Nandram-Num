@@ -16,6 +16,12 @@ import { checkNumbers, collectNumbers } from '@/lib/narrative/validate';
 
 export type QaLang = 'en' | 'hi';
 export interface QA { q: string; a: string }
+export interface BusinessQaContext {
+  businessName?: string | null;
+  topMatches?: { label: string; score: number }[];
+  bestSectors?: string[];
+  shortlisted?: { label: string; score: number; verdict: string }[];
+}
 export interface QuestionInput {
   questions?: string | null;
   challenges?: string | null;
@@ -28,6 +34,7 @@ export interface QuestionInput {
   mobile?: string | null;
   partnerName?: string | null;
   partnerDob?: string | null;
+  businessContext?: BusinessQaContext;
 }
 
 export const MAX_QUESTIONS = 6;
@@ -56,9 +63,9 @@ export type Topic =
 
 const TOPIC_WORDS: [Topic, RegExp][] = [
   ['marriage', /marri|wedding|shaadi|shadi|vivah|विवाह|शादी|rishta|रिश्ता|spouse|husband|wife|pati|patni|पति|पत्नी|divorce|talaq|तलाक/i],
+  ['business', /business|vyapar|vyavsay|व्यापार|व्यवसाय|dukan|दुकान|shop|startup|company|firm|partnership|co-?founder|sajhedar|साझेदार|brand|client|customer|dhandha|धंधा/i],
   ['love', /love|relationship|partner|boyfriend|girlfriend|breakup|pyar|प्यार|प्रेम|prem/i],
   ['children', /child|baby|pregnan|conceiv|santan|संतान|bachch|बच्च|beta|beti|बेटा|बेटी|son\b|daughter/i],
-  ['business', /business|vyapar|vyavsay|व्यापार|व्यवसाय|dukan|दुकान|shop|startup|company|firm|partnership|brand|client|customer|dhandha|धंधा/i],
   ['career', /job|career|naukri|नौकरी|promotion|transfer|interview|office|boss|salary|government job|sarkari|सरकारी|profession|work|काम|kaam/i],
   ['money', /money|paisa|पैसा|dhan|धन|loan|debt|karz|कर्ज़|कर्ज|finance|invest|saving|income|loss|nuksan|नुकसान|stock|share market|wealth/i],
   ['health', /health|sehat|सेहत|स्वास्थ्य|disease|illness|bimari|बीमारी|stress|anxiety|depress|sleep|neend|नींद|weight|pain|surgery|operation|doctor|mental peace|overthink/i],
@@ -72,22 +79,37 @@ const TOPIC_WORDS: [Topic, RegExp][] = [
   ['remedies', /gemstone|stone|ratna|रत्न|panna|neelam|pukhraj|moti|gomed|moonga|rudraksha|रुद्राक्ष|remedy|remedies|upay|उपाय|lucky colou?r|lucky number|lucky day/i],
 ];
 
-export function topicOf(q: string): Topic {
-  for (const [t, re] of TOPIC_WORDS) if (re.test(q)) return t;
-  return 'general';
+export function topicOf(q: string, serviceCode?: string): Topic {
+  for (const [t, re] of TOPIC_WORDS) if (re.test(q)) {
+    if (t === 'career' && serviceCode?.startsWith('SVC_BUSINESS') && /(?:leave|quit|chhod|start|open|शुरू|खोल)/i.test(q)) return 'business';
+    return t;
+  }
+  return serviceCode?.startsWith('SVC_BUSINESS') ? 'business' : 'general';
 }
 
 interface QuestionSignals {
   jobToBusiness: boolean;
   delay: boolean;
   debtOrLoss: boolean;
+  partnership: boolean;
+  expansion: boolean;
+  lossOrSlowdown: boolean;
+  fundingOrLoan: boolean;
+  nameOrBrand: boolean;
+  whichBusiness: boolean;
 }
 
 function detectSignals(q: string): QuestionSignals {
   return {
-    jobToBusiness: /(?:job|naukri|नौकरी).*(?:business|startup|vyapar|व्यापार)|(?:leave|quit|switch|chhod).*(?:business|startup|vyapar|व्यापार)/i.test(q),
+    jobToBusiness: /(?:job|naukri|नौकरी).*(?:business|startup|vyapar|व्यापार|own|start|open|शुरू|खोल)|(?:leave|quit|switch|chhod).*(?:business|startup|vyapar|व्यापार|own|start|open|शुरू|खोल)/i.test(q),
     delay: /delay|late|deri|देरी|kab|when|stuck|ruka|रुका|blocked/i.test(q),
     debtOrLoss: /loan|debt|karz|कर्ज़|कर्ज|loss|nuksan|नुकसान|emi|udhar|उधार/i.test(q),
+    partnership: /partner|co-?founder|sajhedar|hissedar|साझेदार|हिस्सेदार|पार्टनर/i.test(q),
+    expansion: /expand|expansion|scale|branch|franchise|grow|growth|बढ़ा|विस्तार|ब्रांच/i.test(q),
+    lossOrSlowdown: /loss|slow|down|stuck|decline|no sale|customer|client|sales|revenue|profit|nuksan|नुकसान|मंदी|ग्राहक|घाटा|बिक्री|मुनाफा/i.test(q),
+    fundingOrLoan: /loan|capital|invest|fund|credit|budget|पूँजी|पूंजी|निवेश|लोन|कर्ज़|कर्ज/i.test(q),
+    nameOrBrand: /business name|brand|shop name|company name|firm name|दुकान का नाम|कंपनी का नाम|ब्रांड/i.test(q),
+    whichBusiness: /which business|what business|suit|start.*business|new business|कौन[- ]सा व्यवसाय|कौन[- ]सा धंधा|क्या शुरू/i.test(q),
   };
 }
 
@@ -182,13 +204,15 @@ export interface QaFacts {
   nameSummary?: { chaldeanSingle: number; chaldeanCompound: number; score: number; needsCorrection: boolean };
   mobileSummary?: { masked: string; single: number; totalCompound: number; score: number; verdict: string };
   coupleSummary?: { partnerName: string; overall: number; partnerMoolank: number; partnerBhagyank: number };
+  businessContext?: BusinessQaContext;
+  serviceCode?: string;
   asOf?: string;
 }
 
 const firstWord = (s?: string | null) => (s ?? '').trim().split(/\s+/).filter(Boolean)[0] ?? '';
 
 /** The client's numbers the answers are built from (engine only). */
-export function questionFacts(i: Pick<QuestionInput, 'name' | 'dob' | 'gender' | 'asOf' | 'mobile' | 'partnerName' | 'partnerDob'>): QaFacts {
+export function questionFacts(i: Pick<QuestionInput, 'name' | 'dob' | 'gender' | 'asOf' | 'mobile' | 'partnerName' | 'partnerDob' | 'businessContext' | 'serviceCode'>): QaFacts {
   const g = i.gender === 'female' || i.gender === 'girl' ? 'female' : i.gender === 'other' ? 'other' : 'male';
   const rawName = (i.name ?? '').trim();
   const fullName = /[A-Za-z]{2}/.test(rawName) ? rawName : 'Client';
@@ -296,6 +320,8 @@ export function questionFacts(i: Pick<QuestionInput, 'name' | 'dob' | 'gender' |
         partnerBhagyank: r.results.couple.partnerB.bhagyank,
       },
     } : {}),
+    ...(i.businessContext ? { businessContext: i.businessContext } : {}),
+    ...(i.serviceCode ? { serviceCode: i.serviceCode } : {}),
   };
 }
 
@@ -363,17 +389,56 @@ function topicLensText(topic: Topic, sig: QuestionSignals, f: QaFacts, lang: QaL
 
     case 'career':
     case 'business': {
-      const fieldText = f.careers.slice(0, 4).map(T).join(', ');
+      const fieldText = f.businessContext?.bestSectors?.length
+        ? f.businessContext.bestSectors.slice(0, 3).join(', ')
+        : f.careers.slice(0, 4).map(T).join(', ');
+      const topBizText = f.businessContext?.topMatches?.length
+        ? f.businessContext.topMatches.slice(0, 3).map((x) => `${x.label} (${x.score}/100)`).join(', ')
+        : '';
+      const shortlistText = f.businessContext?.shortlisted?.length
+        ? f.businessContext.shortlisted.slice(0, 2).map((x) => `${x.label} (${x.score}/100 – ${x.verdict})`).join(', ')
+        : '';
+
       if (sig.jobToBusiness) {
         return hi
-          ? `नौकरी छोड़कर व्यवसाय में जाने के प्रश्न पर आपकी प्रकृति (${T(f.planet)} और ${T(f.bhagyankPlanet)}) के अनुसार ${fieldText} जैसे क्षेत्र अनुकूल हैं, पर एक साथ नौकरी छोड़ने के बजाय पहले आय का स्थिर आधार और साइड-प्लान तैयार करना अधिक समझदारी है।`
-          : `On moving from a job to business, fields aligned with ${f.planet} and ${f.bhagyankPlanet} (${fieldText}) suit you best — build a tested side-runway and 6 months of savings before stepping away from a fixed salary.`;
+          ? `नौकरी छोड़कर व्यवसाय शुरू करने का निर्णय भावना के बजाय नकदी प्रवाह (cash flow) पर आधारित होना चाहिए। आपकी प्रकृति (${T(f.planet)} और ${T(f.bhagyankPlanet)}) के लिए ${topBizText || fieldText} जैसे क्षेत्र अधिक व्यावहारिक हैं — पर तुरंत नौकरी छोड़ने के बजाय पहले 6 महीने का घर-खर्च व बिज़नेस बफ़र अलग रखें और साइड में कम लागत के पायलट से नियमित ग्राहक व मुनाफ़ा सिद्ध करें।`
+          : `Leaving a steady salary for business should be a cash-flow decision, not just an impulse. Your chart (${f.planet} and ${f.bhagyankPlanet}) aligns best with ${topBizText || fieldText} — before resigning, build a 6-month personal runway and validate paying customers on the side so your business covers basic fixed costs first.`;
       }
       if (topic === 'business') {
         const has5 = !missSet.has(5);
+        const gridNote = hi
+          ? (has5 ? 'आपके ग्रिड में अंक 5 (बुध) की उपस्थिति ग्राहकों से संवाद और बाज़ार समझने में मदद करती है।' : 'लो शू में अंक 5 (बुध) न होने के कारण उधारी, इन्वेंट्री और हर महीने के खर्च का लिखित हिसाब रखना अनिवार्य है, वरना मुनाफ़ा कागज़ पर रह जाता है।')
+          : (has5 ? 'Number 5 (Mercury) in your grid supports client communication and commercial adaptability.' : 'Because number 5 (Mercury) is missing in your grid, strict bookkeeping, written vendor/credit terms, and weekly cash-flow tracking are non-negotiable so profit does not leak into receivables.');
+
+        if (sig.partnership) {
+          const friendNums = f.lucky.numbers.filter((n) => n !== f.bhagyank).slice(0, 3).join(', ');
+          return hi
+            ? `साझेदारी में केवल भरोसे या संख्याओं पर निर्भर न रहें — लिखित पार्टनरशिप डीड, स्पष्ट कार्य-विभाजन (बिक्री बनाम संचालन) और बाहर निकलने की शर्तें पहले तय करें। अंकों की दृष्टि से ${friendNums || f.lucky.numbers.join(', ')} मूलांक/भाग्यांक वाले साझेदार बेहतर तालमेल बनाते हैं। ${gridNote}`
+            : `In any business partnership, clear written roles (sales vs operations), transparent accounting, and an exit clause matter as much as personal trust. Numerologically, partners with Moolank or Bhagyank ${friendNums || f.lucky.numbers.join(', ')} complement your rhythm best. ${gridNote}`;
+        }
+        if (sig.lossOrSlowdown) {
+          return hi
+            ? `व्यवसाय में मंदी या नुकसान के समय केवल उपाय बदलने से बिक्री नहीं बढ़ती — पहले यह जाँचें कि समस्या ग्राहक आने (marketing), कीमत/मार्जिन (pricing), या बार-बार खरीद न होने (repeat value) में से कहाँ है। ${gridNote}${f.mbRelation === 'enemy' ? ' मूलांक और भाग्यांक के खिंचाव के कारण एक साथ कई प्रयोग करने के बजाय एक मुख्य उत्पाद/सेवा पर ध्यान केंद्रित करना अधिक तेज़ी से स्थिरता लाता है।' : ''}`
+            : `When a business slows down or faces losses, numbers only show the pressure phase — real recovery comes from auditing unit economics: whether the bottleneck is lead flow, pricing/margins, credit stuck in the market, or customer retention. ${gridNote}${f.mbRelation === 'enemy' ? ' Because your Moolank and Bhagyank pull in different directions, cutting scattered side-offers and focusing on one core profitable line turns cash flow around faster.' : ''}`;
+        }
+        if (sig.fundingOrLoan) {
+          return hi
+            ? `व्यवसाय के लिए कर्ज़ या बड़ी पूँजी लगाने से पहले यह सुनिश्चित करें कि वर्तमान मॉडल बिना उधार के भी इकाई स्तर पर (unit economics) मुनाफ़े में है। ${missSet.has(4) || missSet.has(8) ? 'लो शू में अंक 4/8 की कमी बताती है कि ईएमआई का दबाव बढ़ने पर निर्णय प्रभावित हो सकते हैं — इसलिए पहले छोटी पूँजी से माँग जाँचें और केवल ज़रूरत पड़ने पर चरणबद्ध निवेश करें।' : 'आपके अंक चरणबद्ध और हिसाब-किताब वाले विस्तार का समर्थन करते हैं — एकमुश्त बड़ा लोन लेने के बजाय छोटे पायलट से रिटर्न सिद्ध करें।'}`
+            : `Before taking a loan or locking in heavy capital, prove that your business model is profitable at small scale without debt. ${missSet.has(4) || missSet.has(8) ? 'With 4 or 8 missing in your Lo Shu grid, heavy fixed EMIs can strain decisions early — test demand leanly and keep at least 4–6 months of working capital in reserve.' : 'Your numbers favour disciplined, staged capital deployment — scale investment only after repeat demand is proven.'}`;
+        }
+        if (sig.expansion) {
+          return hi
+            ? `व्यवसाय विस्तार (नई ब्रांच, उत्पाद या फ़्रैंचाइज़ी) तभी टिकाऊ होता है जब वर्तमान इकाई बिना आपकी रोज़मर्रा की मौजूदगी के भी मुनाफ़े में चल रही हो। ${gridNote} विस्तार के लिए अपनी मज़बूत श्रेणियों (${topBizText || fieldText}) के भीतर ही अगला कदम चुनना जोखिम कम रखता है।`
+            : `Expanding a business (new branch, product line, or franchise) only works when your existing unit runs profitably on systems rather than your daily firefighting. ${gridNote} Expanding within your strongest aligned areas (${topBizText || fieldText}) keeps execution risk low.`;
+        }
+        if (sig.nameOrBrand) {
+          return hi
+            ? `व्यवसाय या ब्रांड का नाम आपके भाग्यांक (${f.bhagyank}) और मूलांक (${f.moolank}) के मित्र अंक (${f.lucky.numbers.join(', ')}) पर होना शुभ माना जाता है — पर नाम केवल पहचान और आत्मविश्वास को सहारा देता है, असली ग्राहक गुणवत्ता, कीमत और सेवा से ही जुड़ते हैं।${f.businessContext?.businessName ? ` वर्तमान नाम "${f.businessContext.businessName}" के साथ भी उत्पाद-गुणवत्ता और साफ़ ब्रांडिंग मुख्य आधार रहेगी।` : ''}`
+            : `Aligning a business or brand name with numbers friendly to your Bhagyank (${f.bhagyank}) and Moolank (${f.moolank}) — such as ${f.lucky.numbers.join(', ')} — supports brand recall, though customers ultimately stay for product quality, pricing, and reliability.${f.businessContext?.businessName ? ` Alongside refining "${f.businessContext.businessName}" if needed, keep your market positioning clear and memorable.` : ''}`;
+        }
         return hi
-          ? `${has5 ? 'आपके ग्रिड में अंक 5 (बुध – व्यापार और संवाद) की उपस्थिति व्यापारिक सूझ-बूझ देती है।' : 'लो शू में अंक 5 (बुध – संतुलन और बाज़ार समझ) न होने से व्यवसाय में हिसाब, अनुबंध और कैश-फ्लो पर अतिरिक्त अनुशासन ज़रूरी है।'} आपके अंकों के अनुकूल क्षेत्र: ${fieldText}।`
-          : `${has5 ? 'Having number 5 (Mercury) present gives natural adaptability for clients and trade.' : 'Because number 5 (Mercury – commercial balance) is missing in your grid, written agreements and strict cash-flow tracking are essential.'} Strong sectors for your numbers include ${fieldText}.`;
+          ? `${shortlistText ? `आपके विचाराधीन व्यवसाय (${shortlistText}) के साथ-साथ ` : ''}आपके अंकों के लिए सबसे मज़बूत क्षेत्र ${fieldText} हैं${topBizText ? ` (शीर्ष 80+ मेल: ${topBizText})` : ''}। ${gridNote} वास्तविक सफलता के लिए वही क्षेत्र चुनें जहाँ आपकी पूँजी, स्थानीय बाज़ार की माँग और व्यावहारिक अनुभव तीनों मेल खाते हों।`
+          : `${shortlistText ? `Looking at your shortlist (${shortlistText}), ` : ''}your strongest numerological alignment lies in ${fieldText}${topBizText ? ` (top 80+ matches: ${topBizText})` : ''}. ${gridNote} In practice, the best choice is where this alignment overlaps with real local demand, your available capital, and domain experience you already understand.`;
       }
       return hi
         ? `करियर के संदर्भ में आपका मूलांक ${f.moolank} (${T(f.planet)}) और भाग्यांक ${f.bhagyank} (${T(f.bhagyankPlanet)}) आपको ${fieldText} जैसे क्षेत्रों में आगे बढ़ने की क्षमता देते हैं${missSet.has(1) ? ', बस अपनी उपलब्धियों को खुलकर सामने रखने और समय पर आवेदन करने की आदत बढ़ाएँ' : ''}।`
@@ -528,8 +593,14 @@ function guidanceParagraph(topic: Topic, sig: QuestionSignals, f: QaFacts, lang:
         break;
       case 'business':
         action = sig.jobToBusiness
-          ? `व्यावहारिक कदम: पहले छोटे पायलट या साइड प्रोजेक्ट के साथ ग्राहक और आमदनी सिद्ध करें; पंजीकरण या बड़े अनुबंध शुभ तिथियों (${dates}) पर करें और ${T(f.directions.success)} दिशा की ओर बैठकर काम करें।`
-          : `व्यावहारिक कदम: नए समझौते और लॉन्च अपनी शुभ तिथियों (${dates}) पर रखें, खर्च व हिसाब लिखित रखें और कार्यस्थल पर ${T(f.directions.success)} दिशा की ओर मुख करके बैठें।`;
+          ? `व्यावहारिक कदम: पहले छोटे पायलट से लगातार 3 महीने तक ग्राहक और मार्जिन सिद्ध करें, 6 महीने का निजी व बिज़नेस बफ़र अलग रखें, पंजीकरण शुभ तिथियों (${dates}) पर करें और ${T(f.directions.success)} दिशा की ओर मुख करके काम करें।`
+          : sig.partnership
+            ? `व्यावहारिक कदम: हिस्सेदारी, निर्णय-अधिकार, पूँजी और बाहर निकलने की शर्तें लिखित समझौते में तय करें; समझौते पर हस्ताक्षर शुभ तिथियों (${dates}) / दिन (${days}) पर करें।`
+            : sig.lossOrSlowdown
+              ? `व्यावहारिक कदम: निजी और व्यवसाय का खाता अलग करें, कम मार्जिन या उधार फँसाने वाले उत्पाद कम करें, और 90 दिनों का साप्ताहिक कैश-फ्लो ट्रैकर चलाएँ; महत्वपूर्ण मीटिंग ${T(f.directions.success)} दिशा में बैठकर करें।`
+              : sig.fundingOrLoan
+                ? `व्यावहारिक कदम: भारी ईएमआई से पहले छोटी पूँजी से बाज़ार की माँग परखें, कम से कम 4–6 महीने का वर्किंग कैपिटल बफ़र रखें और बड़े अनुबंध शुभ तिथियों (${dates}) पर करें।`
+                : `व्यावहारिक कदम: छोटे पायलट और लिखित बजट से शुरुआत करें, पहले 10 ग्राहकों से फीडबैक लेकर मॉडल सुधारें, लॉन्च व अनुबंध शुभ तिथियों (${dates}) पर रखें और ${T(f.directions.success)} दिशा की ओर मुख करके बैठें।`;
         break;
       case 'money':
         action = `व्यावहारिक कदम: पहले ऊँचे ब्याज वाला कर्ज़ या व्यर्थ खर्च कम करें, मासिक बचत की तारीख अपनी शुभ तिथि (${dates}) के अनुसार तय करें और बड़े निवेश से पहले योग्य वित्तीय सलाहकार की राय अवश्य लें।`;
@@ -563,8 +634,14 @@ function guidanceParagraph(topic: Topic, sig: QuestionSignals, f: QaFacts, lang:
         break;
       case 'business':
         action = sig.jobToBusiness
-          ? `Practical guidance: validate paying clients on the side before leaving steady employment, register agreements on your lucky dates (${dates}) and face ${f.directions.success} (your success direction) while working.`
-          : `Practical guidance: time launches and major contracts for your lucky dates (${dates}), keep clean weekly accounts and position your main desk facing ${f.directions.success}.`;
+          ? `Practical guidance: validate paying clients and real margins for at least 3 months on the side before quitting your job, keep a 6-month cash buffer, register agreements on your lucky dates (${dates}) and face ${f.directions.success} while working.`
+          : sig.partnership
+            ? `Practical guidance: put equity split, daily responsibilities, capital rules and exit terms into a signed partnership deed before investing; schedule formal signing on your lucky dates (${dates}) or days (${days}).`
+            : sig.lossOrSlowdown
+              ? `Practical guidance: separate personal and business bank accounts, tighten credit terms, drop low-margin lines that tie up cash, and track cash flow weekly; hold key client or strategy talks facing ${f.directions.success}.`
+              : sig.fundingOrLoan
+                ? `Practical guidance: prove demand with a lean pilot before taking fixed-EMI debt, keep 4–6 months of operating expenses in reserve, and time formal filings or launches for your lucky dates (${dates}).`
+                : `Practical guidance: start lean with a clear 90-day budget, test real customer willingness to pay before locking long leases, time major contracts for your lucky dates (${dates}) and face ${f.directions.success} at your main desk.`;
         break;
       case 'money':
         action = `Practical guidance: trim high-interest debt first, automate monthly savings right after payday on a lucky date (${dates}), and consult a qualified financial adviser before locking capital into long commitments.`;
@@ -590,6 +667,12 @@ function guidanceParagraph(topic: Topic, sig: QuestionSignals, f: QaFacts, lang:
   }
 
   if (isFirst) {
+    if (topic === 'business') {
+      const bizRemedy = hi
+        ? `सहायक संतुलन: महत्वपूर्ण शुरुआत ${days} को करें, कार्यस्थल/ब्रांडिंग में ${colours} रंगों का हल्का प्रयोग रखें${avoidDates ? ` और अंक ${avoidDates} वाली तारीखों पर बड़े वित्तीय अनुबंध टालें` : ''}।${missingTip ? ` ${missingTip}` : ''}`
+        : `Supporting alignment: anchor key launches on ${days}, use your supportive colours (${colours}) subtly in your workspace or branding${avoidDates ? `, and avoid signing major financial commitments on dates summing to ${avoidDates}` : ''}.${missingTip ? ` ${missingTip}` : ''}`;
+      return `${action}\n\n${bizRemedy}`;
+    }
     const remedyLine = hi
       ? `व्यक्तिगत उपाय: शुभ रंग ${colours} रखें, रोज़ "${T(f.mantra)}" का 108 बार स्मरण करें${f.daan.length ? ` और ${T(f.fastingDay)} को ${f.daan.map(T).join(', ')} का दान करें` : ''}।${avoidDates ? ` अंक ${avoidDates} वाली तारीखों पर बड़े निर्णय टालें।` : ''}${missingTip ? ` ${missingTip}` : ''}`
       : `Supporting remedies: wear or keep your lucky colours (${colours}), keep your lucky days (${days}) for fresh initiatives, chant "${f.mantra}" calmly${f.daan.length ? ` and donate ${f.daan.join(', ')} on ${f.fastingDay}s` : ''}.${avoidDates ? ` Avoid major commitments on dates summing to ${avoidDates}.` : ''}${missingTip ? ` ${missingTip}` : ''}`;
@@ -603,7 +686,7 @@ function guidanceParagraph(topic: Topic, sig: QuestionSignals, f: QaFacts, lang:
 export function ruleAnswer(q: string, f: QaFacts, lang: QaLang, opts: { first?: boolean } = {}): string {
   const hi = lang === 'hi';
   const T = (s: string) => tr(lang, s);
-  const topic = topicOf(q);
+  const topic = topicOf(q, f.serviceCode);
   const sig = detectSignals(q);
   const isFirst = opts.first !== false;
   const who = f.firstName ? (hi ? `${f.firstName} जी, ` : `${f.firstName}, `) : '';
@@ -631,7 +714,9 @@ function qaAllowedNumbers(f: QaFacts): Set<number> {
     f.nameSummary ? [f.nameSummary.chaldeanSingle, f.nameSummary.chaldeanCompound, f.nameSummary.score] : [],
     f.mobileSummary ? [f.mobileSummary.single, f.mobileSummary.totalCompound, f.mobileSummary.score] : [],
     f.coupleSummary ? [f.coupleSummary.overall, f.coupleSummary.partnerMoolank, f.coupleSummary.partnerBhagyank] : [],
-    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 40, 100, 108],
+    f.businessContext?.topMatches?.map((x) => x.score) ?? [],
+    f.businessContext?.shortlisted?.map((x) => x.score) ?? [],
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 40, 80, 90, 100, 108],
   ]);
 }
 
@@ -648,16 +733,20 @@ export async function answerClientQuestions(i: QuestionInput, opts: { useAi?: bo
   try {
     const hi = i.lang === 'hi';
     const allowed = qaAllowedNumbers(facts);
+    const hasBiz = Boolean(i.serviceCode?.startsWith('SVC_BUSINESS')) || qs.some((q) => topicOf(q) === 'business');
+    const bizRule = hasBiz
+      ? '\n4. Business realism rule: For business questions, be candid, realistic, and grounded in real-world business fundamentals (validating customer demand with a lean pilot, 4–6 months working capital runway, unit economics/margins, written partnership agreements, separating personal & business cash flow) alongside their numerology chart and any businessContext scores. Never sugarcoat risks or promise guaranteed profit.'
+      : '';
     const raw = await provider.complete({
       system: `You are Acharya Nandram, an experienced Indian Vedic numerologist and practical life adviser. Answer the client's personal questions in ${hi ? 'warm, natural Hindi (Devanagari only — translate all planets, weekdays and months into Hindi)' : 'warm, clear, human English'}.
 
 Style & Quality rules:
 1. Write like a real senior numerologist speaking directly to ${facts.firstName || 'the client'} — empathetic, honest, grounded and specific. NEVER use robotic template language like "as mentioned above", "for this matter", "in the favourable period shown above", or "the remedies given above".
 2. Structure each answer as 2 or 3 crisp paragraphs separated by a blank line (\\n\\n):
-   - Paragraph 1: Direct numerological reading linking their question to their Moolank/Bhagyank planet harmony, Lo Shu missing numbers/yogs, or Kua/Name/Mobile facts (no need to re-introduce Moolank & Bhagyank from scratch after Q1).
+   - Paragraph 1: Direct numerological reading linking their question to their Moolank/Bhagyank planet harmony, Lo Shu missing numbers/yogs, or Kua/Name/Mobile/Business facts (no need to re-introduce Moolank & Bhagyank from scratch after Q1).
    - Paragraph 2: Honest timing outlook from their birthday-to-birthday Personal Year, planetary harmony (friend/neutral/enemy), and upcoming timeline/months — explain if a period is better for preparation than rushing.
    - Paragraph 3: Concrete, realistic real-world action steps + only the relevant lucky dates/days/direction/habit for that question (do not repeat the exact same mantra/daan block in every answer).
-3. Accuracy rules: use ONLY numbers, dates, periods, directions and facts from FACTS (never invent years, lucky numbers or scores). No guarantees, no fear, no predictions of death or illness; for health, legal, financial/debt or gemstone questions remind them to consult a doctor / lawyer / financial adviser / expert alongside remedies. Aim for 110–190 words per answer.
+3. Accuracy rules: use ONLY numbers, dates, periods, directions and facts from FACTS (never invent years, lucky numbers or scores). No guarantees, no fear, no predictions of death or illness; for health, legal, financial/debt or gemstone questions remind them to consult a doctor / lawyer / financial adviser / expert alongside remedies. Aim for 110–190 words per answer.${bizRule}
 Reply with ONLY a JSON array: [{"q": "<question as given>", "a": "<answer>"}] in the same order.`,
       messages: [{ role: 'user', content: `FACTS: ${JSON.stringify({ ...facts, personalYearThemes: Object.fromEntries(Object.entries(PY_THEME).map(([k, v]) => [k, v.en])), favourableYearsByTopic: TOPIC_YEARS })}\n\nBASELINE REFERENCE (use facts & timing, write much more naturally and avoid repetition):\n${JSON.stringify(rules)}\n\nQUESTIONS:\n${JSON.stringify(qs)}` }],
       maxTokens: 3200,

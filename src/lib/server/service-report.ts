@@ -61,7 +61,7 @@ export async function generateServiceReport(order: { serviceCode: string; detail
   // The client's own questions / problems from the booking, answered from their numbers (every report).
   let partnerDob: string | undefined;
   try { if (d.partnerDob?.trim()) partnerDob = isoDob(d.partnerDob); } catch { /* ignore invalid partner dob */ }
-  const qa = await answerClientQuestions({
+  const qa = code === 'SVC_BUSINESS_COMPAT' ? [] : await answerClientQuestions({
     questions: d.questions,
     challenges: d.challenges,
     name: personName(d) || d.babyName,
@@ -72,6 +72,7 @@ export async function generateServiceReport(order: { serviceCode: string; detail
     mobile: mobilesIn(d)[0] || d.mobile,
     partnerName: d.partnerName,
     partnerDob,
+    ...(code.startsWith('SVC_BUSINESS') && d.currentName ? { businessContext: { businessName: d.currentName } } : {}),
   }).catch(() => []);
 
   // Numerology engine services (Complete Life, Name Correction, Lo Shu, Couple, Personal Year)
@@ -179,11 +180,28 @@ export async function generateServiceReport(order: { serviceCode: string; detail
       const place = (d.pob || d.city || '').trim();
       const data = businessAnalytics({ fullName, dob: parseDate(dob), gender: gender3(d.gender), birthPlace: place || '–', businessName: d.currentName, mode: 'both', capital: 2, risk: 'medium', interests: [], shortlist: m.ids.slice(0, 20), asOf: todayIST() });
       const goals = [m.unmatched.length ? `Also considering (not in catalogue): ${m.unmatched.join(', ')}` : '', d.questions ?? ''].filter(Boolean).join('\n').slice(0, 1000);
-      const ai = await runBusinessAgent({ fullName, dobText: dob, birthPlace: place, businessName: d.currentName, mode: 'business or profession', capitalLabel: 'Medium (₹5–50 lakh)', risk: 'medium', interests: [], goals: goals || undefined, language: lang }, data);
+      const [ai, bizQa] = await Promise.all([
+        runBusinessAgent({ fullName, dobText: dob, birthPlace: place, businessName: d.currentName, mode: 'business or profession', capitalLabel: 'Medium (₹5–50 lakh)', risk: 'medium', interests: [], goals: goals || undefined, language: lang }, data),
+        answerClientQuestions({
+          questions: d.questions,
+          challenges: d.challenges,
+          name: fullName,
+          dob,
+          gender: d.gender,
+          serviceCode: code,
+          lang,
+          businessContext: {
+            businessName: d.currentName,
+            topMatches: data.all.filter((x) => x.score >= 80).slice(0, 5).map((x) => ({ label: x.label, score: x.score })),
+            bestSectors: data.sectorScores.slice(0, 3).map((x) => x.sector),
+            shortlisted: data.checked.map((x) => ({ label: x.label, score: x.score, verdict: x.verdict[lang] })),
+          },
+        }).catch(() => []),
+      ]);
       const r = { data, ...ai, generatedAt };
       const opts = { by: BY, appendix: true, lang, meta: { dob: dob.split('-').reverse().join('-'), place, business: d.currentName } };
       const cover = await buildCover(compatCoverRequest(fullName, r, opts));
-      const out = await renderHtmlDocumentPdf(compatReportHtml(fullName, r, opts, cover, qa), { title: `${reportTitle(code, lang)} – ${fullName}`, subject: reportTitle(code, lang), language: lang });
+      const out = await renderHtmlDocumentPdf(compatReportHtml(fullName, r, opts, cover, bizQa), { title: `${reportTitle(code, lang)} – ${fullName}`, subject: reportTitle(code, lang), language: lang });
       return { pdf: out.pdf, fileName: file(fullName), pageCount: out.pageCount };
     }
     case 'SVC_SIGNATURE': {

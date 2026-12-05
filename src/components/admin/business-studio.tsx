@@ -40,7 +40,7 @@ function asText(name: string, r: Result) {
   return [`BUSINESS COMPATIBILITY REPORT – ${name}`, `Moolank ${d.person.moolank} · Bhagyank ${d.person.bhagyank} · Name number ${d.person.nameNumber} · ${fmt(d.totals.analysed)} categories analysed`, '', p.headline, p.summary, '',
     ...(d.checked.length ? ['BUSINESSES YOU ARE CONSIDERING', ...d.checked.map((c) => `• ${c.label} – ${c.score}/100, rank ${fmt(c.rank)} of ${fmt(d.totals.analysed)} – ${c.verdict.en}`), ...(p.shortlistAdvice ? [p.shortlistAdvice] : []), ''] : []),
     'TOP MATCHES', ...p.topPicks.map((t, i) => `${i + 1}. ${label(d, t.id)} (${score(d, t.id)}/100) – ${t.why} Start: ${t.howToStart} Watch: ${t.watch}`), '',
-    'RANKING', ...d.top.map((x, i) => `${i + 1}. ${x.label} – ${x.score}`), '', 'BEST SECTORS', ...d.bestBySector.slice(0, 5).map((s) => `${s.sector} ${s.score}: ${s.items.map((x) => x.label).join(', ')}`), '',
+    'RANKING (SCORE 80+)', ...d.all.filter((x) => x.score >= 80).slice(0, 12).map((x, i) => `${i + 1}. ${x.label} – ${x.score}`), '', 'BEST SECTORS', ...d.bestBySector.slice(0, 5).map((s) => `${s.sector} ${s.score}: ${s.items.filter((x) => x.score >= 80).map((x) => x.label).join(', ')}`).filter((line) => !line.endsWith(': ')), '',
     `Least suited: ${p.avoidNote}`, '', `Partnership: ${p.partnership}`, `Name: ${p.nameAdvice}`, `Place: ${p.placeAdvice}`, `Timing: ${p.timingAdvice}`, '',
     'REMEDIES', ...p.remedies.map((x) => `• ${x}`), '', 'ACTION PLAN', ...p.actionPlan.map((x, i) => `${i + 1}. ${x}`), '', p.closing].join('\n');
 }
@@ -77,7 +77,7 @@ function ShortlistPicker({ value, onChange }: { value: string[]; onChange: (v: s
 function RankingExplorer({ d }: { d: BizAnalytics }) {
   const [q, setQ] = React.useState(''); const [sector, setSector] = React.useState(''); const [band, setBand] = React.useState(''); const [page, setPage] = React.useState(0);
   const PER = 30; const n = q.trim().toLowerCase();
-  const rows = React.useMemo(() => d.all.map((x, i) => ({ ...x, rank: i + 1 })).filter((x) => (!sector || x.sector === sector) && (!band || verdictOf(x.score).key === band) && (!n || x.label.toLowerCase().includes(n) || x.group.toLowerCase().includes(n))), [d, sector, band, n]);
+  const rows = React.useMemo(() => d.all.map((x, i) => ({ ...x, rank: i + 1 })).filter((x) => (!sector || x.sector === sector) && (!band || (band === '80plus' ? x.score >= 80 : verdictOf(x.score).key === band)) && (!n || x.label.toLowerCase().includes(n) || x.group.toLowerCase().includes(n))), [d, sector, band, n]);
   React.useEffect(() => setPage(0), [sector, band, n]);
   const pages = Math.max(1, Math.ceil(rows.length / PER));
   return (
@@ -85,7 +85,7 @@ function RankingExplorer({ d }: { d: BizAnalytics }) {
       <div className="mb-3 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a business or group" aria-label="Search the ranking" />
         <Select value={sector} onChange={(e) => setSector(e.target.value)} aria-label="Sector"><option value="">All sectors</option>{SECTORS.map((s) => <option key={s}>{s}</option>)}</Select>
-        <Select value={band} onChange={(e) => setBand(e.target.value)} aria-label="Verdict"><option value="">All verdicts</option><option value="excellent">Highly compatible (75+)</option><option value="good">Compatible (62–74)</option><option value="moderate">Moderate (48–61)</option><option value="weak">Not advised (&lt;48)</option></Select>
+        <Select value={band} onChange={(e) => setBand(e.target.value)} aria-label="Verdict"><option value="">All verdicts</option><option value="80plus">Top compatible (80+)</option><option value="excellent">Highly compatible (75+)</option><option value="good">Compatible (62–74)</option><option value="moderate">Moderate (48–61)</option><option value="weak">Not advised (&lt;48)</option></Select>
       </div>
       <p className="mb-2 text-xs text-muted-foreground">{fmt(rows.length)} shown · {(['excellent', 'good', 'moderate', 'weak'] as const).map((k) => `${d.all.filter((x) => verdictOf(x.score).key === k).length} ${k}`).join(' · ')}</p>
       <div className="divide-y divide-border/40">
@@ -169,7 +169,20 @@ export function BusinessStudio({ preloadedOrder, onClearPreloadedOrder }: { prel
       };
       const [coverPage, qa] = await Promise.all([
         api<CoverWithExtras>('/api/admin/report-cover', { method: 'POST', json: compatCoverRequest(sf.fullName, targetRes, opts) }).catch(() => null),
-        fetchAnswers({ questions: cq, name: sf.fullName, dob: sf.dob, gender: sf.gender, lang: printLang }),
+        fetchAnswers({
+          questions: cq,
+          name: sf.fullName,
+          dob: sf.dob,
+          gender: sf.gender,
+          serviceCode: 'SVC_BUSINESS_COMPAT',
+          lang: printLang,
+          businessContext: {
+            businessName: sf.businessName || undefined,
+            topMatches: targetRes.data.all.filter((x) => x.score >= 80).slice(0, 5).map((x) => ({ label: x.label, score: x.score })),
+            bestSectors: targetRes.data.sectorScores.slice(0, 3).map((x) => x.sector),
+            shortlisted: targetRes.data.checked.map((x) => ({ label: x.label, score: x.score, verdict: x.verdict[printLang] })),
+          },
+        }),
       ]);
       const html = compatReportHtml(sf.fullName, targetRes, opts, coverPage, qa);
       w.document.open(); w.document.write(withTitleCase(html)); w.document.close(); setTimeout(() => w.print(), 800);
